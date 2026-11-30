@@ -2847,6 +2847,12 @@
             </button>
           </li>
           <li>
+            <button type="button" class="player-tab-nav-btn" data-player-tab="reviews" onclick="switchPlayerTab('reviews')">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <span class="nav-btn-text">Reviews</span>
+            </button>
+          </li>
+          <li>
             <button type="button" class="player-tab-nav-btn" data-player-tab="profile" onclick="switchPlayerTab('profile')">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
               <span class="nav-btn-text">Profile</span>
@@ -3370,6 +3376,75 @@
             </div>
           </div>
 
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           PANE 7: REVIEWS (LIVE PLAYER REVIEWS TO SUPABASE — NO REPLIES, UPLOADED PICS ONLY)
+           ====================================================================== -->
+      <section class="player-tab-pane" id="pane-player-reviews" style="display:none;">
+        <div style="max-width:860px; margin:0 auto; display:flex; flex-direction:column; gap:22px;">
+          <!-- Write a Review Card -->
+          <div style="background:#FFFFFF; border-radius:20px; border:1px solid #E2E8F0; padding:26px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+              <div>
+                <h2 style="font-size:1.35rem; font-weight:800; color:#0F172A; margin:0 0 4px 0;">Write a Turf Review ⭐</h2>
+                <p style="font-size:0.82rem; color:#64748B; margin:0;">Your review goes live on the turf's public page immediately. Add match photos if you'd like (optional).</p>
+              </div>
+              <span style="background:#ECFDF5; color:#059669; border:1px solid #A7F3D0; padding:4px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">Live on Website</span>
+            </div>
+
+            <form id="form-player-review" onsubmit="window.submitPlayerReview(event)">
+              <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label" style="font-weight:700; font-size:0.85rem; color:#0F172A;">Select Your Booked Match *</label>
+                <select class="form-control" id="review-booking-select" style="font-weight:600;" required>
+                  <option value="">Loading your bookings...</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label" style="font-weight:700; font-size:0.85rem; color:#0F172A;">Your Rating *</label>
+                <div id="review-star-picker" style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+                  <button type="button" class="review-star-btn" data-star="1" onclick="window.setReviewStarRating(1)" style="font-size:1.8rem; background:none; border:none; cursor:pointer; padding:0; color:#F59E0B; line-height:1;">★</button>
+                  <button type="button" class="review-star-btn" data-star="2" onclick="window.setReviewStarRating(2)" style="font-size:1.8rem; background:none; border:none; cursor:pointer; padding:0; color:#F59E0B; line-height:1;">★</button>
+                  <button type="button" class="review-star-btn" data-star="3" onclick="window.setReviewStarRating(3)" style="font-size:1.8rem; background:none; border:none; cursor:pointer; padding:0; color:#F59E0B; line-height:1;">★</button>
+                  <button type="button" class="review-star-btn" data-star="4" onclick="window.setReviewStarRating(4)" style="font-size:1.8rem; background:none; border:none; cursor:pointer; padding:0; color:#F59E0B; line-height:1;">★</button>
+                  <button type="button" class="review-star-btn" data-star="5" onclick="window.setReviewStarRating(5)" style="font-size:1.8rem; background:none; border:none; cursor:pointer; padding:0; color:#F59E0B; line-height:1;">★</button>
+                  <span id="review-star-label" style="font-size:0.85rem; font-weight:700; color:#475569; margin-left:6px;">5 / 5 Excellent</span>
+                </div>
+                <input type="hidden" id="review-rating-value" value="5">
+              </div>
+
+              <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label" style="font-weight:700; font-size:0.85rem; color:#0F172A;">Your Review *</label>
+                <textarea class="form-control" id="review-comment-text" rows="3" placeholder="Share your experience with the pitch quality, floodlights, staff, and amenities..." required style="resize:vertical; font-family:inherit; font-size:0.88rem;"></textarea>
+              </div>
+
+              <div class="form-group" style="margin-bottom:18px;">
+                <label class="form-label" style="font-weight:700; font-size:0.85rem; color:#0F172A;">Upload Match Photos (Optional — up to 3 photos)</label>
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:6px;">
+                  <label for="review-photo-input" style="display:inline-flex; align-items:center; gap:6px; padding:8px 14px; background:#F8FAFC; border:1.5px dashed #CBD5E1; border-radius:10px; font-size:0.82rem; font-weight:700; color:#334155; cursor:pointer;">
+                    📷 Choose Photos
+                  </label>
+                  <input type="file" id="review-photo-input" accept="image/*" multiple style="display:none;" onchange="window.handleReviewPhotoUpload(this)">
+                  <span style="font-size:0.75rem; color:#64748B;">Only photos you upload will appear on your review.</span>
+                </div>
+                <div id="review-photo-previews" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;"></div>
+              </div>
+
+              <button type="submit" id="btn-submit-review" style="background:#059669; color:#FFFFFF; border:none; padding:12px 24px; border-radius:12px; font-weight:800; font-size:0.9rem; cursor:pointer;">
+                Publish Live Review ✓
+              </button>
+            </form>
+          </div>
+
+          <!-- My Submitted Reviews List -->
+          <div style="background:#FFFFFF; border-radius:20px; border:1px solid #E2E8F0; padding:26px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+            <h3 style="font-size:1.15rem; font-weight:800; color:#0F172A; margin:0 0 14px 0;">My Published Reviews</h3>
+            <div id="player-my-reviews-list" style="display:flex; flex-direction:column; gap:12px;">
+              <div style="padding:20px; text-align:center; color:#64748B; font-size:0.85rem;">Loading your reviews...</div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -4531,7 +4606,7 @@
       if (ov) ov.classList.remove('active');
 
       // 2. Guaranteed show/hide on panes
-      const paneIds = ['overview', 'bookings', 'payments', 'favorites', 'profile', 'support'];
+      const paneIds = ['overview', 'bookings', 'payments', 'favorites', 'profile', 'support', 'reviews'];
       paneIds.forEach(id => {
         const pane = document.getElementById('pane-player-' + id);
         if (pane) {
@@ -4552,6 +4627,7 @@
         if (tabName === 'payments')   renderPaymentsPane();
         if (tabName === 'favorites')  renderFavoritesGrid();
         if (tabName === 'profile')    prefillProfileForm();
+        if (tabName === 'reviews')    { if (typeof window.renderPlayerReviewsPane === 'function') window.renderPlayerReviewsPane(); }
         if (tabName === 'support') {
           if (typeof window.renderPlayerDisputesList === 'function') window.renderPlayerDisputesList();
         }
@@ -5628,10 +5704,218 @@
       });
     }
 
+    /* ==========================================================================
+       PLAYER REVIEWS ENGINE (SUPABASE + UPLOADED PICS ONLY, NO REPLIES)
+       ========================================================================== */
+    let _pendingReviewPhotos = [];
+
+    function _compressReviewPhoto(file, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.setReviewStarRating = function(star) {
+      const val = Math.min(5, Math.max(1, parseInt(star, 10) || 5));
+      const input = document.getElementById('review-rating-value');
+      if (input) input.value = String(val);
+
+      document.querySelectorAll('#review-star-picker .review-star-btn').forEach(btn => {
+        const s = parseInt(btn.getAttribute('data-star'), 10);
+        btn.style.color = s <= val ? '#F59E0B' : '#CBD5E1';
+      });
+
+      const labels = { 1: '1 / 5 Poor', 2: '2 / 5 Fair', 3: '3 / 5 Good', 4: '4 / 5 Very Good', 5: '5 / 5 Excellent' };
+      const lbl = document.getElementById('review-star-label');
+      if (lbl) lbl.textContent = labels[val] || `${val} / 5`;
+    };
+
+    window.handleReviewPhotoUpload = async function(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      for (const file of files) {
+        if (_pendingReviewPhotos.length >= 3) break;
+        if (!file.type.startsWith('image/')) continue;
+        const compressed = await _compressReviewPhoto(file);
+        if (compressed) _pendingReviewPhotos.push(compressed);
+      }
+      input.value = '';
+      _renderPendingReviewPhotos();
+    };
+
+    window.removeReviewPhoto = function(idx) {
+      _pendingReviewPhotos.splice(idx, 1);
+      _renderPendingReviewPhotos();
+    };
+
+    function _renderPendingReviewPhotos() {
+      const wrap = document.getElementById('review-photo-previews');
+      if (!wrap) return;
+      wrap.innerHTML = _pendingReviewPhotos.map((src, idx) => `
+        <div style="position:relative; width:82px; height:82px; border-radius:10px; overflow:hidden; border:1px solid #CBD5E1;">
+          <img src="${src}" alt="Uploaded match photo" style="width:100%; height:100%; object-fit:cover;">
+          <button type="button" onclick="window.removeReviewPhoto(${idx})" style="position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%; border:none; background:rgba(15,23,42,0.8); color:#fff; font-size:12px; line-height:1; cursor:pointer;">×</button>
+        </div>
+      `).join('');
+    }
+
+    window.renderPlayerReviewsPane = async function(preselectBookingId) {
+      const user = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null;
+      const selectEl = document.getElementById('review-booking-select');
+      const listEl = document.getElementById('player-my-reviews-list');
+
+      // Sync latest from Supabase first
+      if (window.TurfifyStore && window.TurfifyStore.syncWithServer) {
+        window.TurfifyStore.syncWithServer().catch(() => {});
+      }
+
+      const allBookings = (user && window.TurfifyStore) ? window.TurfifyStore.getPlayerBookings(user.id) : [];
+      const eligibleBookings = allBookings.filter(b => (b.status || '').toLowerCase() !== 'cancelled');
+
+      if (selectEl) {
+        if (eligibleBookings.length === 0) {
+          selectEl.innerHTML = '<option value="">No completed or active bookings found — book a turf first!</option>';
+        } else {
+          selectEl.innerHTML = eligibleBookings.map(b => {
+            const label = `${b.turf_name || 'Turf'} • ${b.date || ''} (${b.time_slot || ''})`;
+            const selected = preselectBookingId && String(b.id) === String(preselectBookingId) ? 'selected' : '';
+            return `<option value="${b.id}" data-turf-id="${b.turf_id || ''}" data-turf-name="${(b.turf_name || '').replace(/"/g, '&quot;')}" data-sport="${(b.sport || '').replace(/"/g, '&quot;')}" ${selected}>${label}</option>`;
+          }).join('');
+        }
+      }
+
+      if (listEl && window.TurfifyStore) {
+        const myReviews = window.TurfifyStore.getPlayerReviews(user?.id, user?.email);
+        if (myReviews.length === 0) {
+          listEl.innerHTML = `
+            <div style="padding:24px; text-align:center; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:14px; color:#64748B; font-size:0.86rem;">
+              You haven't published any reviews yet. Select a booked match above to share your experience!
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = myReviews.map(r => {
+            const stars = '★'.repeat(r.rating || 5) + '☆'.repeat(5 - (r.rating || 5));
+            const dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Just now';
+            const photosHtml = Array.isArray(r.photos) && r.photos.length > 0
+              ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                  ${r.photos.map(p => `<img src="${p}" alt="Review photo" style="width:90px; height:72px; object-fit:cover; border-radius:8px; border:1px solid #E2E8F0;">`).join('')}
+                </div>`
+              : '';
+            return `
+              <div style="border:1px solid #E2E8F0; border-radius:14px; padding:16px; background:#FFFFFF;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                  <div>
+                    <div style="font-weight:800; font-size:0.98rem; color:#0F172A;">${r.turf_name || 'Sports Turf'}</div>
+                    <div style="font-size:0.75rem; color:#64748B; margin-top:2px;">${r.sport ? r.sport + ' • ' : ''}Published ${dateStr}</div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="color:#F59E0B; font-weight:800; letter-spacing:1px;">${stars}</span>
+                    <button type="button" onclick="window.deletePlayerReview('${r.id}')" style="background:#FEE2E2; color:#B91C1C; border:none; padding:5px 10px; border-radius:8px; font-size:0.75rem; font-weight:700; cursor:pointer;">Delete</button>
+                  </div>
+                </div>
+                <p style="margin:10px 0 0 0; font-size:0.88rem; color:#334155; line-height:1.5;">${r.review_text || ''}</p>
+                ${photosHtml}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    };
+
+    window.submitPlayerReview = async function(e) {
+      e.preventDefault();
+      const selectEl = document.getElementById('review-booking-select');
+      const ratingEl = document.getElementById('review-rating-value');
+      const commentEl = document.getElementById('review-comment-text');
+      const btn = document.getElementById('btn-submit-review');
+
+      const bookingId = selectEl ? selectEl.value : '';
+      if (!bookingId) {
+        if (window.TurfifyUI) window.TurfifyUI.toast('Please select a booked match to review.');
+        return;
+      }
+
+      const opt = selectEl.options[selectEl.selectedIndex];
+      const turfId = opt ? opt.getAttribute('data-turf-id') : '';
+      const turfName = opt ? opt.getAttribute('data-turf-name') : '';
+      const sport = opt ? opt.getAttribute('data-sport') : '';
+      const rating = parseInt(ratingEl ? ratingEl.value : '5', 10) || 5;
+      const reviewText = (commentEl ? commentEl.value : '').trim();
+
+      if (!reviewText) {
+        if (window.TurfifyUI) window.TurfifyUI.toast('Please write your review comment.');
+        return;
+      }
+
+      const user = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Publishing...';
+      }
+
+      try {
+        await window.TurfifyStore.addReview({
+          turf_id: turfId,
+          turf_name: turfName,
+          booking_id: bookingId,
+          player_id: user?.id || '',
+          player_name: user?.name || 'Verified Player',
+          player_email: user?.email || '',
+          sport: sport,
+          rating: rating,
+          review_text: reviewText,
+          photos: _pendingReviewPhotos.slice()
+        });
+
+        if (commentEl) commentEl.value = '';
+        _pendingReviewPhotos = [];
+        _renderPendingReviewPhotos();
+        window.setReviewStarRating(5);
+        await window.renderPlayerReviewsPane();
+        if (window.TurfifyUI) window.TurfifyUI.toast('Review published live! ⭐');
+      } catch (err) {
+        console.error('Submit review error:', err);
+        if (window.TurfifyUI) window.TurfifyUI.toast('Could not publish review. Please try again.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Publish Live Review ✓';
+        }
+      }
+    };
+
+    window.deletePlayerReview = async function(reviewId) {
+      if (!reviewId || !window.TurfifyStore) return;
+      await window.TurfifyStore.deleteReview(reviewId);
+      await window.renderPlayerReviewsPane();
+      if (window.TurfifyUI) window.TurfifyUI.toast('Review removed.');
+    };
+
     // Initial render on load
     (function initDashboard() {
       const hash = (window.location.hash || '#overview').replace('#', '');
-      const valid = ['overview','bookings','payments','favorites','profile','support'];
+      const valid = ['overview','bookings','payments','favorites','profile','support','reviews'];
       const targetTab = valid.includes(hash) ? hash : 'overview';
       window.switchPlayerTab(targetTab);
       window.renderPlayerDisputesList();

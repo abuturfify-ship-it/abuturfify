@@ -320,61 +320,17 @@
           <div class="reviews-summary-bar">
             <div class="reviews-score-big">
               <span>★</span>
-              <span id="reviews-big-num">4.8</span>
+              <span id="reviews-big-num">New</span>
             </div>
             <div>
-              <div class="reviews-stars-score">★★★★★</div>
-              <div style="font-size: 0.85rem; color: #64748B; font-weight: 600;" id="reviews-total-summary">Based on 124 verified player bookings</div>
+              <div class="reviews-stars-score" id="reviews-stars-summary">☆☆☆☆☆</div>
+              <div style="font-size: 0.85rem; color: #64748B; font-weight: 600;" id="reviews-total-summary">Loading live player reviews...</div>
             </div>
           </div>
 
-          <div class="reviews-cards-list">
-            <div class="review-item-card">
-              <div class="review-card-header">
-                <div class="review-author-wrap">
-                  <div class="review-author-avatar">RK</div>
-                  <div>
-                    <div class="review-author-name">Ravi Kumar</div>
-                    <div class="review-badge-verified">✓ Verified Player • Played Football 7v7</div>
-                  </div>
-                </div>
-                <div style="color: #F59E0B; font-weight:700;">★★★★★</div>
-              </div>
-              <p class="review-text">
-                "Top notch rubber infill grass with excellent floodlight illumination. We booked an 8 PM to 10 PM slot and the turf quality was championship grade. Ample parking space for cars and bikes too."
-              </p>
-            </div>
-
-            <div class="review-item-card">
-              <div class="review-card-header">
-                <div class="review-author-wrap">
-                  <div class="review-author-avatar" style="background:#0D9488;">AD</div>
-                  <div>
-                    <div class="review-author-name">Anand Durai</div>
-                    <div class="review-badge-verified">✓ Verified Player • Played Box Cricket</div>
-                  </div>
-                </div>
-                <div style="color: #F59E0B; font-weight:700;">★★★★★</div>
-              </div>
-              <p class="review-text">
-                "Clean locker rooms and cold drinking water readily available. Boundary nets are high and ball bounce is consistent. Very smooth booking experience on Turfify!"
-              </p>
-            </div>
-
-            <div class="review-item-card">
-              <div class="review-card-header">
-                <div class="review-author-wrap">
-                  <div class="review-author-avatar" style="background:#7C3AED;">SV</div>
-                  <div>
-                    <div class="review-author-name">Saravanan V.</div>
-                    <div class="review-badge-verified">✓ Verified Player • Regular Weekend Match</div>
-                  </div>
-                </div>
-                <div style="color: #F59E0B; font-weight:700;">★★★★☆</div>
-              </div>
-              <p class="review-text">
-                "Great turf, staff is supportive and gave us fresh bibs and water dispenser. Highly recommended for friendly tournaments."
-              </p>
+          <div class="reviews-cards-list" id="live-reviews-list">
+            <div class="review-item-card" style="text-align:center; color:#64748B; font-size:0.9rem;">
+              Loading live player reviews...
             </div>
           </div>
         </section>
@@ -676,10 +632,109 @@
       document.getElementById('crumb-city').textContent = turf.city || 'Tamil Nadu';
       document.getElementById('venue-title').textContent = turf.name;
       document.getElementById('venue-location').textContent = turf.location || 'Tamil Nadu, India';
-      document.getElementById('venue-rating').textContent = turf.rating || '4.8';
-      document.getElementById('venue-reviews-count').textContent = `(${turf.reviews_count || 120} reviews)`;
-      document.getElementById('reviews-big-num').textContent = turf.rating || '4.8';
-      document.getElementById('reviews-total-summary').textContent = `Based on ${turf.reviews_count || 120} verified player bookings`;
+      document.getElementById('venue-rating').textContent = turf.rating ? Number(turf.rating).toFixed(1) : 'New';
+      document.getElementById('venue-reviews-count').textContent = `(${turf.reviews_count || 0} reviews)`;
+      document.getElementById('reviews-big-num').textContent = turf.rating ? Number(turf.rating).toFixed(1) : 'New';
+      document.getElementById('reviews-total-summary').textContent = turf.reviews_count
+        ? `Based on ${turf.reviews_count} verified player ${turf.reviews_count === 1 ? 'review' : 'reviews'}`
+        : 'No verified player reviews yet';
+
+      // 4b. Live Player Reviews Loader (Supabase + Local Cache, No Replies, Uploaded Pics Only)
+      function escapeReviewHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getInitials(name) {
+        const parts = String(name || 'VP').trim().split(/\s+/);
+        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        return String(name || 'VP').slice(0, 2).toUpperCase();
+      }
+
+      async function loadAndRenderLiveReviews() {
+        const listEl = document.getElementById('live-reviews-list');
+        if (!listEl) return;
+
+        let reviews = [];
+        if (window.TurfifyStore && typeof window.TurfifyStore.fetchTurfReviews === 'function') {
+          reviews = await window.TurfifyStore.fetchTurfReviews(turf.id);
+        }
+
+        const count = reviews.length;
+        const avg = count > 0
+          ? (reviews.reduce((sum, r) => sum + (parseInt(r.rating, 10) || 5), 0) / count).toFixed(1)
+          : null;
+
+        document.getElementById('venue-rating').textContent = avg || 'New';
+        document.getElementById('venue-reviews-count').textContent = `(${count} ${count === 1 ? 'review' : 'reviews'})`;
+        document.getElementById('reviews-big-num').textContent = avg || 'New';
+        const roundedStars = avg ? Math.round(parseFloat(avg)) : 0;
+        const starsSummaryEl = document.getElementById('reviews-stars-summary');
+        if (starsSummaryEl) {
+          starsSummaryEl.textContent = '★'.repeat(roundedStars) + '☆'.repeat(5 - roundedStars);
+        }
+        document.getElementById('reviews-total-summary').textContent = count > 0
+          ? `Based on ${count} verified player ${count === 1 ? 'review' : 'reviews'}`
+          : 'No player reviews yet — be the first to review after your match!';
+
+        if (count === 0) {
+          listEl.innerHTML = `
+            <div class="review-item-card" style="text-align:center; padding:26px; color:#64748B;">
+              <div style="font-size:1.5rem; margin-bottom:6px;">⭐</div>
+              <div style="font-weight:700; color:#0F172A; margin-bottom:4px;">No reviews yet for ${escapeReviewHtml(turf.name)}</div>
+              <div style="font-size:0.85rem;">Players who book this turf can submit a live review from their Player Dashboard → Reviews tab.</div>
+            </div>
+          `;
+          return;
+        }
+
+        const avatarColors = ['#164C38', '#0D9488', '#7C3AED', '#2563EB', '#EA580C'];
+        listEl.innerHTML = reviews.map((r, idx) => {
+          const rating = Math.min(5, Math.max(1, parseInt(r.rating, 10) || 5));
+          const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+          const dateStr = r.created_at
+            ? new Date(r.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+            : '';
+          const sportLabel = r.sport ? ` • Played ${escapeReviewHtml(r.sport)}` : '';
+          const dateLabel = dateStr ? ` • ${dateStr}` : '';
+          const bg = avatarColors[idx % avatarColors.length];
+          const uploadedPhotos = Array.isArray(r.photos)
+            ? r.photos.filter(p => typeof p === 'string' && p.trim().length > 0)
+            : [];
+          // Only render photos if the player actually uploaded them (no default pics)
+          const photosHtml = uploadedPhotos.length > 0
+            ? `<div class="review-uploaded-photos">
+                ${uploadedPhotos.map(p => `<img src="${escapeReviewHtml(p)}" alt="Player uploaded match photo" class="review-uploaded-photo-thumb">`).join('')}
+              </div>`
+            : '';
+
+          return `
+            <div class="review-item-card">
+              <div class="review-card-header">
+                <div class="review-author-wrap">
+                  <div class="review-author-avatar" style="background:${bg};">${escapeReviewHtml(getInitials(r.player_name))}</div>
+                  <div>
+                    <div class="review-author-name">${escapeReviewHtml(r.player_name || 'Verified Player')}</div>
+                    <div class="review-badge-verified">✓ Verified Player${sportLabel}${dateLabel}</div>
+                  </div>
+                </div>
+                <div style="color: #F59E0B; font-weight:700;">${stars}</div>
+              </div>
+              <p class="review-text">"${escapeReviewHtml(r.review_text || '')}"</p>
+              ${photosHtml}
+            </div>
+          `;
+        }).join('');
+      }
+
+      loadAndRenderLiveReviews();
+      window.addEventListener('turfify:reviews_updated', () => loadAndRenderLiveReviews());
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === 'turfify_reviews') loadAndRenderLiveReviews();
+      });
       
       // Populate Facility Description
       const descBox = document.getElementById('facility-description');

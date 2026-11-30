@@ -1134,6 +1134,25 @@ body.dark-mode .review-text {
   color: #CBD5E1;
 }
 
+.review-uploaded-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.review-uploaded-photo-thumb {
+  width: 110px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #E2E8F0;
+}
+
+body.dark-mode .review-uploaded-photo-thumb {
+  border-color: #334155;
+}
+
 /* ==========================================================================
    RIGHT COLUMN: STICKY BOOKING PANEL (METEGOL REFERENCE MATCH)
    ========================================================================== */

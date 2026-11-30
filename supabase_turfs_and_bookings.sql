@@ -107,6 +107,48 @@ DROP POLICY IF EXISTS "Public can delete bookings" ON public.bookings;
 CREATE POLICY "Public can delete bookings" ON public.bookings FOR DELETE USING (true);
 
 -- 6. ENABLE SUPABASE REALTIME REPLICATION (Instant cross-window updates)
-ALTER PUBLICATION supabase_realtime ADD TABLE public.turfs;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.bookings;
+DO $$ BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.turfs;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+DO $$ BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.bookings;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- ============================================================================
+-- 7. CREATE REVIEWS TABLE (Live Player Reviews — No Replies, Uploaded Pics Only)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.reviews (
+  id TEXT PRIMARY KEY,
+  turf_id TEXT NOT NULL,
+  turf_name TEXT,
+  booking_id TEXT,
+  player_id TEXT,
+  player_name TEXT NOT NULL,
+  player_email TEXT,
+  sport TEXT,
+  rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+  review_text TEXT NOT NULL,
+  photos JSONB DEFAULT '[]'::jsonb,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public can view reviews" ON public.reviews;
+CREATE POLICY "Public can view reviews" ON public.reviews FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Public can insert reviews" ON public.reviews;
+CREATE POLICY "Public can insert reviews" ON public.reviews FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public can delete reviews" ON public.reviews;
+CREATE POLICY "Public can delete reviews" ON public.reviews FOR DELETE USING (true);
+
+DO $$ BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.reviews;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
 

@@ -827,6 +827,34 @@ async function handleRequest(req, res) {
       }
     }
 
+    if (pathname === '/api/review') {
+      try {
+        const reviewHandler = require('../api/review.js');
+        if (req.method === 'POST') {
+          req.body = await readBody(req);
+        }
+        req.query = Object.fromEntries(parsedUrl.searchParams.entries());
+        res.status = function(code) {
+          res.statusCode = code;
+          return {
+            json: function(data) {
+              return sendJson(res, code, data);
+            },
+            end: function() {
+              res.end();
+            }
+          };
+        };
+        res.json = function(data) {
+          return sendJson(res, res.statusCode || 200, data);
+        };
+        return await reviewHandler(req, res);
+      } catch(err) {
+        console.error('Local review API error:', err);
+        return sendJson(res, 500, { error: err.message });
+      }
+    }
+
     return sendJson(res, 404, { error: 'Unknown API endpoint' });
   }
 
