@@ -619,7 +619,7 @@
         : [];
       
       const combinedTurfs = [...storeTurfs, ...PARTNER_CATALOG];
-      const turf = combinedTurfs.find(t => String(t.id) === String(targetTurfId) || t.name === targetTurfId) || PARTNER_CATALOG[0];
+      let turf = combinedTurfs.find(t => String(t.id) === String(targetTurfId) || t.name === targetTurfId) || PARTNER_CATALOG[0];
 
       // Ensure images array is properly populated
       const turfImages = (Array.isArray(turf.images) && turf.images.length > 0)
@@ -658,9 +658,17 @@
         const listEl = document.getElementById('live-reviews-list');
         if (!listEl) return;
 
+        // Re-check latest synced turfs so we never stay stuck on PARTNER_CATALOG fallback
+        if (window.TurfifyStore && typeof window.TurfifyStore.getTurfs === 'function') {
+          const latestTurfs = [...window.TurfifyStore.getTurfs(), ...PARTNER_CATALOG];
+          const resolved = latestTurfs.find(t => String(t.id) === String(targetTurfId) || t.name === targetTurfId);
+          if (resolved) turf = resolved;
+        }
+
+        const reviewLookupId = urlParams.get('id') || turf.id;
         let reviews = [];
         if (window.TurfifyStore && typeof window.TurfifyStore.fetchTurfReviews === 'function') {
-          reviews = await window.TurfifyStore.fetchTurfReviews(turf.id);
+          reviews = await window.TurfifyStore.fetchTurfReviews(reviewLookupId);
         }
 
         const count = reviews.length;
@@ -732,6 +740,8 @@
 
       loadAndRenderLiveReviews();
       window.addEventListener('turfify:reviews_updated', () => loadAndRenderLiveReviews());
+      window.addEventListener('turfify:data_synced', () => loadAndRenderLiveReviews());
+      window.addEventListener('focus', () => loadAndRenderLiveReviews());
       window.addEventListener('storage', (ev) => {
         if (ev.key === 'turfify_reviews') loadAndRenderLiveReviews();
       });

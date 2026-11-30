@@ -5785,11 +5785,14 @@
       const selectEl = document.getElementById('review-booking-select');
       const listEl = document.getElementById('player-my-reviews-list');
 
-      // Sync latest from Supabase first
+      // Sync latest bookings & reviews from Supabase BEFORE rendering dropdown
       if (window.TurfifyStore && window.TurfifyStore.syncWithServer) {
-        window.TurfifyStore.syncWithServer().catch(() => {});
+        try {
+          await window.TurfifyStore.syncWithServer();
+        } catch (e) {}
       }
 
+      const allTurfs = (window.TurfifyStore && window.TurfifyStore.getTurfs) ? window.TurfifyStore.getTurfs() : [];
       const allBookings = (user && window.TurfifyStore) ? window.TurfifyStore.getPlayerBookings(user.id) : [];
       const eligibleBookings = allBookings.filter(b => (b.status || '').toLowerCase() !== 'cancelled');
 
@@ -5798,9 +5801,14 @@
           selectEl.innerHTML = '<option value="">No completed or active bookings found — book a turf first!</option>';
         } else {
           selectEl.innerHTML = eligibleBookings.map(b => {
+            let resolvedTurfId = b.turf_id || '';
+            if (!resolvedTurfId && b.turf_name) {
+              const matchedTurf = allTurfs.find(t => (t.name || '').toLowerCase().trim() === b.turf_name.toLowerCase().trim());
+              if (matchedTurf) resolvedTurfId = matchedTurf.id;
+            }
             const label = `${b.turf_name || 'Turf'} • ${b.date || ''} (${b.time_slot || ''})`;
             const selected = preselectBookingId && String(b.id) === String(preselectBookingId) ? 'selected' : '';
-            return `<option value="${b.id}" data-turf-id="${b.turf_id || ''}" data-turf-name="${(b.turf_name || '').replace(/"/g, '&quot;')}" data-sport="${(b.sport || '').replace(/"/g, '&quot;')}" ${selected}>${label}</option>`;
+            return `<option value="${b.id}" data-turf-id="${resolvedTurfId}" data-turf-name="${(b.turf_name || '').replace(/"/g, '&quot;')}" data-sport="${(b.sport || '').replace(/"/g, '&quot;')}" ${selected}>${label}</option>`;
           }).join('');
         }
       }
@@ -5875,7 +5883,7 @@
       }
 
       try {
-        await window.TurfifyStore.addReview({
+        const result = await window.TurfifyStore.addReview({
           turf_id: turfId,
           turf_name: turfName,
           booking_id: bookingId,
@@ -5893,7 +5901,13 @@
         _renderPendingReviewPhotos();
         window.setReviewStarRating(5);
         await window.renderPlayerReviewsPane();
-        if (window.TurfifyUI) window.TurfifyUI.toast('Review published live! ⭐');
+        if (window.TurfifyUI) {
+          window.TurfifyUI.toast(
+            result && result.savedToSupabase
+              ? 'Review published live to website! ⭐'
+              : 'Review saved locally (check internet for live sync).'
+          );
+        }
       } catch (err) {
         console.error('Submit review error:', err);
         if (window.TurfifyUI) window.TurfifyUI.toast('Could not publish review. Please try again.');
