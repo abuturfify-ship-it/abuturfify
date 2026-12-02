@@ -3522,8 +3522,8 @@ body.dark-mode .uv-pill-btn-secondary:hover {
 .testimonials-section {
   position: relative;
   overflow: hidden;
-  padding: 72px 0 64px;
-  background: linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 46%, #EFF6FF 100%);
+  padding: 38px 0 34px;
+  background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 46%, #EFF6FF 100%);
   border-top: 1px solid #E2E8F0;
 }
 
@@ -3532,32 +3532,45 @@ body.dark-mode .testimonials-section {
   border-top-color: #1E293B;
 }
 
+.testi-bg-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+body.dark-mode .testi-bg-waves {
+  opacity: 0.14;
+}
+
 .testi-deco-player {
   position: absolute;
-  top: 12px;
-  left: -10px;
-  width: 240px;
-  max-width: 22vw;
+  top: 6px;
+  left: 4%;
+  width: 225px;
+  max-width: 21vw;
   height: auto;
   z-index: 1;
   pointer-events: none;
   user-select: none;
-  filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.12));
+  filter: drop-shadow(0 10px 20px rgba(15, 23, 42, 0.14));
 }
 
 .testi-deco-turf {
   position: absolute;
-  top: 18px;
-  right: -20px;
-  width: 460px;
-  max-width: 36vw;
+  top: 12px;
+  right: 0;
+  width: 520px;
+  max-width: 40vw;
   height: auto;
   z-index: 1;
   pointer-events: none;
   user-select: none;
-  opacity: 0.92;
-  -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 45%, transparent 100%);
-  mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 45%, transparent 100%);
+  opacity: 0.94;
+  -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 50%, transparent 100%);
+  mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 50%, transparent 100%);
 }
 
 .testimonials-inner-wrap {
@@ -3633,8 +3646,8 @@ body.dark-mode .testimonials-subheading {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
-  margin-top: 34px;
+  gap: 16px;
+  margin-top: 20px;
 }
 
 .testi-nav-arrow {
@@ -3681,12 +3694,12 @@ body.dark-mode .testi-nav-arrow {
   flex: 0 1 360px;
   width: 100%;
   max-width: 360px;
-  min-height: 230px;
+  min-height: 170px;
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
   border-top: 3.5px solid #10B981;
   border-radius: 18px;
-  padding: 22px;
+  padding: 18px 20px;
   box-shadow: 0 14px 34px rgba(15, 23, 42, 0.09);
   display: flex;
   flex-direction: column;
@@ -3697,7 +3710,7 @@ body.dark-mode .testi-nav-arrow {
 .testimonial-card-box.is-side-left {
   flex: 0 1 300px;
   max-width: 300px;
-  min-height: 205px;
+  min-height: 155px;
   border-top: 1px solid #E2E8F0;
   transform: rotate(-2.2deg) scale(0.94);
   opacity: 0.92;
@@ -3708,7 +3721,7 @@ body.dark-mode .testi-nav-arrow {
 .testimonial-card-box.is-side-right {
   flex: 0 1 300px;
   max-width: 300px;
-  min-height: 205px;
+  min-height: 155px;
   border-top: 1px solid #E2E8F0;
   transform: rotate(2.2deg) scale(0.94);
   opacity: 0.92;
@@ -3761,7 +3774,7 @@ body.dark-mode .testimonial-author-name {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 24px;
+  margin-top: 14px;
 }
 
 .testi-dot-btn {
@@ -3785,7 +3798,7 @@ body.dark-mode .testimonial-author-name {
   align-items: center;
   justify-content: center;
   gap: 16px;
-  margin-top: 26px;
+  margin-top: 16px;
 }
 
 .testi-trust-line {

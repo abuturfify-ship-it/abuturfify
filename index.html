@@ -1285,6 +1285,29 @@
        TESTIMONIALS SECTION (#testimonials) — ADMIN-APPROVED TURFIFY REVIEWS
        ========================================================================== -->
   <section id="testimonials" class="testimonials-section">
+    <!-- Soft Curved Mint & Sky Wave Backdrop -->
+    <svg class="testi-bg-waves" viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="testiMintWave" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#D1FAE5" stop-opacity="0.75"/>
+          <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.35"/>
+        </linearGradient>
+        <linearGradient id="testiSkyArc" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <!-- Left mint wave behind player & left card -->
+      <path d="M0,180 C220,140 340,260 280,380 C230,470 110,500 0,520 Z" fill="url(#testiMintWave)"/>
+      <!-- Blue motion arc behind player -->
+      <path d="M45,140 Q15,210 95,250 Q55,200 75,145 Z" fill="url(#testiSkyArc)"/>
+      <!-- Right sky/mint wave behind turf -->
+      <path d="M1440,0 L1180,0 C1060,120 1090,260 1220,340 C1310,395 1390,440 1440,520 Z" fill="url(#testiMintWave)"/>
+      <!-- Bottom-left & bottom-right soft mint corner waves -->
+      <path d="M0,430 Q140,420 220,520 L0,520 Z" fill="#A7F3D0" fill-opacity="0.45"/>
+      <path d="M1440,420 Q1290,415 1210,520 L1440,520 Z" fill="#A7F3D0" fill-opacity="0.45"/>
+    </svg>
+
     <img src="images/testimonial-player.png" alt="" class="testi-deco-player" aria-hidden="true">
     <img src="images/testimonial-turf.png" alt="" class="testi-deco-turf" aria-hidden="true">
 
