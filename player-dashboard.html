@@ -3389,9 +3389,9 @@
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
               <div>
                 <h2 style="font-size:1.35rem; font-weight:800; color:#0F172A; margin:0 0 4px 0;">Write a Turf Review ⭐</h2>
-                <p style="font-size:0.82rem; color:#64748B; margin:0;">Your review goes live on the turf's public page immediately. Add match photos if you'd like (optional).</p>
+                <p style="font-size:0.82rem; color:#64748B; margin:0;">Your review goes live on the turf's page once approved by the Turf Owner. Add match photos if you'd like (optional).</p>
               </div>
-              <span style="background:#ECFDF5; color:#059669; border:1px solid #A7F3D0; padding:4px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">Live on Website</span>
+              <span style="background:#FEF3C7; color:#B45309; border:1px solid #FDE68A; padding:4px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">Owner Approved → Live</span>
             </div>
 
             <form id="form-player-review" onsubmit="window.submitPlayerReview(event)">
@@ -3434,6 +3434,51 @@
 
               <button type="submit" id="btn-submit-review" style="background:#059669; color:#FFFFFF; border:none; padding:12px 24px; border-radius:12px; font-weight:800; font-size:0.9rem; cursor:pointer;">
                 Publish Live Review ✓
+              </button>
+            </form>
+          </div>
+
+          <!-- Rate Turfify Platform Card -->
+          <div style="background:#FFFFFF; border-radius:20px; border:1px solid #E2E8F0; padding:26px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+              <div>
+                <h3 style="font-size:1.2rem; font-weight:800; color:#0F172A; margin:0 0 4px 0;">Rate &amp; Review Turfify Platform 🏆</h3>
+                <p style="font-size:0.82rem; color:#64748B; margin:0;">Tell us how your overall Turfify experience has been. Once approved by Turfify Admin, it goes live in our Testimonials section.</p>
+              </div>
+              <span style="background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; padding:4px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">Admin Approved → Testimonials</span>
+            </div>
+
+            <form id="form-player-platform-review" onsubmit="window.submitPlayerPlatformReview(event)">
+              <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label" style="font-weight:700; font-size:0.85rem; color:#0F172A;">Your Rating for Turfify *</label>
+                <div id="player-plat-star-picker" style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+                  <button type="button" class="player-plat-star-btn" data-star="1" onclick="window.setPlayerPlatStar(1)" style="font-size:1.75rem; background:none; border:none; cursor:pointer; padding:0; color:#F59E0B; line-height:1;">★</button>
+                  <button type="button" class="player-plat-star-btn" data-star="2" onclick="window.setPlayerPlatStar(2)" style="font-size:1.75rem; background:none; border:none; cursor:pointer; padding:0; color:#F59E0B; line-height:1;">★</button>
+                  <button type="button" class="player-plat-star-btn" data-star="3" onclick="window.setPlayerPlatStar(3)" style="font-size:1.75rem; background:none; border:none; cursor:pointer; padding:0; color:#F59E0B; line-height:1;">★</button>
+                  <button type="button" class="player-plat-star-btn" data-star="4" onclick="window.setPlayerPlatStar(4)" style="font-size:1.75rem; background:none; border:none; cursor:pointer; padding:0; color:#F59E0B; line-height:1;">★</button>
+                  <button type="button" class="player-plat-star-btn" data-star="5" onclick="window.setPlayerPlatStar(5)" style="font-size:1.75rem; background:none; border:none; cursor:pointer; padding:0; color:#F59E0B; line-height:1;">★</button>
+                  <span id="player-plat-star-label" style="font-size:0.85rem; font-weight:700; color:#475569; margin-left:6px;">5 / 5 Excellent</span>
+                </div>
+                <input type="hidden" id="player-plat-rating-value" value="5">
+              </div>
+
+              <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label" style="font-weight:700; font-size:0.85rem; color:#0F172A;">Your Turfify Review *</label>
+                <textarea class="form-control" id="player-plat-comment-text" rows="3" placeholder="How easy was finding and booking turfs on Turfify?" required style="resize:vertical; font-family:inherit; font-size:0.88rem;"></textarea>
+              </div>
+
+              <div class="form-group" style="margin-bottom:16px;">
+                <label class="form-label" style="font-weight:700; font-size:0.85rem; color:#0F172A;">Upload Photo (Optional — up to 3 photos)</label>
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:6px;">
+                  <label for="player-plat-photo-input" style="display:inline-flex; align-items:center; gap:6px; padding:8px 14px; background:#F8FAFC; border:1.5px dashed #CBD5E1; border-radius:10px; font-size:0.82rem; font-weight:700; color:#334155; cursor:pointer;">📷 Choose Photos</label>
+                  <input type="file" id="player-plat-photo-input" accept="image/*" multiple style="display:none;" onchange="window.handlePlayerPlatPhotoUpload(this)">
+                  <span style="font-size:0.75rem; color:#64748B;">Only photos you upload will appear (no default pics).</span>
+                </div>
+                <div id="player-plat-photo-previews" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;"></div>
+              </div>
+
+              <button type="submit" id="btn-submit-player-plat-review" style="background:#0F172A; color:#FFFFFF; border:none; padding:12px 24px; border-radius:12px; font-weight:800; font-size:0.9rem; cursor:pointer;">
+                Submit Turfify Review ✓
               </button>
             </form>
           </div>
@@ -5825,6 +5870,14 @@
           listEl.innerHTML = myReviews.map(r => {
             const stars = '★'.repeat(r.rating || 5) + '☆'.repeat(5 - (r.rating || 5));
             const dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Just now';
+            const isPlatform = r.review_type === 'platform' || r.turf_id === 'turfify-platform';
+            const st = r.status || 'Approved';
+            const approverLabel = isPlatform ? 'Admin' : 'Owner';
+            const statusBadge = st === 'Approved'
+              ? '<span style="background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700;">Approved &amp; Live</span>'
+              : (st === 'Rejected'
+                ? '<span style="background:#FEE2E2; color:#B91C1C; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700;">Rejected</span>'
+                : `<span style="background:#FEF3C7; color:#B45309; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700;">Pending ${approverLabel} Approval</span>`);
             const photosHtml = Array.isArray(r.photos) && r.photos.length > 0
               ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
                   ${r.photos.map(p => `<img src="${p}" alt="Review photo" style="width:90px; height:72px; object-fit:cover; border-radius:8px; border:1px solid #E2E8F0;">`).join('')}
@@ -5834,7 +5887,7 @@
               <div style="border:1px solid #E2E8F0; border-radius:14px; padding:16px; background:#FFFFFF;">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
                   <div>
-                    <div style="font-weight:800; font-size:0.98rem; color:#0F172A;">${r.turf_name || 'Sports Turf'}</div>
+                    <div style="font-weight:800; font-size:0.98rem; color:#0F172A;">${isPlatform ? '🏆 Turfify Platform' : (r.turf_name || 'Sports Turf')} ${statusBadge}</div>
                     <div style="font-size:0.75rem; color:#64748B; margin-top:2px;">${r.sport ? r.sport + ' • ' : ''}Published ${dateStr}</div>
                   </div>
                   <div style="display:flex; align-items:center; gap:10px;">
@@ -5884,6 +5937,9 @@
 
       try {
         const result = await window.TurfifyStore.addReview({
+          review_type: 'turf',
+          author_role: 'player',
+          status: 'Pending',
           turf_id: turfId,
           turf_name: turfName,
           booking_id: bookingId,
@@ -5904,7 +5960,7 @@
         if (window.TurfifyUI) {
           window.TurfifyUI.toast(
             result && result.savedToSupabase
-              ? 'Review published live to website! ⭐'
+              ? 'Review submitted! It will go live once the Turf Owner approves it. ⭐'
               : 'Review saved locally (check internet for live sync).'
           );
         }
@@ -5924,6 +5980,92 @@
       await window.TurfifyStore.deleteReview(reviewId);
       await window.renderPlayerReviewsPane();
       if (window.TurfifyUI) window.TurfifyUI.toast('Review removed.');
+    };
+
+    let _pendingPlatPhotos = [];
+
+    window.setPlayerPlatStar = function(star) {
+      const val = Math.min(5, Math.max(1, parseInt(star, 10) || 5));
+      const input = document.getElementById('player-plat-rating-value');
+      if (input) input.value = String(val);
+      document.querySelectorAll('#player-plat-star-picker .player-plat-star-btn').forEach(btn => {
+        btn.style.color = parseInt(btn.getAttribute('data-star'), 10) <= val ? '#F59E0B' : '#CBD5E1';
+      });
+      const labels = { 1: '1 / 5 Poor', 2: '2 / 5 Fair', 3: '3 / 5 Good', 4: '4 / 5 Very Good', 5: '5 / 5 Excellent' };
+      const lbl = document.getElementById('player-plat-star-label');
+      if (lbl) lbl.textContent = labels[val] || `${val} / 5`;
+    };
+
+    window.handlePlayerPlatPhotoUpload = async function(input) {
+      const files = Array.from(input.files || []);
+      for (const f of files) {
+        if (_pendingPlatPhotos.length >= 3) break;
+        if (!f.type.startsWith('image/')) continue;
+        const c = await _compressReviewPhoto(f);
+        if (c) _pendingPlatPhotos.push(c);
+      }
+      input.value = '';
+      _renderPlayerPlatPhotos();
+    };
+
+    window.removePlayerPlatPhoto = function(idx) {
+      _pendingPlatPhotos.splice(idx, 1);
+      _renderPlayerPlatPhotos();
+    };
+
+    function _renderPlayerPlatPhotos() {
+      const wrap = document.getElementById('player-plat-photo-previews');
+      if (!wrap) return;
+      wrap.innerHTML = _pendingPlatPhotos.map((src, i) => `
+        <div style="position:relative; width:82px; height:82px; border-radius:10px; overflow:hidden; border:1px solid #CBD5E1;">
+          <img src="${src}" alt="Uploaded" style="width:100%; height:100%; object-fit:cover;">
+          <button type="button" onclick="window.removePlayerPlatPhoto(${i})" style="position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%; border:none; background:rgba(15,23,42,0.8); color:#fff; font-size:12px; cursor:pointer;">×</button>
+        </div>
+      `).join('');
+    }
+
+    window.submitPlayerPlatformReview = async function(e) {
+      e.preventDefault();
+      const ratingEl = document.getElementById('player-plat-rating-value');
+      const commentEl = document.getElementById('player-plat-comment-text');
+      const btn = document.getElementById('btn-submit-player-plat-review');
+      const text = (commentEl ? commentEl.value : '').trim();
+      if (!text) {
+        if (window.TurfifyUI) window.TurfifyUI.toast('Please write your Turfify review.');
+        return;
+      }
+      const user = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null;
+      if (btn) { btn.disabled = true; btn.textContent = 'Submitting...'; }
+      try {
+        const res = await window.TurfifyStore.addReview({
+          review_type: 'platform',
+          author_role: 'player',
+          status: 'Pending',
+          turf_id: 'turfify-platform',
+          turf_name: 'Turfify Platform',
+          player_id: user?.id || '',
+          player_name: user?.name || 'Verified Player',
+          player_email: user?.email || '',
+          sport: user?.favorite_sport || 'Athlete',
+          rating: parseInt(ratingEl ? ratingEl.value : '5', 10) || 5,
+          review_text: text,
+          photos: _pendingPlatPhotos.slice()
+        });
+        if (commentEl) commentEl.value = '';
+        _pendingPlatPhotos = [];
+        _renderPlayerPlatPhotos();
+        window.setPlayerPlatStar(5);
+        await window.renderPlayerReviewsPane();
+        if (window.TurfifyUI) {
+          window.TurfifyUI.toast(
+            res && res.savedToSupabase
+              ? 'Turfify review submitted! It will appear in Testimonials once Admin approves it. 🏆'
+              : 'Turfify review saved locally.'
+          );
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Submit Turfify Review ✓'; }
+      }
     };
 
     // Initial render on load

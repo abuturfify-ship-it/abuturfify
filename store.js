@@ -1019,18 +1019,46 @@ window.TurfifyStore = {
   },
 
   // ==========================================================================
-  // PLAYER REVIEWS ENGINE (Supabase Cloud + Local Cache, No Replies, Uploaded Pics Only)
+  // PLAYER & PLATFORM REVIEWS ENGINE (Supabase Cloud, Approval-Gated, Uploaded Pics Only)
   // ==========================================================================
 
-  getReviews(turfId) {
+  getReviews(turfId, opts = {}) {
     try {
       const list = JSON.parse(localStorage.getItem(TURFIFY_STORAGE_KEYS.REVIEWS)) || [];
       const sorted = list.slice().sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-      if (!turfId) return sorted;
-      return sorted.filter(r => String(r.turf_id) === String(turfId));
+      return sorted.filter(r => {
+        if (turfId) {
+          const isPlatform = r.review_type === 'platform' || r.turf_id === 'turfify-platform';
+          if (isPlatform || String(r.turf_id) !== String(turfId)) return false;
+        }
+        if (opts.approvedOnly && (r.status || 'Approved') !== 'Approved') return false;
+        return true;
+      });
     } catch {
       return [];
     }
+  },
+
+  getPlatformReviews(opts = {}) {
+    return this.getReviews(null, {}).filter(r => {
+      const isPlatform = r.review_type === 'platform' || r.turf_id === 'turfify-platform';
+      if (!isPlatform) return false;
+      if (opts.approvedOnly && (r.status || 'Approved') !== 'Approved') return false;
+      return true;
+    });
+  },
+
+  getOwnerTurfReviews(ownerId) {
+    const ownerTurfs = this.getOwnerTurfs(ownerId);
+    const turfIds = new Set(ownerTurfs.map(t => String(t.id)));
+    const turfNames = new Set(ownerTurfs.map(t => (t.name || '').toLowerCase().trim()).filter(Boolean));
+    return this.getReviews(null, {}).filter(r => {
+      const isPlatform = r.review_type === 'platform' || r.turf_id === 'turfify-platform';
+      if (isPlatform) return false;
+      if (turfIds.has(String(r.turf_id))) return true;
+      if (r.turf_name && turfNames.has(r.turf_name.toLowerCase().trim())) return true;
+      return false;
+    });
   },
 
   getPlayerReviews(playerId, playerEmail) {
@@ -1045,7 +1073,56 @@ window.TurfifyStore = {
     });
   },
 
-  async fetchTurfReviews(turfId) {
+  async fetchAllReviews() {
+    let cloudList = null;
+    try {
+      const res = await fetch(
+        `${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/reviews?select=*&order=created_at.desc`,
+        {
+          headers: {
+            'apikey': TURFIFY_SUPABASE_CONFIG.ANON_KEY,
+            'Authorization': 'Bearer ' + TURFIFY_SUPABASE_CONFIG.ANON_KEY
+          }
+        }
+      );
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json)) cloudList = json;
+      }
+    } catch (e) {}
+
+    if (cloudList !== null) {
+      let deletedReviews = [];
+      try {
+        deletedReviews = JSON.parse(localStorage.getItem('turfify_deleted_reviews') || '[]');
+      } catch (e) {}
+      const cleanCloud = cloudList.filter(r => !deletedReviews.includes(String(r.id)));
+      try {
+        localStorage.setItem(TURFIFY_STORAGE_KEYS.REVIEWS, JSON.stringify(cleanCloud));
+      } catch (e) {}
+      return cleanCloud;
+    }
+
+    try {
+      const apiRes = await fetch('/api/review');
+      if (apiRes.ok) {
+        const apiJson = await apiRes.json();
+        if (Array.isArray(apiJson)) {
+          localStorage.setItem(TURFIFY_STORAGE_KEYS.REVIEWS, JSON.stringify(apiJson));
+          return apiJson;
+        }
+      }
+    } catch (e) {}
+
+    return this.getReviews();
+  },
+
+  async fetchPlatformReviews(approvedOnly = true) {
+    await this.fetchAllReviews();
+    return this.getPlatformReviews({ approvedOnly });
+  },
+
+  async fetchTurfReviews(turfId, approvedOnly = true) {
     if (!turfId) return [];
     let cloudList = null;
     try {
@@ -1071,52 +1148,59 @@ window.TurfifyStore = {
       } catch (e) {}
       const cleanCloud = cloudList.filter(r => !deletedReviews.includes(String(r.id)));
 
-      // Update local cache for this turf while keeping reviews for other turfs
       const allLocal = this.getReviews().filter(r => String(r.turf_id) !== String(turfId));
       const updatedAll = [...cleanCloud, ...allLocal];
       try {
         localStorage.setItem(TURFIFY_STORAGE_KEYS.REVIEWS, JSON.stringify(updatedAll));
       } catch (e) {}
-      return cleanCloud;
+      return approvedOnly
+        ? cleanCloud.filter(r => (r.status || 'Approved') === 'Approved')
+        : cleanCloud;
     }
 
-    // Fallback to local /api/review if Supabase table not reachable
     try {
       const apiRes = await fetch(`/api/review?turf_id=${encodeURIComponent(String(turfId))}`);
       if (apiRes.ok) {
         const apiJson = await apiRes.json();
-        if (Array.isArray(apiJson) && apiJson.length > 0) return apiJson;
+        if (Array.isArray(apiJson) && apiJson.length > 0) {
+          return approvedOnly
+            ? apiJson.filter(r => (r.status || 'Approved') === 'Approved')
+            : apiJson;
+        }
       }
     } catch (e) {}
 
-    return this.getReviews(turfId);
+    return this.getReviews(turfId, { approvedOnly });
   },
 
   async addReview(reviewData) {
     const cur = this.getCurrentUser();
     const reviews = this.getReviews();
+    const isPlatform = reviewData.review_type === 'platform' || reviewData.turf_id === 'turfify-platform';
     const uploadedPhotos = Array.isArray(reviewData.photos)
       ? reviewData.photos.filter(p => typeof p === 'string' && p.trim().length > 0).slice(0, 3)
       : [];
 
     const newReview = {
       id: reviewData.id || ('rev-' + Date.now()),
-      turf_id: String(reviewData.turf_id || ''),
-      turf_name: String(reviewData.turf_name || ''),
-      booking_id: String(reviewData.booking_id || ''),
+      turf_id: isPlatform ? 'turfify-platform' : String(reviewData.turf_id || ''),
+      turf_name: isPlatform ? 'Turfify Platform' : String(reviewData.turf_name || ''),
+      booking_id: isPlatform ? '' : String(reviewData.booking_id || ''),
       player_id: String(reviewData.player_id || cur?.id || ''),
-      player_name: String(reviewData.player_name || cur?.name || 'Verified Player'),
+      player_name: String(reviewData.player_name || cur?.name || 'Verified User'),
       player_email: String(reviewData.player_email || cur?.email || ''),
       sport: String(reviewData.sport || ''),
       rating: Math.min(5, Math.max(1, parseInt(reviewData.rating, 10) || 5)),
       review_text: String(reviewData.review_text || '').trim(),
       // Only store uploaded photos; never add any default image
       photos: uploadedPhotos,
+      review_type: isPlatform ? 'platform' : 'turf',
+      author_role: String(reviewData.author_role || cur?.role || 'player'),
+      status: String(reviewData.status || 'Pending'),
       created_at: new Date().toISOString()
     };
 
-    // Replace if same booking already reviewed, else prepend
-    const existingIdx = newReview.booking_id
+    const existingIdx = (!isPlatform && newReview.booking_id)
       ? reviews.findIndex(r => r.booking_id && String(r.booking_id) === String(newReview.booking_id))
       : -1;
     if (existingIdx >= 0) {
@@ -1130,7 +1214,6 @@ window.TurfifyStore = {
       localStorage.setItem(TURFIFY_STORAGE_KEYS.REVIEWS, JSON.stringify(reviews));
     } catch (e) {}
 
-    // Push to Supabase Cloud (real database)
     let savedToSupabase = false;
     try {
       const sbRes = await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/reviews`, {
@@ -1148,15 +1231,15 @@ window.TurfifyStore = {
       console.warn('Supabase addReview error:', e);
     }
 
-    // Also push to local server fallback
     fetch('/api/review', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newReview)
     }).catch(() => {});
 
-    // Recalculate turf rating & reviews_count
-    await this.recalculateTurfRating(newReview.turf_id);
+    if (!isPlatform && newReview.turf_id) {
+      await this.recalculateTurfRating(newReview.turf_id);
+    }
 
     try {
       window.dispatchEvent(new CustomEvent('turfify:reviews_updated', { detail: { turf_id: newReview.turf_id, review: newReview } }));
@@ -1165,12 +1248,63 @@ window.TurfifyStore = {
     return { review: newReview, savedToSupabase };
   },
 
+  async updateReviewStatus(reviewId, newStatus) {
+    if (!reviewId || !['Pending', 'Approved', 'Rejected'].includes(newStatus)) return false;
+    const strId = String(reviewId);
+    const reviews = this.getReviews();
+    const idx = reviews.findIndex(r => String(r.id) === strId);
+    let turfId = null;
+    let isPlatform = false;
+
+    if (idx >= 0) {
+      reviews[idx].status = newStatus;
+      turfId = reviews[idx].turf_id;
+      isPlatform = reviews[idx].review_type === 'platform' || turfId === 'turfify-platform';
+      try {
+        localStorage.setItem(TURFIFY_STORAGE_KEYS.REVIEWS, JSON.stringify(reviews));
+      } catch (e) {}
+    }
+
+    let ok = false;
+    try {
+      const sbRes = await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/reviews?id=eq.${encodeURIComponent(strId)}`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': TURFIFY_SUPABASE_CONFIG.ANON_KEY,
+          'Authorization': 'Bearer ' + TURFIFY_SUPABASE_CONFIG.ANON_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ status: newStatus })
+      });
+      ok = sbRes.ok;
+    } catch (e) {
+      console.warn('Supabase updateReviewStatus error:', e);
+    }
+
+    fetch(`/api/review?id=${encodeURIComponent(strId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: strId, status: newStatus })
+    }).catch(() => {});
+
+    if (!isPlatform && turfId) {
+      await this.recalculateTurfRating(turfId);
+    }
+
+    try {
+      window.dispatchEvent(new CustomEvent('turfify:reviews_updated', { detail: { id: strId, status: newStatus, turf_id: turfId } }));
+    } catch (e) {}
+
+    return ok;
+  },
+
   async deleteReview(reviewId) {
     if (!reviewId) return;
     const strId = String(reviewId);
     const reviews = this.getReviews();
     const target = reviews.find(r => String(r.id) === strId);
     const turfId = target ? target.turf_id : null;
+    const isPlatform = target && (target.review_type === 'platform' || turfId === 'turfify-platform');
 
     try {
       const deleted = JSON.parse(localStorage.getItem('turfify_deleted_reviews') || '[]');
@@ -1197,7 +1331,7 @@ window.TurfifyStore = {
 
     fetch(`/api/review?id=${encodeURIComponent(strId)}`, { method: 'DELETE' }).catch(() => {});
 
-    if (turfId) {
+    if (!isPlatform && turfId) {
       await this.recalculateTurfRating(turfId);
     }
 
@@ -1207,11 +1341,11 @@ window.TurfifyStore = {
   },
 
   async recalculateTurfRating(turfId) {
-    if (!turfId) return;
-    const turfReviews = this.getReviews(turfId);
-    const count = turfReviews.length;
+    if (!turfId || turfId === 'turfify-platform') return;
+    const approvedReviews = this.getReviews(turfId, { approvedOnly: true });
+    const count = approvedReviews.length;
     const avg = count > 0
-      ? Number((turfReviews.reduce((sum, r) => sum + (parseInt(r.rating, 10) || 5), 0) / count).toFixed(1))
+      ? Number((approvedReviews.reduce((sum, r) => sum + (parseInt(r.rating, 10) || 5), 0) / count).toFixed(1))
       : 5.0;
 
     const turfs = this.getTurfs();

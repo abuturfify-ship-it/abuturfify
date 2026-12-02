@@ -2251,63 +2251,92 @@
     </div>
 
     <!-- ==========================================================================
-         MODULE 7: REVIEWS & RATINGS PANE
+         MODULE 7: REVIEWS & RATINGS PANE (APPROVE PLAYER REVIEWS + REVIEW TURFIFY)
          ========================================================================== -->
     <div class="owner-tab-pane" id="pane-reviews">
-      <div style="max-width:880px; margin:0 auto 24px auto;">
+      <div style="max-width:880px; margin:0 auto 24px auto; display:flex; flex-direction:column; gap:22px;">
+        <!-- Card 1: Player Reviews for Owner's Turfs -->
         <div class="saas-card-box">
           <div class="saas-card-header">
             <div class="saas-card-title">
               <span>⭐</span>
-              <span>Customer Reviews &amp; Player Feedback</span>
+              <span>Player Reviews for Your Turfs</span>
             </div>
-            <span class="saas-badge-pill">4.9 / 5.0 Rating</span>
+            <span class="saas-badge-pill" id="owner-reviews-rating-pill">0.0 / 5.0 Rating</span>
           </div>
 
-          <div style="display:flex; align-items:center; gap:24px; padding:16px 0; border-bottom:1px solid #E2E8F0; margin-bottom:18px;">
-            <div style="text-align:center; padding-right:24px; border-right:1px solid #E2E8F0;">
-              <div style="font-size:2.8rem; font-weight:800; color:#047857; line-height:1;">4.9</div>
-              <div style="color:#F59E0B; font-size:1.1rem; margin:4px 0;">★★★★★</div>
-              <div style="font-size:0.75rem; color:#64748B;">48 Verified Reviews</div>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; padding:14px 0; border-bottom:1px solid #E2E8F0; margin-bottom:16px;">
+            <div style="display:flex; align-items:center; gap:16px;">
+              <div style="font-size:2.4rem; font-weight:800; color:#047857; line-height:1;" id="owner-reviews-avg-num">0.0</div>
+              <div>
+                <div style="color:#F59E0B; font-size:1.05rem;" id="owner-reviews-stars">☆☆☆☆☆</div>
+                <div style="font-size:0.78rem; color:#64748B;" id="owner-reviews-count-label">0 Approved Reviews</div>
+              </div>
             </div>
-            <div style="flex:1;">
-              <div style="display:flex; align-items:center; gap:8px; font-size:0.75rem; margin-bottom:4px;">
-                <span>5 ★</span>
-                <div style="flex:1; height:6px; background:#F1F5F9; border-radius:999px; overflow:hidden;"><div style="width:88%; height:100%; background:#10B981;"></div></div>
-                <span style="font-weight:700;">88%</span>
-              </div>
-              <div style="display:flex; align-items:center; gap:8px; font-size:0.75rem; margin-bottom:4px;">
-                <span>4 ★</span>
-                <div style="flex:1; height:6px; background:#F1F5F9; border-radius:999px; overflow:hidden;"><div style="width:10%; height:100%; background:#34D399;"></div></div>
-                <span style="font-weight:700;">10%</span>
-              </div>
-              <div style="display:flex; align-items:center; gap:8px; font-size:0.75rem;">
-                <span>3 ★</span>
-                <div style="flex:1; height:6px; background:#F1F5F9; border-radius:999px; overflow:hidden;"><div style="width:2%; height:100%; background:#FCD34D;"></div></div>
-                <span style="font-weight:700;">2%</span>
-              </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="owner-rev-filter-btn active" data-filter="Pending" onclick="window.setOwnerReviewFilter('Pending')" style="padding:6px 12px; border-radius:8px; border:1px solid #F59E0B; background:#FEF3C7; color:#B45309; font-weight:700; font-size:0.78rem; cursor:pointer;">Pending (<span id="owner-rev-pending-cnt">0</span>)</button>
+              <button type="button" class="owner-rev-filter-btn" data-filter="Approved" onclick="window.setOwnerReviewFilter('Approved')" style="padding:6px 12px; border-radius:8px; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569; font-weight:700; font-size:0.78rem; cursor:pointer;">Approved (<span id="owner-rev-approved-cnt">0</span>)</button>
+              <button type="button" class="owner-rev-filter-btn" data-filter="Rejected" onclick="window.setOwnerReviewFilter('Rejected')" style="padding:6px 12px; border-radius:8px; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569; font-weight:700; font-size:0.78rem; cursor:pointer;">Rejected (<span id="owner-rev-rejected-cnt">0</span>)</button>
+              <button type="button" class="owner-rev-filter-btn" data-filter="All" onclick="window.setOwnerReviewFilter('All')" style="padding:6px 12px; border-radius:8px; border:1px solid #CBD5E1; background:#F8FAFC; color:#475569; font-weight:700; font-size:0.78rem; cursor:pointer;">All</button>
             </div>
           </div>
 
-          <!-- Reviews List -->
-          <div style="display:flex; flex-direction:column; gap:12px;">
-            <div style="padding:14px; background:#F8FAFC; border-radius:12px; border:1px solid #F1F5F9;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                <div style="font-weight:800; font-size:0.88rem; color:#0F172A;">Ravi Kumar <span style="font-size:0.7rem; color:#059669; background:#ECFDF5; padding:1px 6px; border-radius:4px; font-weight:700;">✓ Verified Player</span></div>
-                <div style="color:#F59E0B; font-size:0.85rem;">★★★★★</div>
+          <p style="font-size:0.8rem; color:#64748B; margin:0 0 14px 0;">Only reviews you <strong>Approve</strong> will appear live on your turf's public page.</p>
+
+          <!-- Dynamic Owner Turf Reviews List -->
+          <div id="owner-turf-reviews-list" style="display:flex; flex-direction:column; gap:12px;">
+            <div style="padding:20px; text-align:center; color:#64748B; font-size:0.85rem;">Loading player reviews...</div>
+          </div>
+        </div>
+
+        <!-- Card 2: Owner Review for Turfify Platform -->
+        <div class="saas-card-box">
+          <div class="saas-card-header">
+            <div class="saas-card-title">
+              <span>🏆</span>
+              <span>Rate &amp; Review Turfify Platform</span>
+            </div>
+            <span class="saas-badge-pill" style="background:#EFF6FF; color:#1D4ED8; border-color:#BFDBFE;">Admin Approved → Live Testimonials</span>
+          </div>
+          <p style="font-size:0.82rem; color:#64748B; margin:0 0 16px 0;">Share your experience as a Turf Partner using Turfify. Once approved by Turfify Admin, your testimonial goes live on the Turfify website.</p>
+
+          <form id="form-owner-platform-review" onsubmit="window.submitOwnerPlatformReview(event)">
+            <div class="form-group" style="margin-bottom:14px;">
+              <label class="form-label" style="font-weight:700;">Your Rating *</label>
+              <div id="owner-platform-star-picker" style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+                <button type="button" class="owner-plat-star-btn" data-star="1" onclick="window.setOwnerPlatformStar(1)" style="font-size:1.75rem; background:none; border:none; cursor:pointer; padding:0; color:#F59E0B; line-height:1;">★</button>
+                <button type="button" class="owner-plat-star-btn" data-star="2" onclick="window.setOwnerPlatformStar(2)" style="font-size:1.75rem; background:none; border:none; cursor:pointer; padding:0; color:#F59E0B; line-height:1;">★</button>
+                <button type="button" class="owner-plat-star-btn" data-star="3" onclick="window.setOwnerPlatformStar(3)" style="font-size:1.75rem; background:none; border:none; cursor:pointer; padding:0; color:#F59E0B; line-height:1;">★</button>
+                <button type="button" class="owner-plat-star-btn" data-star="4" onclick="window.setOwnerPlatformStar(4)" style="font-size:1.75rem; background:none; border:none; cursor:pointer; padding:0; color:#F59E0B; line-height:1;">★</button>
+                <button type="button" class="owner-plat-star-btn" data-star="5" onclick="window.setOwnerPlatformStar(5)" style="font-size:1.75rem; background:none; border:none; cursor:pointer; padding:0; color:#F59E0B; line-height:1;">★</button>
+                <span id="owner-plat-star-label" style="font-size:0.85rem; font-weight:700; color:#475569; margin-left:6px;">5 / 5 Excellent</span>
               </div>
-              <p style="font-size:0.82rem; color:#475569; margin:0 0 6px 0; line-height:1.45;">"Excellent artificial turf quality! We played 7v7 football under floodlights. High grip and clean changing room with cold water."</p>
-              <div style="font-size:0.72rem; color:#94A3B8;">Booked 8:00 PM slot • 2 days ago</div>
+              <input type="hidden" id="owner-plat-rating-value" value="5">
             </div>
 
-            <div style="padding:14px; background:#F8FAFC; border-radius:12px; border:1px solid #F1F5F9;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                <div style="font-weight:800; font-size:0.88rem; color:#0F172A;">Karthik S <span style="font-size:0.7rem; color:#059669; background:#ECFDF5; padding:1px 6px; border-radius:4px; font-weight:700;">✓ Verified Player</span></div>
-                <div style="color:#F59E0B; font-size:0.85rem;">★★★★★</div>
-              </div>
-              <p style="font-size:0.82rem; color:#475569; margin:0 0 6px 0; line-height:1.45;">"Super smooth booking on Turfify. The owner confirmed our slot instantly and the court was ready when we arrived."</p>
-              <div style="font-size:0.72rem; color:#94A3B8;">Booked Box Cricket • 4 days ago</div>
+            <div class="form-group" style="margin-bottom:14px;">
+              <label class="form-label" style="font-weight:700;">Your Turfify Experience *</label>
+              <textarea class="form-control" id="owner-plat-comment-text" rows="3" placeholder="How has Turfify helped you manage bookings, payouts, and players?" required style="resize:vertical; font-family:inherit;"></textarea>
             </div>
+
+            <div class="form-group" style="margin-bottom:16px;">
+              <label class="form-label" style="font-weight:700;">Upload Photo (Optional — up to 3 photos)</label>
+              <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:6px;">
+                <label for="owner-plat-photo-input" style="display:inline-flex; align-items:center; gap:6px; padding:8px 14px; background:#F8FAFC; border:1.5px dashed #CBD5E1; border-radius:10px; font-size:0.82rem; font-weight:700; color:#334155; cursor:pointer;">📷 Choose Photos</label>
+                <input type="file" id="owner-plat-photo-input" accept="image/*" multiple style="display:none;" onchange="window.handleOwnerPlatformPhotoUpload(this)">
+                <span style="font-size:0.75rem; color:#64748B;">Only photos you upload will appear (no default pics).</span>
+              </div>
+              <div id="owner-plat-photo-previews" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;"></div>
+            </div>
+
+            <button type="submit" id="btn-submit-owner-platform-review" style="background:#059669; color:#FFFFFF; border:none; padding:11px 22px; border-radius:10px; font-weight:800; font-size:0.88rem; cursor:pointer;">
+              Submit Turfify Review ✓
+            </button>
+          </form>
+
+          <div style="margin-top:20px; border-top:1px solid #E2E8F0; padding-top:16px;">
+            <h4 style="font-size:0.95rem; font-weight:800; color:#0F172A; margin:0 0 10px 0;">My Turfify Platform Reviews</h4>
+            <div id="owner-my-platform-reviews-list" style="display:flex; flex-direction:column; gap:10px;"></div>
           </div>
         </div>
       </div>
@@ -2906,6 +2935,9 @@
 
       if (window.location.hash !== '#' + tabName) {
         history.replaceState(null, '', '#' + tabName);
+      }
+      if (tabName === 'reviews' && typeof window.renderOwnerReviewsPane === 'function') {
+        window.renderOwnerReviewsPane();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -4071,6 +4103,234 @@
       if (hamburger) hamburger.addEventListener('click', window.openDrawer);
       if (closeBtn) closeBtn.addEventListener('click', window.closeDrawer);
       if (overlay) overlay.addEventListener('click', window.closeDrawer);
+
+      // ========================================================================
+      // OWNER REVIEWS MODERATION + OWNER TURFIFY PLATFORM REVIEW ENGINE
+      // ========================================================================
+      let _ownerRevFilter = 'Pending';
+      let _ownerPlatPhotos = [];
+
+      function _escOwnerHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function _compressOwnerPhoto(file, maxWidth = 900, quality = 0.72) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              let w = img.width, h = img.height;
+              if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+              const canvas = document.createElement('canvas');
+              canvas.width = w; canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = () => resolve(ev.target.result);
+            img.src = ev.target.result;
+          };
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(file);
+        });
+      }
+
+      window.setOwnerReviewFilter = function(filter) {
+        _ownerRevFilter = filter;
+        document.querySelectorAll('.owner-rev-filter-btn').forEach(btn => {
+          const active = btn.getAttribute('data-filter') === filter;
+          btn.style.background = active ? '#0F172A' : '#F8FAFC';
+          btn.style.color = active ? '#FFFFFF' : '#475569';
+          btn.style.borderColor = active ? '#0F172A' : '#CBD5E1';
+        });
+        window.renderOwnerReviewsPane(true);
+      };
+
+      window.approveOrRejectTurfReview = async function(reviewId, newStatus) {
+        if (!window.TurfifyStore) return;
+        await window.TurfifyStore.updateReviewStatus(reviewId, newStatus);
+        await window.renderOwnerReviewsPane(true);
+      };
+
+      window.setOwnerPlatformStar = function(star) {
+        const val = Math.min(5, Math.max(1, parseInt(star, 10) || 5));
+        const input = document.getElementById('owner-plat-rating-value');
+        if (input) input.value = String(val);
+        document.querySelectorAll('#owner-platform-star-picker .owner-plat-star-btn').forEach(btn => {
+          btn.style.color = parseInt(btn.getAttribute('data-star'), 10) <= val ? '#F59E0B' : '#CBD5E1';
+        });
+        const labels = { 1: '1 / 5 Poor', 2: '2 / 5 Fair', 3: '3 / 5 Good', 4: '4 / 5 Very Good', 5: '5 / 5 Excellent' };
+        const lbl = document.getElementById('owner-plat-star-label');
+        if (lbl) lbl.textContent = labels[val] || `${val} / 5`;
+      };
+
+      window.handleOwnerPlatformPhotoUpload = async function(input) {
+        const files = Array.from(input.files || []);
+        for (const f of files) {
+          if (_ownerPlatPhotos.length >= 3) break;
+          if (!f.type.startsWith('image/')) continue;
+          const c = await _compressOwnerPhoto(f);
+          if (c) _ownerPlatPhotos.push(c);
+        }
+        input.value = '';
+        const wrap = document.getElementById('owner-plat-photo-previews');
+        if (wrap) {
+          wrap.innerHTML = _ownerPlatPhotos.map((src, i) => `
+            <div style="position:relative; width:76px; height:76px; border-radius:10px; overflow:hidden; border:1px solid #CBD5E1;">
+              <img src="${src}" alt="Uploaded" style="width:100%; height:100%; object-fit:cover;">
+              <button type="button" onclick="window.removeOwnerPlatPhoto(${i})" style="position:absolute; top:2px; right:2px; width:20px; height:20px; border-radius:50%; border:none; background:rgba(15,23,42,0.8); color:#fff; font-size:12px; cursor:pointer;">×</button>
+            </div>
+          `).join('');
+        }
+      };
+
+      window.removeOwnerPlatPhoto = function(idx) {
+        _ownerPlatPhotos.splice(idx, 1);
+        const wrap = document.getElementById('owner-plat-photo-previews');
+        if (wrap) {
+          wrap.innerHTML = _ownerPlatPhotos.map((src, i) => `
+            <div style="position:relative; width:76px; height:76px; border-radius:10px; overflow:hidden; border:1px solid #CBD5E1;">
+              <img src="${src}" alt="Uploaded" style="width:100%; height:100%; object-fit:cover;">
+              <button type="button" onclick="window.removeOwnerPlatPhoto(${i})" style="position:absolute; top:2px; right:2px; width:20px; height:20px; border-radius:50%; border:none; background:rgba(15,23,42,0.8); color:#fff; font-size:12px; cursor:pointer;">×</button>
+            </div>
+          `).join('');
+        }
+      };
+
+      window.submitOwnerPlatformReview = async function(e) {
+        e.preventDefault();
+        const commentEl = document.getElementById('owner-plat-comment-text');
+        const ratingEl = document.getElementById('owner-plat-rating-value');
+        const btn = document.getElementById('btn-submit-owner-platform-review');
+        const text = (commentEl ? commentEl.value : '').trim();
+        if (!text) return;
+
+        const user = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null;
+        if (btn) { btn.disabled = true; btn.textContent = 'Submitting...'; }
+        try {
+          await window.TurfifyStore.addReview({
+            review_type: 'platform',
+            author_role: 'owner',
+            status: 'Pending',
+            turf_id: 'turfify-platform',
+            turf_name: 'Turfify Platform',
+            player_id: user?.id || '',
+            player_name: user?.name || user?.business_name || 'Turf Partner',
+            player_email: user?.email || '',
+            sport: user?.business_name || 'Turf Partner',
+            rating: parseInt(ratingEl ? ratingEl.value : '5', 10) || 5,
+            review_text: text,
+            photos: _ownerPlatPhotos.slice()
+          });
+          if (commentEl) commentEl.value = '';
+          _ownerPlatPhotos = [];
+          const wrap = document.getElementById('owner-plat-photo-previews');
+          if (wrap) wrap.innerHTML = '';
+          window.setOwnerPlatformStar(5);
+          await window.renderOwnerReviewsPane(true);
+          alert('Thank you! Your Turfify review was submitted for Admin approval.');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = 'Submit Turfify Review ✓'; }
+        }
+      };
+
+      window.renderOwnerReviewsPane = async function(skipFetch) {
+        if (!window.TurfifyStore) return;
+        if (!skipFetch) {
+          try { await window.TurfifyStore.fetchAllReviews(); } catch (e) {}
+        }
+        const user = window.TurfifyStore.getCurrentUser();
+        const ownerReviews = window.TurfifyStore.getOwnerTurfReviews(user?.id);
+
+        const pendingList = ownerReviews.filter(r => (r.status || 'Approved') === 'Pending');
+        const approvedList = ownerReviews.filter(r => (r.status || 'Approved') === 'Approved');
+        const rejectedList = ownerReviews.filter(r => (r.status || 'Approved') === 'Rejected');
+
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt('owner-rev-pending-cnt', pendingList.length);
+        setTxt('owner-rev-approved-cnt', approvedList.length);
+        setTxt('owner-rev-rejected-cnt', rejectedList.length);
+
+        const avg = approvedList.length > 0
+          ? (approvedList.reduce((s, r) => s + (parseInt(r.rating, 10) || 5), 0) / approvedList.length).toFixed(1)
+          : '0.0';
+        const rounded = Math.round(parseFloat(avg));
+        setTxt('owner-reviews-avg-num', avg);
+        setTxt('owner-reviews-rating-pill', `${avg} / 5.0 Rating`);
+        setTxt('owner-reviews-stars', '★'.repeat(rounded) + '☆'.repeat(5 - rounded));
+        setTxt('owner-reviews-count-label', `${approvedList.length} Approved ${approvedList.length === 1 ? 'Review' : 'Reviews'}`);
+
+        const filtered = _ownerRevFilter === 'All'
+          ? ownerReviews
+          : ownerReviews.filter(r => (r.status || 'Approved') === _ownerRevFilter);
+
+        const listEl = document.getElementById('owner-turf-reviews-list');
+        if (listEl) {
+          if (filtered.length === 0) {
+            listEl.innerHTML = `<div style="padding:20px; text-align:center; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:12px; color:#64748B; font-size:0.85rem;">No ${_ownerRevFilter.toLowerCase()} player reviews for your turfs.</div>`;
+          } else {
+            listEl.innerHTML = filtered.map(r => {
+              const st = r.status || 'Approved';
+              const stars = '★'.repeat(r.rating || 5) + '☆'.repeat(5 - (r.rating || 5));
+              const badgeStyle = st === 'Approved'
+                ? 'background:#DCFCE7; color:#15803D;'
+                : (st === 'Rejected' ? 'background:#FEE2E2; color:#B91C1C;' : 'background:#FEF3C7; color:#B45309;');
+              const photosHtml = Array.isArray(r.photos) && r.photos.length > 0
+                ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">${r.photos.map(p => `<img src="${_escOwnerHtml(p)}" alt="Player photo" style="width:84px; height:64px; object-fit:cover; border-radius:8px; border:1px solid #E2E8F0;">`).join('')}</div>`
+                : '';
+              return `
+                <div style="padding:14px; background:#F8FAFC; border-radius:12px; border:1px solid #E2E8F0;">
+                  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+                    <div>
+                      <div style="font-weight:800; font-size:0.9rem; color:#0F172A;">${_escOwnerHtml(r.player_name)} <span style="font-size:0.72rem; padding:2px 8px; border-radius:999px; font-weight:700; ${badgeStyle}">${st}</span></div>
+                      <div style="font-size:0.74rem; color:#64748B; margin-top:2px;">Turf: <strong>${_escOwnerHtml(r.turf_name || 'Your Turf')}</strong>${r.sport ? ' • ' + _escOwnerHtml(r.sport) : ''}</div>
+                    </div>
+                    <div style="color:#F59E0B; font-size:0.9rem; font-weight:700;">${stars}</div>
+                  </div>
+                  <p style="font-size:0.84rem; color:#334155; margin:0 0 10px 0; line-height:1.45;">"${_escOwnerHtml(r.review_text)}"</p>
+                  ${photosHtml}
+                  <div style="display:flex; gap:8px; margin-top:10px;">
+                    ${st !== 'Approved' ? `<button type="button" onclick="window.approveOrRejectTurfReview('${r.id}', 'Approved')" style="background:#059669; color:#fff; border:none; padding:6px 14px; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">✓ Approve &amp; Publish</button>` : ''}
+                    ${st !== 'Rejected' ? `<button type="button" onclick="window.approveOrRejectTurfReview('${r.id}', 'Rejected')" style="background:#FEE2E2; color:#B91C1C; border:none; padding:6px 14px; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">✕ Reject</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+
+        const myPlatEl = document.getElementById('owner-my-platform-reviews-list');
+        if (myPlatEl) {
+          const myPlat = window.TurfifyStore.getPlatformReviews({}).filter(r =>
+            (user?.id && r.player_id === user.id) || (user?.email && (r.player_email || '').toLowerCase() === user.email.toLowerCase())
+          );
+          if (myPlat.length === 0) {
+            myPlatEl.innerHTML = `<div style="font-size:0.82rem; color:#64748B;">You haven't submitted a Turfify platform review yet.</div>`;
+          } else {
+            myPlatEl.innerHTML = myPlat.map(r => {
+              const st = r.status || 'Pending';
+              const badge = st === 'Approved'
+                ? '<span style="background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700;">Approved &amp; Live</span>'
+                : (st === 'Rejected'
+                  ? '<span style="background:#FEE2E2; color:#B91C1C; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700;">Rejected</span>'
+                  : '<span style="background:#FEF3C7; color:#B45309; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700;">Pending Admin Approval</span>');
+              return `
+                <div style="padding:12px; border:1px solid #E2E8F0; border-radius:10px; background:#F8FAFC;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <span style="color:#F59E0B; font-weight:700;">${'★'.repeat(r.rating || 5)}${'☆'.repeat(5 - (r.rating || 5))}</span>
+                    ${badge}
+                  </div>
+                  <p style="margin:0; font-size:0.83rem; color:#334155;">"${_escOwnerHtml(r.review_text)}"</p>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+      };
+
+      window.renderOwnerReviewsPane();
+      window.addEventListener('turfify:reviews_updated', () => window.renderOwnerReviewsPane(true));
+      window.addEventListener('turfify:data_synced', () => window.renderOwnerReviewsPane(true));
     });
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

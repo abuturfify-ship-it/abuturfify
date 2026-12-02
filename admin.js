@@ -691,6 +691,8 @@ function initNavigation() {
       } else if (targetView === 'complaints') {
         renderComplaintsTable();
         fetchAdminComplaintsAndLogs();
+      } else if (targetView === 'testimonials') {
+        renderAdminTestimonials();
       } else if (targetView === 'audit') {
         renderAuditLogs();
         fetchAdminComplaintsAndLogs();
@@ -2664,3 +2666,102 @@ function renderAuditLogs() {
     </tr>
   `).join('');
 }
+
+// ============================================================================
+// TURFIFY PLATFORM REVIEWS MODERATION (PLAYER & OWNER -> ADMIN APPROVES)
+// ============================================================================
+let _adminTestiFilter = 'Pending';
+
+function _escAdminHtml(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+window.filterAdminTestimonials = function(filter) {
+  _adminTestiFilter = filter;
+  document.querySelectorAll('.admin-testi-filter-btn').forEach(btn => {
+    const active = btn.getAttribute('data-filter') === filter;
+    btn.style.background = active ? '#0F172A' : '#F1F5F9';
+    btn.style.color = active ? '#FFFFFF' : '#475569';
+    btn.style.border = active ? 'none' : '1px solid #CBD5E1';
+  });
+  renderAdminTestimonials(true);
+};
+
+window.adminModerateReview = async function(reviewId, newStatus) {
+  if (!window.TurfifyStore) return;
+  await window.TurfifyStore.updateReviewStatus(reviewId, newStatus);
+  addAdminAuditLog(newStatus === 'Approved' ? 'Approved Turfify Review' : 'Rejected Turfify Review', reviewId, 'Success');
+  await renderAdminTestimonials(true);
+};
+
+window.adminDeleteReview = async function(reviewId) {
+  if (!window.TurfifyStore) return;
+  await window.TurfifyStore.deleteReview(reviewId);
+  addAdminAuditLog('Deleted Turfify Review', reviewId, 'Success');
+  await renderAdminTestimonials(true);
+};
+
+async function renderAdminTestimonials(skipFetch) {
+  if (!window.TurfifyStore) return;
+  if (!skipFetch && typeof window.TurfifyStore.fetchAllReviews === 'function') {
+    try { await window.TurfifyStore.fetchAllReviews(); } catch (e) {}
+  }
+
+  const allPlat = window.TurfifyStore.getPlatformReviews({});
+  const pendingCount = allPlat.filter(r => (r.status || 'Pending') === 'Pending').length;
+
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setTxt('nav-testimonials-counter', pendingCount);
+  setTxt('testimonials-pending-count', pendingCount);
+  setTxt('btn-count-pending-testi', pendingCount);
+
+  const tbody = document.getElementById('admin-testimonials-body');
+  if (!tbody) return;
+
+  const filtered = _adminTestiFilter === 'All'
+    ? allPlat
+    : allPlat.filter(r => (r.status || 'Pending') === _adminTestiFilter);
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:32px; color:#94A3B8;">No ${_adminTestiFilter.toLowerCase()} Turfify platform reviews found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(r => {
+    const st = r.status || 'Pending';
+    const roleLabel = (r.author_role || 'player').toLowerCase() === 'owner' ? '🏟️ Turf Owner' : '⚽ Player';
+    const stars = '★'.repeat(r.rating || 5) + '☆'.repeat(5 - (r.rating || 5));
+    const dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Recent';
+    const photosHtml = Array.isArray(r.photos) && r.photos.length > 0
+      ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">${r.photos.map(p => `<img src="${_escAdminHtml(p)}" alt="Uploaded" style="width:64px; height:48px; object-fit:cover; border-radius:6px; border:1px solid #E2E8F0;">`).join('')}</div>`
+      : '';
+    const statusCls = st === 'Approved' ? 'confirmed' : (st === 'Rejected' ? 'cancelled' : 'pending');
+
+    return `
+      <tr>
+        <td>
+          <div style="font-weight:700; color:#0F172A;">${_escAdminHtml(r.player_name)}</div>
+          <div style="font-size:0.76rem; color:#64748B;">${roleLabel}</div>
+        </td>
+        <td style="color:#F59E0B; font-weight:800; white-space:nowrap;">${stars}</td>
+        <td style="max-width:340px;">
+          <div style="font-size:0.84rem; color:#334155; line-height:1.45;">"${_escAdminHtml(r.review_text)}"</div>
+          ${photosHtml}
+        </td>
+        <td style="font-size:0.8rem; color:#64748B; white-space:nowrap;">${dateStr}</td>
+        <td><span class="status-pill ${statusCls}">${st}</span></td>
+        <td>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${st !== 'Approved' ? `<button type="button" onclick="window.adminModerateReview('${r.id}', 'Approved')" style="background:#059669; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:0.75rem; font-weight:700; cursor:pointer;">✓ Approve</button>` : ''}
+            ${st !== 'Rejected' ? `<button type="button" onclick="window.adminModerateReview('${r.id}', 'Rejected')" style="background:#FEF3C7; color:#B45309; border:none; padding:5px 10px; border-radius:6px; font-size:0.75rem; font-weight:700; cursor:pointer;">✕ Reject</button>` : ''}
+            <button type="button" onclick="window.adminDeleteReview('${r.id}')" style="background:#FEE2E2; color:#B91C1C; border:none; padding:5px 10px; border-radius:6px; font-size:0.75rem; font-weight:700; cursor:pointer;">🗑</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// Refresh pending counter on load & sync
+setTimeout(() => { renderAdminTestimonials(); }, 400);
+window.addEventListener('turfify:reviews_updated', () => renderAdminTestimonials(true));

@@ -181,6 +181,12 @@
           <span class="nav-counter" id="nav-complaints-counter" style="background:#FEE2E2; color:#DC2626; font-weight:800;">2</span>
         </button>
 
+        <button class="nav-link-btn" data-view="testimonials" id="nav-testimonials">
+          <span class="nav-icon">⭐</span>
+          <span>Turfify Reviews</span>
+          <span class="nav-counter" id="nav-testimonials-counter" style="background:#FEF3C7; color:#B45309; font-weight:800;">0</span>
+        </button>
+
         <button class="nav-link-btn" data-view="audit" id="nav-audit">
           <span class="nav-icon">📋</span>
           <span>Activity Logs</span>
@@ -1038,6 +1044,58 @@
                 </thead>
                 <tbody id="complaints-table-body">
                   <tr><td colspan="7" style="text-align:center; padding:32px; color:#94A3B8;">Loading complaints...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW: TURFIFY PLATFORM REVIEWS (ADMIN APPROVAL -> LIVE TESTIMONIALS)
+             ================================================================== -->
+        <section class="view-section" id="view-testimonials">
+          <div class="view-header">
+            <div>
+              <h1 class="view-heading">Turfify Platform Reviews ⭐</h1>
+              <p class="view-subheading">Approve or reject reviews submitted by Players &amp; Turf Owners about Turfify. Approved reviews go live in the Testimonials section.</p>
+            </div>
+            <div class="action-buttons-group">
+              <span style="background:#FEF3C7; border:1.5px solid #FDE68A; color:#B45309; padding:6px 14px; border-radius:999px; font-size:0.82rem; font-weight:800;">
+                <span id="testimonials-pending-count">0</span> Pending Approval
+              </span>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
+            <button class="admin-testi-filter-btn active" data-filter="Pending" onclick="window.filterAdminTestimonials('Pending')" style="background:#0F172A; color:#fff; border:none; padding:8px 16px; border-radius:10px; font-weight:700; font-size:0.82rem; cursor:pointer;">
+              Pending (<span id="btn-count-pending-testi">0</span>)
+            </button>
+            <button class="admin-testi-filter-btn" data-filter="Approved" onclick="window.filterAdminTestimonials('Approved')" style="background:#F1F5F9; color:#475569; border:1px solid #CBD5E1; padding:8px 16px; border-radius:10px; font-weight:700; font-size:0.82rem; cursor:pointer;">
+              Approved &amp; Live
+            </button>
+            <button class="admin-testi-filter-btn" data-filter="Rejected" onclick="window.filterAdminTestimonials('Rejected')" style="background:#F1F5F9; color:#475569; border:1px solid #CBD5E1; padding:8px 16px; border-radius:10px; font-weight:700; font-size:0.82rem; cursor:pointer;">
+              Rejected
+            </button>
+            <button class="admin-testi-filter-btn" data-filter="All" onclick="window.filterAdminTestimonials('All')" style="background:#F1F5F9; color:#475569; border:1px solid #CBD5E1; padding:8px 16px; border-radius:10px; font-weight:700; font-size:0.82rem; cursor:pointer;">
+              All Reviews
+            </button>
+          </div>
+
+          <div class="table-panel">
+            <div class="table-responsive-container">
+              <table class="admin-data-table">
+                <thead>
+                  <tr>
+                    <th>Author &amp; Role</th>
+                    <th>Rating</th>
+                    <th>Review &amp; Uploaded Photos</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Admin Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-testimonials-body">
+                  <tr><td colspan="6" style="text-align:center; padding:32px; color:#94A3B8;">Loading Turfify platform reviews...</td></tr>
                 </tbody>
               </table>
             </div>

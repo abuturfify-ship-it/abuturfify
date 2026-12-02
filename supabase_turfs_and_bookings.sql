@@ -122,7 +122,7 @@ END $$;
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS public.reviews (
   id TEXT PRIMARY KEY,
-  turf_id TEXT NOT NULL,
+  turf_id TEXT NOT NULL DEFAULT 'turfify-platform',
   turf_name TEXT,
   booking_id TEXT,
   player_id TEXT,
@@ -132,8 +132,15 @@ CREATE TABLE IF NOT EXISTS public.reviews (
   rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
   review_text TEXT NOT NULL,
   photos JSONB DEFAULT '[]'::jsonb,
+  review_type TEXT NOT NULL DEFAULT 'turf',
+  author_role TEXT NOT NULL DEFAULT 'player',
+  status TEXT NOT NULL DEFAULT 'Approved',
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE public.reviews ADD COLUMN IF NOT EXISTS review_type TEXT NOT NULL DEFAULT 'turf';
+ALTER TABLE public.reviews ADD COLUMN IF NOT EXISTS author_role TEXT NOT NULL DEFAULT 'player';
+ALTER TABLE public.reviews ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'Approved';
 
 ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
 
@@ -142,6 +149,9 @@ CREATE POLICY "Public can view reviews" ON public.reviews FOR SELECT USING (true
 
 DROP POLICY IF EXISTS "Public can insert reviews" ON public.reviews;
 CREATE POLICY "Public can insert reviews" ON public.reviews FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public can update reviews" ON public.reviews;
+CREATE POLICY "Public can update reviews" ON public.reviews FOR UPDATE USING (true);
 
 DROP POLICY IF EXISTS "Public can delete reviews" ON public.reviews;
 CREATE POLICY "Public can delete reviews" ON public.reviews FOR DELETE USING (true);
