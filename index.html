@@ -1284,20 +1284,20 @@
   <!-- ==========================================================================
        TESTIMONIALS SECTION (#testimonials) — ADMIN-APPROVED TURFIFY REVIEWS
        ========================================================================== -->
-  <section id="testimonials" style="padding: 72px 0; background: #F8FAFC; border-top: 1px solid #E2E8F0;">
+  <section id="testimonials" class="testimonials-section">
     <div class="container">
-      <div style="text-align: center; max-width: 680px; margin: 0 auto 42px;">
-        <h2 style="font-size: 2.1rem; font-weight: 800; color: #0F172A; margin: 0 0 10px 0;">
+      <div style="text-align: center; max-width: 640px; margin: 0 auto 38px;">
+        <h2 class="testimonials-heading" style="font-size: 2.05rem; font-weight: 800; color: #0F172A; margin: 0 0 10px 0;">
           What Players &amp; Turf Owners Say About <span style="color:#059669;">Turfify</span>
         </h2>
-        <p style="font-size: 0.96rem; color: #64748B; margin: 0;">
-          Real feedback from athletes and facility partners across Tamil Nadu — verified and approved by Turfify Admin.
+        <p class="testimonials-subheading" style="font-size: 0.95rem; color: #64748B; margin: 0;">
+          Real feedback from athletes and facility partners across Tamil Nadu.
         </p>
       </div>
 
-      <div id="live-testimonials-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px;">
-        <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:16px; padding:28px; text-align:center; color:#64748B; grid-column:1 / -1;">
-          Loading verified Turfify testimonials...
+      <div id="live-testimonials-grid" class="testimonials-grid">
+        <div class="testimonial-card-box" style="align-items:center; justify-content:center; text-align:center; color:#64748B;">
+          Loading Turfify testimonials...
         </div>
       </div>
     </div>
@@ -1690,10 +1690,10 @@
         if (!grid || !window.TurfifyStore || typeof window.TurfifyStore.fetchPlatformReviews !== 'function') return;
         var list = await window.TurfifyStore.fetchPlatformReviews(true);
         if (!Array.isArray(list) || list.length === 0) {
-          grid.innerHTML = '<div style="background:#FFFFFF; border:1px dashed #CBD5E1; border-radius:16px; padding:32px; text-align:center; color:#64748B; grid-column:1 / -1;">'
+          grid.innerHTML = '<div class="testimonial-card-box" style="align-items:center; justify-content:center; text-align:center; color:#64748B;">'
             + '<div style="font-size:1.6rem; margin-bottom:8px;">🏆</div>'
-            + '<div style="font-weight:700; color:#0F172A; margin-bottom:4px;">No published Turfify testimonials yet</div>'
-            + '<div style="font-size:0.86rem;">Players and Turf Owners can submit their Turfify review from their dashboard. Approved reviews appear here!</div>'
+            + '<div class="testimonial-author-name" style="margin-bottom:4px;">No published Turfify testimonials yet</div>'
+            + '<div style="font-size:0.84rem;">Players and Turf Owners can submit their Turfify review from their dashboard.</div>'
             + '</div>';
           return;
         }
@@ -1703,29 +1703,29 @@
           var stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
           var isOwner = (r.author_role || '').toLowerCase() === 'owner';
           var roleBadge = isOwner
-            ? '<span style="background:#FFEDD5; color:#C2410C; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700;">🏟️ Turf Owner</span>'
-            : '<span style="background:#ECFDF5; color:#047857; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700;">⚽ Player</span>';
+            ? '<span style="background:#FFEDD5; color:#C2410C; padding:3px 10px; border-radius:999px; font-size:0.72rem; font-weight:700;">🏟️ Turf Owner</span>'
+            : '<span style="background:#ECFDF5; color:#047857; padding:3px 10px; border-radius:999px; font-size:0.72rem; font-weight:700;">⚽ Player</span>';
           var dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
           var photos = Array.isArray(r.photos) ? r.photos.filter(function(p) { return typeof p === 'string' && p.trim().length > 0; }) : [];
           var photosHtml = photos.length > 0
-            ? '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">' + photos.map(function(p) {
-                return '<img src="' + esc(p) + '" alt="Uploaded review photo" style="width:92px; height:70px; object-fit:cover; border-radius:10px; border:1px solid #E2E8F0;">';
+            ? '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">' + photos.map(function(p) {
+                return '<img src="' + esc(p) + '" alt="Uploaded review photo" style="width:82px; height:64px; object-fit:cover; border-radius:10px; border:1px solid #E2E8F0;">';
               }).join('') + '</div>'
             : '';
-          return '<div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:18px; padding:22px; box-shadow:0 4px 16px rgba(15,23,42,0.04); display:flex; flex-direction:column; justify-content:space-between;">'
+          return '<div class="testimonial-card-box">'
             + '<div>'
-            +   '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">'
-            +     '<div style="color:#F59E0B; font-size:1.05rem; letter-spacing:1px;">' + stars + '</div>'
+            +   '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">'
+            +     '<div style="background:#FFFBEB; border:1px solid #FDE68A; padding:3px 9px; border-radius:999px; color:#D97706; font-size:0.85rem; font-weight:800; letter-spacing:1px;">' + stars + '</div>'
             +     roleBadge
             +   '</div>'
-            +   '<p style="font-size:0.92rem; color:#334155; line-height:1.6; margin:0 0 12px 0;">"' + esc(r.review_text) + '"</p>'
+            +   '<p class="testimonial-quote-text">"' + esc(r.review_text) + '"</p>'
             +   photosHtml
             + '</div>'
-            + '<div style="display:flex; align-items:center; gap:10px; margin-top:14px; padding-top:12px; border-top:1px solid #F1F5F9;">'
-            +   '<div style="width:36px; height:36px; border-radius:50%; background:' + colors[idx % colors.length] + '; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.82rem;">' + esc(initials(r.player_name)) + '</div>'
+            + '<div class="testimonial-author-footer">'
+            +   '<div style="width:38px; height:38px; flex-shrink:0; border-radius:50%; background:' + colors[idx % colors.length] + '; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.82rem;">' + esc(initials(r.player_name)) + '</div>'
             +   '<div>'
-            +     '<div style="font-weight:800; font-size:0.88rem; color:#0F172A;">' + esc(r.player_name) + '</div>'
-            +     '<div style="font-size:0.74rem; color:#64748B;">✓ Verified Turfify Review' + (dateStr ? ' • ' + dateStr : '') + '</div>'
+            +     '<div class="testimonial-author-name">' + esc(r.player_name) + '</div>'
+            +     '<div style="font-size:0.73rem; color:#64748B;">✓ Verified' + (dateStr ? ' • ' + dateStr : '') + '</div>'
             +   '</div>'
             + '</div>'
             + '</div>';
