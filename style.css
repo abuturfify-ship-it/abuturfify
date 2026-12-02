@@ -3547,10 +3547,10 @@ body.dark-mode .testi-bg-waves {
 
 .testi-deco-player {
   position: absolute;
-  top: 6px;
-  left: 4%;
-  width: 225px;
-  max-width: 21vw;
+  top: 4px;
+  left: 2%;
+  width: 295px;
+  max-width: 26vw;
   height: auto;
   z-index: 1;
   pointer-events: none;
@@ -3560,17 +3560,17 @@ body.dark-mode .testi-bg-waves {
 
 .testi-deco-turf {
   position: absolute;
-  top: 12px;
+  top: 6px;
   right: 0;
-  width: 520px;
-  max-width: 40vw;
+  width: 680px;
+  max-width: 48vw;
   height: auto;
   z-index: 1;
   pointer-events: none;
   user-select: none;
-  opacity: 0.94;
-  -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 50%, transparent 100%);
-  mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 50%, transparent 100%);
+  opacity: 0.96;
+  -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 52%, transparent 100%);
+  mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 52%, transparent 100%);
 }
 
 .testimonials-inner-wrap {
