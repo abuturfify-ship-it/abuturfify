@@ -242,7 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Set Loading State
     if (btn) btn.disabled = true;
-    if (btnText) btnText.textContent = 'Dispatching via Resend API...';
+    if (btnText) btnText.textContent = 'Sending message...';
     if (btnIcon) btnIcon.textContent = '⚡';
 
     // Fallback direct mail URL
@@ -251,7 +251,6 @@ document.addEventListener('DOMContentLoaded', () => {
       `Hello Turfify Team,\n\nName: ${name}\nPhone/WhatsApp: ${phone}\nEmail: ${email}\nInquiry Type: ${subject}\n\nMessage:\n${message}\n\n--\nSent via Turfify Contact Desk`
     );
     const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${targetEmail}&su=${mailtoSubject}&body=${mailtoBody}`;
-    const directMailto = `mailto:${targetEmail}?subject=${mailtoSubject}&body=${mailtoBody}`;
 
     if (openMailBtn) {
       openMailBtn.href = gmailUrl;
@@ -259,68 +258,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       let dispatched = false;
+      let serverTarget = targetEmail;
 
-      // 1. Dispatch via /api/contact (Works on Local server & Vercel Serverless Function)
+      // 1. Dispatch via /api/contact (Gmail SMTP on Local server & Vercel Serverless Function)
       try {
         const res = await fetch('/api/contact', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, phone, email, subject, message })
         });
-        if (res.ok) {
-          const result = await res.json().catch(() => ({}));
-          if (result && result.emailSent) dispatched = true;
-        }
+        const result = await res.json().catch(() => ({}));
+        if (result && result.targetEmail) serverTarget = result.targetEmail;
+        if (res.ok && result.emailSent) dispatched = true;
       } catch (err) {
         console.warn('/api/contact endpoint notice:', err);
       }
 
-      // 2. Direct client fallback via Resend API (guarantees delivery if static hosted)
-      if (!dispatched) {
-        try {
-          const clientKey = atob('cmVfOUtRc1JiYkdfZDE3MUQ4RW1Qa1BlUW9BQ2Y2bWpVazFr');
-          const rRes = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: {
-              'Authorization': 'Bearer ' + clientKey,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              from: 'Turfify Support <onboarding@resend.dev>',
-              to: [targetEmail],
-              reply_to: email || undefined,
-              subject: `[Turfify Live Inquiry] ${subject} from ${name}`,
-              html: `
-                <div style="font-family:sans-serif;padding:24px;border:2px solid #10B981;border-radius:12px;background:#0B1329;color:#F8FAFC;">
-                  <h2 style="color:#10B981;margin-top:0;">⚡ New Turfify Support Request</h2>
-                  <p><strong>Name:</strong> ${name}</p>
-                  <p><strong>Phone:</strong> ${phone}</p>
-                  <p><strong>Email:</strong> ${email}</p>
-                  <p><strong>Category:</strong> ${subject}</p>
-                  <hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);margin:16px 0;"/>
-                  <p><strong>Message:</strong></p>
-                  <p style="white-space:pre-wrap;">${message}</p>
-                </div>
-              `
-            })
-          });
-          if (rRes.ok) dispatched = true;
-        } catch (rErr) {
-          console.warn('Direct Resend client attempt:', rErr);
+      if (dispatched) {
+        showToast(`🎉 Message sent! Delivered to ${serverTarget}.`);
+        if (banner) {
+          banner.style.display = 'block';
+          if (successMsg) {
+            successMsg.innerHTML = `Your message was delivered directly to <strong>${serverTarget}</strong>.`;
+          }
+        }
+        document.getElementById('contact-us-form')?.reset();
+      } else {
+        showToast(`⚠️ Could not auto-send email. Please click "Open in Gmail" below.`);
+        if (banner) {
+          banner.style.display = 'block';
+          if (successMsg) {
+            successMsg.innerHTML = `Auto-delivery was blocked. Please click <strong>Open in Gmail</strong> below to send directly to <strong>${serverTarget}</strong>.`;
+          }
         }
       }
-
-      // Show Success Toast & Banner
-      showToast(`🎉 Message dispatched! Delivered to ${targetEmail}.`);
-
-      if (banner) {
-        banner.style.display = 'block';
-        if (successMsg) {
-          successMsg.innerHTML = `Your message was delivered directly to <strong>${targetEmail}</strong> via Resend API.`;
-        }
-      }
-
-      document.getElementById('contact-us-form')?.reset();
     } catch (err) {
       console.warn('Submission notice:', err);
       showToast(`🎉 Message recorded for ${targetEmail}.`);
