@@ -3218,8 +3218,8 @@
       } else {
         ownerTurfs.forEach(t => {
           const item = document.createElement('div');
-          const isSelected = (t.id === selectedTurfId);
-          item.className = 'owner-turf-card' + (isSelected ? ' active-venue' : '');
+          item.className = 'owner-turf-card';
+          item.style.cursor = 'pointer';
           item.dataset.turfId = t.id;
 
           const amenitiesList = Array.isArray(t.amenities) ? t.amenities : [];
@@ -3233,7 +3233,6 @@
               <div class="turf-card-title-row">
                 <span class="turf-card-title" title="${t.name}">${t.name}</span>
                 <div style="display:inline-flex; align-items:center; gap:6px; flex-shrink:0;">
-                  ${isSelected ? `<span class="badge-status-pill active">—  Active</span>` : `<span class="badge-status-pill inactive">—  Inactive</span>`}
                   <button type="button" class="btn-delete-venue" onclick="window.deleteTurf('${t.id}', event)" title="Delete this venue" aria-label="Delete">🗑️ </button>
                 </div>
               </div>
@@ -3245,7 +3244,6 @@
                 <span class="turf-card-pill rate">₹${t.price_per_hour}/hr</span>
                 <span class="turf-card-pill slots">${slotsCount} Slots</span>
                 <span class="turf-card-pill" style="background:#F1F5F9; color:#475569;">📷 ${(t.images && t.images.length) || 1} Photos</span>
-                <a href="facility-details.html?id=${encodeURIComponent(t.id)}" target="_blank" class="turf-card-pill" style="text-decoration:none; background:#EFF6FF; color:#1D4ED8; font-weight:700;" onclick="event.stopPropagation()">View Details ↗</a>
               </div>
               ${amenitiesList.length ? `
                 <div class="turf-card-amenities-row" id="amenities-row-${t.id}">
@@ -3261,13 +3259,10 @@
             </div>
           `;
 
-          // Click on turf item to select venue
+          // Click anywhere on the facility card to open its details page
           item.addEventListener('click', (e) => {
             if (e.target.closest('.btn-delete-venue') || e.target.closest('.amenity-tag-more')) return;
-            selectedTurfId = t.id;
-            document.querySelectorAll('#owner-turfs-list .owner-turf-card').forEach(el => el.classList.remove('active-venue'));
-            item.classList.add('active-venue');
-            renderSelectedVenueSchedule(ownerTurfs, ownerBookings);
+            window.location.href = 'facility-details.html?id=' + encodeURIComponent(t.id);
           });
 
           turfsList.appendChild(item);
