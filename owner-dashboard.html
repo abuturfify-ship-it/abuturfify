@@ -2068,6 +2068,9 @@
             <span id="selected-venue-subtitle" style="font-size:0.75rem; color:#CCECE6;">Click any slot to manage walk-ins or block maintenance hours</span>
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <select id="availability-turf-select" onchange="window.onAvailabilityTurfChange(this.value)" class="form-control" style="background: #FFFFFF; border-radius: 999px; padding: 6px 14px; font-size: 0.82rem; width: auto; min-width: 170px; font-weight: 700; color: #0F172A; border: none; box-shadow: 0 2px 6px rgba(0,0,0,0.1); cursor: pointer;" title="Select turf to manage availability">
+              <option value="">Loading turfs...</option>
+            </select>
             <input type="date" id="owner-schedule-date" class="form-control" style="background: #FFFFFF; border-radius: 999px; padding: 6px 14px; font-size: 0.82rem; width: auto; font-weight: 700; color: #0F172A; border: none; box-shadow: 0 2px 6px rgba(0,0,0,0.1);" title="Select date to view slots">
             <button class="btn-panel-green-pill" id="btn-add-walkin">
               + Add Walk-In
@@ -3273,6 +3276,15 @@
       renderSelectedVenueSchedule(ownerTurfs, ownerBookings);
     }
 
+    window.onAvailabilityTurfChange = function(turfId) {
+      if (!turfId) return;
+      selectedTurfId = turfId;
+      const curUser = window.TurfifyStore?.getCurrentUser();
+      const ownerTurfs = window.TurfifyStore ? window.TurfifyStore.getOwnerTurfs(curUser?.id) : [];
+      const ownerBookings = window.TurfifyStore ? window.TurfifyStore.getOwnerBookings(curUser?.id) : [];
+      renderSelectedVenueSchedule(ownerTurfs, ownerBookings);
+    };
+
     function renderSelectedVenueSchedule(ownerTurfs, ownerBookings) {
       const slotMatrix = document.getElementById('owner-slot-matrix');
       const scheduleTitle = document.getElementById('selected-venue-schedule-title');
@@ -3284,7 +3296,10 @@
       slotMatrix.innerHTML = '';
       ledgerBody.innerHTML = '';
 
+      const availSelect = document.getElementById('availability-turf-select');
+
       if (!ownerTurfs || !ownerTurfs.length) {
+        if (availSelect) availSelect.innerHTML = '<option value="">No turfs listed</option>';
         if (scheduleTitle) scheduleTitle.textContent = ' Court Schedule';
         if (scheduleSubtitle) scheduleSubtitle.textContent = 'Add your turf ground on the left to activate schedule';
         if (ledgerTitle) ledgerTitle.textContent = ' Customer Booking Ledger';
@@ -3307,8 +3322,14 @@
         return;
       }
 
-      const currentTurf = ownerTurfs.find(t => t.id === selectedTurfId) || ownerTurfs[0];
+      const currentTurf = ownerTurfs.find(t => String(t.id) === String(selectedTurfId)) || ownerTurfs[0];
       selectedTurfId = currentTurf.id;
+
+      if (availSelect) {
+        availSelect.innerHTML = ownerTurfs.map(t =>
+          `<option value="${t.id}" ${String(t.id) === String(currentTurf.id) ? 'selected' : ''}>🏟️ ${t.name} (${t.sport || 'Turf'})</option>`
+        ).join('');
+      }
 
       if (scheduleTitle) scheduleTitle.textContent = ` ${currentTurf.name}  Schedule`;
       if (scheduleSubtitle) scheduleSubtitle.textContent = `Showing live court slots for ${currentTurf.sport}  ${currentTurf.location} on ${selectedScheduleDate}`;
