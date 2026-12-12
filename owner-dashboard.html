@@ -2735,6 +2735,71 @@
     </div>
   </div>
 
+  <!-- ==========================================================================
+       MODAL: ADD WALK-IN BOOKING (TURF, DATE & LIVE SLOT SELECTOR)
+       ========================================================================== -->
+  <div class="modal-overlay" id="modal-owner-walkin">
+    <div class="modal-container" style="max-width: 560px; width: 94%; border-radius: 18px; overflow: hidden;">
+      <div class="modal-header" style="background: linear-gradient(135deg, #0F766E, #059669); color: #FFFFFF; padding: 16px 22px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h3 class="modal-title" style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #FFFFFF;">🚶 Add Walk-In Booking</h3>
+          <p style="margin: 2px 0 0; font-size: 0.78rem; color: #CCFBF1;">Select turf, date, and available time slots for an in-person customer</p>
+        </div>
+        <button type="button" onclick="window.closeWalkinModal()" style="background: rgba(255,255,255,0.2); color: #FFFFFF; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 1rem; font-weight: 700; cursor: pointer;">✕</button>
+      </div>
+
+      <form id="form-owner-walkin" onsubmit="window.submitWalkinBooking(event)" style="padding: 20px 22px; background: #FFFFFF;">
+        <div class="form-responsive-row" style="margin-bottom: 12px;">
+          <div class="form-group">
+            <label class="form-label" style="font-weight: 700; font-size: 0.82rem;">Select Turf *</label>
+            <select id="walkin-turf-select" class="form-control" onchange="window.renderWalkinSlots()" required style="font-weight: 600;"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="font-weight: 700; font-size: 0.82rem;">Booking Date *</label>
+            <input type="date" id="walkin-date-input" class="form-control" onchange="window.renderWalkinSlots()" required style="font-weight: 600;">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label class="form-label" style="display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.82rem;">
+            <span>Select Available Time Slot(s) *</span>
+            <span id="walkin-selected-count" style="font-size: 0.74rem; color: #059669; font-weight: 700;">0 selected</span>
+          </label>
+          <div id="walkin-slots-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; max-height: 185px; overflow-y: auto; padding: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px;"></div>
+        </div>
+
+        <div class="form-responsive-row" style="margin-bottom: 12px;">
+          <div class="form-group">
+            <label class="form-label" style="font-weight: 700; font-size: 0.82rem;">Customer Name *</label>
+            <input type="text" id="walkin-customer-name" class="form-control" placeholder="e.g. Manoj Kumar" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="font-weight: 700; font-size: 0.82rem;">Phone Number</label>
+            <input type="tel" id="walkin-customer-phone" class="form-control" placeholder="+91 98765 43210">
+          </div>
+        </div>
+
+        <div class="form-responsive-row" style="margin-bottom: 16px; align-items: center;">
+          <div class="form-group">
+            <label class="form-label" style="font-weight: 700; font-size: 0.82rem;">Payment Mode</label>
+            <select id="walkin-payment-mode" class="form-control" style="font-weight: 600;">
+              <option value="Cash at Counter">💵 Cash at Counter</option>
+              <option value="UPI at Counter">📱 UPI at Counter</option>
+            </select>
+          </div>
+          <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 10px; padding: 10px 14px; text-align: right;">
+            <div style="font-size: 0.72rem; color: #047857; font-weight: 700; text-transform: uppercase;">Total Amount</div>
+            <div id="walkin-total-amount" style="font-size: 1.2rem; font-weight: 800; color: #065F46;">₹0</div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" onclick="window.closeWalkinModal()" style="background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; padding: 9px 18px; border-radius: 10px; font-weight: 700; cursor: pointer;">Cancel</button>
+          <button type="submit" style="background: #059669; color: #FFFFFF; border: none; padding: 9px 22px; border-radius: 10px; font-weight: 800; cursor: pointer;">Confirm Walk-In ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div class="toast-container" id="toast-container"></div>
 
@@ -4051,36 +4116,156 @@
       });
 
 
-      document.getElementById('btn-add-walkin').onclick = () => {
+      let _walkinSelectedSlots = [];
+
+      window.openWalkinModal = function() {
         const curUser = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null;
         const ownerTurfs = window.TurfifyStore ? window.TurfifyStore.getOwnerTurfs(curUser?.id) : [];
 
         if (!ownerTurfs.length) {
-          alert(' Please register your turf facility first before creating walk-in bookings.');
+          alert('Please register your turf facility first before creating walk-in bookings.');
           document.getElementById('btn-open-add-turf')?.click();
           return;
         }
 
-        const primaryTurf = ownerTurfs.find(t => t.id === selectedTurfId) || ownerTurfs[0];
-        const name = prompt(`Walk-in Customer Name for ${primaryTurf.name} on ${selectedScheduleDate}:`, 'Manoj');
-        if (name) {
-          window.TurfifyStore.createBooking({
-            turf_id: primaryTurf.id,
-            turf_name: primaryTurf.name,
-            sport: primaryTurf.sport || 'Sports',
-            player_id: 'walkin-' + Date.now(),
-            player_name: name,
-            player_phone: '+91 Walk-in',
-            date: selectedScheduleDate,
-            time_slot: '10:00 PM - 11:00 PM',
-            time_slots: ['10:00 PM - 11:00 PM'],
-            amount: primaryTurf.price_per_hour || 1200,
-            status: 'Walk-in',
-            payment_status: 'Cash at Counter'
-          });
-          renderOwnerDashboard();
+        const turfSelect = document.getElementById('walkin-turf-select');
+        const dateInput = document.getElementById('walkin-date-input');
+        const nameInput = document.getElementById('walkin-customer-name');
+        const phoneInput = document.getElementById('walkin-customer-phone');
+
+        if (turfSelect) {
+          turfSelect.innerHTML = ownerTurfs.map(t =>
+            `<option value="${t.id}" ${String(t.id) === String(selectedTurfId) ? 'selected' : ''}>${t.name} (${t.sport || 'Turf'} • ₹${t.price_per_hour || 1200}/hr)</option>`
+          ).join('');
         }
+        if (dateInput) {
+          dateInput.value = selectedScheduleDate || new Date().toISOString().split('T')[0];
+        }
+        if (nameInput) nameInput.value = '';
+        if (phoneInput) phoneInput.value = '';
+        _walkinSelectedSlots = [];
+
+        window.renderWalkinSlots();
+        const modal = document.getElementById('modal-owner-walkin');
+        if (modal) modal.classList.add('active');
       };
+
+      window.closeWalkinModal = function() {
+        const modal = document.getElementById('modal-owner-walkin');
+        if (modal) modal.classList.remove('active');
+      };
+
+      window.renderWalkinSlots = function() {
+        const turfId = document.getElementById('walkin-turf-select')?.value;
+        const dateVal = document.getElementById('walkin-date-input')?.value || selectedScheduleDate;
+        const grid = document.getElementById('walkin-slots-grid');
+        if (!grid || !window.TurfifyStore) return;
+
+        const curUser = window.TurfifyStore.getCurrentUser();
+        const ownerTurfs = window.TurfifyStore.getOwnerTurfs(curUser?.id);
+        const turf = ownerTurfs.find(t => String(t.id) === String(turfId)) || ownerTurfs[0];
+        if (!turf) return;
+
+        const DEFAULT_SLOTS = [
+          '06:00 - 07:00 AM','07:00 - 08:00 AM','08:00 - 09:00 AM','09:00 - 10:00 AM',
+          '10:00 - 11:00 AM','11:00 - 12:00 PM','12:00 - 01:00 PM','01:00 - 02:00 PM',
+          '02:00 - 03:00 PM','03:00 - 04:00 PM','04:00 - 05:00 PM','05:00 - 06:00 PM',
+          '06:00 - 07:00 PM','07:00 - 08:00 PM','08:00 - 09:00 PM','09:00 - 10:00 PM','10:00 - 11:00 PM'
+        ];
+        const venueSlots = (Array.isArray(turf.operating_slots) && turf.operating_slots.length > 0)
+          ? turf.operating_slots
+          : DEFAULT_SLOTS;
+
+        const bookings = window.TurfifyStore.getOwnerBookings(curUser?.id);
+        const dateBookings = bookings.filter(b =>
+          (String(b.turf_id) === String(turf.id) || (b.turf_name && b.turf_name.toLowerCase().trim() === turf.name.toLowerCase().trim())) &&
+          b.date === dateVal &&
+          b.status !== 'Cancelled'
+        );
+
+        // Keep only slots still available in the new turf/date selection
+        const isTaken = (slotLabel) => dateBookings.some(b => {
+          if (Array.isArray(b.time_slots) && b.time_slots.some(s => s.trim() === slotLabel)) return true;
+          if (b.time_slot && b.time_slot.split(',').map(s => s.trim()).includes(slotLabel)) return true;
+          return false;
+        });
+
+        _walkinSelectedSlots = _walkinSelectedSlots.filter(s => venueSlots.includes(s) && !isTaken(s));
+
+        grid.innerHTML = venueSlots.map(slotLabel => {
+          const taken = isTaken(slotLabel);
+          const isSel = _walkinSelectedSlots.includes(slotLabel);
+          if (taken) {
+            return `<button type="button" disabled style="padding:8px 6px; border-radius:8px; border:1px solid #FECACA; background:#FEF2F2; color:#991B1B; font-size:0.74rem; font-weight:700; cursor:not-allowed; opacity:0.75;">${slotLabel}<br><span style="font-size:0.65rem;">Booked / Blocked</span></button>`;
+          }
+          const bg = isSel ? '#059669' : '#FFFFFF';
+          const fg = isSel ? '#FFFFFF' : '#0F172A';
+          const bd = isSel ? '#059669' : '#CBD5E1';
+          return `<button type="button" onclick="window.toggleWalkinSlot('${slotLabel.replace(/'/g, "\\'")}')" style="padding:8px 6px; border-radius:8px; border:1.5px solid ${bd}; background:${bg}; color:${fg}; font-size:0.75rem; font-weight:700; cursor:pointer;">${slotLabel}</button>`;
+        }).join('');
+
+        const countEl = document.getElementById('walkin-selected-count');
+        const totalEl = document.getElementById('walkin-total-amount');
+        const rate = parseInt(turf.price_per_hour, 10) || 1200;
+        if (countEl) countEl.textContent = `${_walkinSelectedSlots.length} selected`;
+        if (totalEl) totalEl.textContent = `₹${(rate * _walkinSelectedSlots.length).toLocaleString()}`;
+      };
+
+      window.toggleWalkinSlot = function(slotLabel) {
+        const idx = _walkinSelectedSlots.indexOf(slotLabel);
+        if (idx >= 0) _walkinSelectedSlots.splice(idx, 1);
+        else _walkinSelectedSlots.push(slotLabel);
+        window.renderWalkinSlots();
+      };
+
+      window.submitWalkinBooking = function(e) {
+        e.preventDefault();
+        if (_walkinSelectedSlots.length === 0) {
+          alert('Please select at least one available time slot.');
+          return;
+        }
+        const turfId = document.getElementById('walkin-turf-select')?.value;
+        const dateVal = document.getElementById('walkin-date-input')?.value || selectedScheduleDate;
+        const name = (document.getElementById('walkin-customer-name')?.value || '').trim();
+        const phone = (document.getElementById('walkin-customer-phone')?.value || '').trim() || '+91 Walk-in';
+        const payMode = document.getElementById('walkin-payment-mode')?.value || 'Cash at Counter';
+
+        if (!name) {
+          alert('Please enter the customer name.');
+          return;
+        }
+
+        const curUser = window.TurfifyStore?.getCurrentUser();
+        const ownerTurfs = window.TurfifyStore ? window.TurfifyStore.getOwnerTurfs(curUser?.id) : [];
+        const turf = ownerTurfs.find(t => String(t.id) === String(turfId)) || ownerTurfs[0];
+        if (!turf) return;
+
+        const rate = parseInt(turf.price_per_hour, 10) || 1200;
+        window.TurfifyStore.createBooking({
+          turf_id: turf.id,
+          turf_name: turf.name,
+          sport: turf.sport || 'Sports',
+          player_id: 'walkin-' + Date.now(),
+          player_name: name,
+          player_phone: phone,
+          date: dateVal,
+          time_slot: _walkinSelectedSlots.join(', '),
+          time_slots: _walkinSelectedSlots.slice(),
+          amount: rate * _walkinSelectedSlots.length,
+          status: 'Walk-in',
+          payment_status: payMode
+        });
+
+        selectedTurfId = turf.id;
+        selectedScheduleDate = dateVal;
+        const dateFilter = document.getElementById('owner-schedule-date');
+        if (dateFilter) dateFilter.value = dateVal;
+
+        window.closeWalkinModal();
+        renderOwnerDashboard();
+      };
+
+      document.getElementById('btn-add-walkin').onclick = window.openWalkinModal;
 
       const btnBlockSlot = document.getElementById('btn-block-slot');
       if (btnBlockSlot) {
