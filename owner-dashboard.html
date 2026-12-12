@@ -3534,20 +3534,21 @@
         }
 
         filterOptions.forEach(opt => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          const isActive = (ledgerFilterMode === opt.id);
-          btn.className = `btn-mini-action ${isActive ? 'active-filter' : ''}`;
-          btn.style.cssText = isActive
-            ? 'background: #EA580C; color: #fff; font-weight: 700; border-color: #EA580C; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer;'
-            : 'background: #F8FAFC; color: #475569; font-weight: 600; border-color: #CBD5E1; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer;';
-          btn.textContent = opt.label;
-          btn.onclick = () => {
-            ledgerFilterMode = opt.id;
-            renderSelectedVenueSchedule(ownerTurfs, ownerBookings);
-          };
-          ledgerTabsContainer.appendChild(btn);
+          // handled via dropdown below
         });
+
+        const select = document.createElement('select');
+        select.id = 'ledger-filter-select';
+        select.className = 'form-control';
+        select.style.cssText = 'background: #FFFFFF; border-radius: 999px; padding: 6px 14px; font-size: 0.82rem; width: auto; min-width: 190px; font-weight: 700; color: #0F172A; border: none; box-shadow: 0 2px 6px rgba(0,0,0,0.1); cursor: pointer;';
+        select.innerHTML = filterOptions.map(opt =>
+          `<option value="${opt.id}" ${ledgerFilterMode === opt.id ? 'selected' : ''}>${opt.label}</option>`
+        ).join('');
+        select.onchange = (e) => {
+          ledgerFilterMode = e.target.value;
+          renderSelectedVenueSchedule(ownerTurfs, ownerBookings);
+        };
+        ledgerTabsContainer.appendChild(select);
       }
 
       // Filter Ledger according to ledgerFilterMode (default 'all')
