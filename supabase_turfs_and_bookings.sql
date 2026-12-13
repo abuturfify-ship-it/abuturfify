@@ -66,6 +66,9 @@ ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS environment TEXT DEFAULT 'outd
 ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS category TEXT;
 ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS city TEXT;
 ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS owner_phone TEXT;
+ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS registration_cert_number TEXT;
+ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS registration_authority TEXT;
+ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS registration_cert_file TEXT;
 
 ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS owner_id TEXT;
 ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS owner_name TEXT;

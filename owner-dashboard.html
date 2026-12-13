@@ -2450,19 +2450,24 @@
           <div class="wizard-step-connector"></div>
           <div class="wizard-step-item" data-step="6">
             <div class="wizard-step-indicator"><span class="wizard-step-num">6</span><span class="wizard-step-check">&#10003;</span></div>
+            <div class="wizard-step-text"><div class="wizard-step-title">Turf Certificate</div><div class="wizard-step-desc">Govt. turf registration</div></div>
+          </div>
+          <div class="wizard-step-connector"></div>
+          <div class="wizard-step-item" data-step="7">
+            <div class="wizard-step-indicator"><span class="wizard-step-num">7</span><span class="wizard-step-check">&#10003;</span></div>
             <div class="wizard-step-text"><div class="wizard-step-title">Review &amp; Submit</div><div class="wizard-step-desc">Confirm and publish</div></div>
           </div>
         </div>
         <div class="wizard-sidebar-footer">
           <span>All rights reserved @Turfify</span>
-          <span id="wizard-step-label">Step 1 of 6</span>
+          <span id="wizard-step-label">Step 1 of 7</span>
         </div>
       </div>
 
       <!-- RIGHT MAIN AREA -->
       <div class="wizard-main">
         <div class="wizard-top-bar">
-          <span class="wizard-step-badge" id="wizard-step-badge">Step 1 of 6 &mdash; Owner Account</span>
+          <span class="wizard-step-badge" id="wizard-step-badge">Step 1 of 7 &mdash; Owner Account</span>
           <button class="wizard-close-btn" id="btn-close-add-turf" aria-label="Close">&#10005;</button>
         </div>
         <div class="wizard-form-body">
@@ -2703,8 +2708,46 @@
               </div>
             </div>
 
-            <!-- STEP 6: REVIEW & SUBMIT -->
+            <!-- STEP 6: TURF REGISTRATION CERTIFICATE -->
             <div class="wizard-step-pane" id="pane-step-6">
+              <div class="wizard-step-heading">
+                <h2>Turf Registration Certificate</h2>
+                <p>Upload your official government registration certificate for this turf facility.</p>
+              </div>
+              <div class="form-responsive-row" style="margin-bottom:12px;">
+                <div class="form-group">
+                  <label class="form-label">Turf Registration Number *</label>
+                  <input type="text" class="form-control" id="wizard-cert-number" placeholder="e.g. TN-TURF-2026-0142" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Issuing Government Authority *</label>
+                  <select class="form-control" id="wizard-cert-authority" required>
+                    <option value="Municipal Corporation">Municipal Corporation</option>
+                    <option value="Town Panchayat / Municipality">Town Panchayat / Municipality</option>
+                    <option value="Sports Development Authority of Tamil Nadu (SDAT)">Sports Development Authority (SDAT)</option>
+                    <option value="District Registrar / Govt. Dept">District Registrar / Govt. Dept</option>
+                    <option value="Other Government Authority">Other Government Authority</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:12px;">
+                <label class="form-label">Upload Turf Registration Certificate (Image or PDF) *</label>
+                <div style="border:2px dashed #CBD5E1; border-radius:12px; padding:18px; text-align:center; background:#F8FAFC;">
+                  <label for="wizard-cert-file" style="display:inline-flex; align-items:center; gap:8px; background:#0F172A; color:#FFFFFF; padding:9px 18px; border-radius:10px; font-size:0.84rem; font-weight:700; cursor:pointer;">
+                    📄 Choose Certificate File
+                  </label>
+                  <input type="file" id="wizard-cert-file" accept="image/*,.pdf" style="display:none;">
+                  <p style="font-size:0.75rem; color:#64748B; margin:8px 0 0 0;">Accepted formats: JPG, PNG, or PDF. Kept securely for Turfify Admin verification.</p>
+                  <div id="wizard-cert-preview" style="margin-top:12px; display:none;"></div>
+                </div>
+              </div>
+              <div style="padding:10px 14px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; font-size:0.78rem; color:#1E40AF;">
+                🛡️ Your Turf Registration Certificate is used by Turfify Admin to verify authentic sports venues and build player trust.
+              </div>
+            </div>
+
+            <!-- STEP 7: REVIEW & SUBMIT -->
+            <div class="wizard-step-pane" id="pane-step-7">
               <div class="wizard-step-heading">
                 <h2>Review &amp; Submit</h2>
                 <p>Everything look good? Hit <strong>Publish</strong> to list your turf on Turfify!</p>
@@ -3763,9 +3806,11 @@
       // ========= WIZARD MODAL CONTROLLER =========
       const modal = document.getElementById('modal-add-turf');
       let currentWizardStep = 1;
-      const TOTAL_STEPS = 6;
+      const TOTAL_STEPS = 7;
 
-      const STEP_LABELS = ['', 'Owner Account', 'Facility Info', 'Address & Map', 'Photos & Amenities', 'Pricing & Slots', 'Review & Submit'];
+      const STEP_LABELS = ['', 'Owner Account', 'Facility Info', 'Address & Map', 'Photos & Amenities', 'Pricing & Slots', 'Turf Certificate', 'Review & Submit'];
+      let ownerCertDataUrl = '';
+      let ownerCertFileName = '';
 
       function openWizard() {
         modal?.classList.add('active');
@@ -3806,7 +3851,7 @@
         if (backBtn) backBtn.style.visibility = step === 1 ? 'hidden' : 'visible';
         if (nextBtn) nextBtn.style.display = step < TOTAL_STEPS ? 'inline-flex' : 'none';
         if (submitBtnW) submitBtnW.style.display = step === TOTAL_STEPS ? 'inline-flex' : 'none';
-        if (step === 6) renderWizardReview();
+        if (step === 7) renderWizardReview();
       }
 
       function validateStep(step) {
@@ -3830,6 +3875,11 @@
           const rate = document.getElementById('new-turf-rate')?.value?.trim();
           if (!rate || isNaN(Number(rate)) || Number(rate) < 100) { showToast('\u26a0\ufe0f Please enter a valid hourly rate (min \u20b9100).'); document.getElementById('new-turf-rate')?.focus(); return false; }
         }
+        if (step === 6) {
+          const certNo = document.getElementById('wizard-cert-number')?.value?.trim();
+          if (!certNo) { showToast('\u26a0\ufe0f Please enter your Turf Registration Number.'); document.getElementById('wizard-cert-number')?.focus(); return false; }
+          if (!ownerCertDataUrl) { showToast('\u26a0\ufe0f Please upload your Turf Registration Certificate.'); return false; }
+        }
         return true;
       }
 
@@ -3846,6 +3896,8 @@
         const rate = document.getElementById('new-turf-rate')?.value?.trim() || '0';
         const ownerName = document.getElementById('wizard-owner-name')?.value?.trim() || '';
         const ownerEmail = document.getElementById('wizard-owner-email')?.value?.trim() || '';
+        const certNo = document.getElementById('wizard-cert-number')?.value?.trim() || 'Not provided';
+        const certAuth = document.getElementById('wizard-cert-authority')?.value || '';
         const amenityCount = document.querySelectorAll('#amenities-selector .amenity-toggle-btn.selected').length;
         const slotCount = document.querySelectorAll('#new-turf-slots-grid .amenity-toggle-btn.selected').length;
         const thumb = ownerUploadedImages.length > 0 ? ownerUploadedImages[0] : 'images/turf-arena.jpg';
@@ -3868,6 +3920,7 @@
           + '<div class="wizard-review-item"><span class="wizard-review-label">Rate</span><span class="wizard-review-val" style="color:#047857;">₹' + Number(rate).toLocaleString() + '/hr</span></div>'
           + '<div class="wizard-review-item"><span class="wizard-review-label">Amenities</span><span class="wizard-review-val">' + amenityCount + ' selected</span></div>'
           + '<div class="wizard-review-item"><span class="wizard-review-label">Time Slots</span><span class="wizard-review-val">' + slotCount + ' enabled</span></div>'
+          + '<div class="wizard-review-item" style="grid-column:1 / -1;"><span class="wizard-review-label">Turf Registration Certificate</span><span class="wizard-review-val">' + certNo + ' (' + certAuth + ') — ' + (ownerCertDataUrl ? '✅ Uploaded (' + (ownerCertFileName || 'Certificate') + ')' : 'Not uploaded') + '</span></div>'
           + (desc ? '<div class="wizard-review-item" style="grid-column:1 / -1;"><span class="wizard-review-label">Description</span><span class="wizard-review-val" style="font-size:0.82rem;font-weight:500;color:#475569;line-height:1.4;">' + desc + '</span></div>' : '')
           + '</div></div>';
         const container = document.getElementById('wizard-review-summary');
@@ -3923,11 +3976,18 @@
             image: finalImages[0],
             images: finalImages,
             amenities: selectedAmenities,
-            operating_slots: selectedSlots.length > 0 ? selectedSlots : undefined
+            operating_slots: selectedSlots.length > 0 ? selectedSlots : undefined,
+            registration_cert_number: document.getElementById('wizard-cert-number')?.value?.trim() || '',
+            registration_authority: document.getElementById('wizard-cert-authority')?.value || '',
+            registration_cert_file: ownerCertDataUrl || ''
           });
           closeWizard();
           document.getElementById('form-new-turf').reset();
           ownerUploadedImages = [];
+          ownerCertDataUrl = '';
+          ownerCertFileName = '';
+          const certPrev = document.getElementById('wizard-cert-preview');
+          if (certPrev) { certPrev.style.display = 'none'; certPrev.innerHTML = ''; }
           renderOwnerPhotosPreview();
           renderOwnerDashboard();
           showToast('\u2705 Turf successfully registered and listed on Turfify!');
@@ -4016,6 +4076,42 @@
           renderOwnerPhotosPreview();
         });
       }
+
+      // Turf Registration Certificate upload handler
+      const certFileInput = document.getElementById('wizard-cert-file');
+      if (certFileInput) {
+        certFileInput.addEventListener('change', async (e) => {
+          const file = (e.target.files || [])[0];
+          if (!file) return;
+          ownerCertFileName = file.name;
+          if (file.type && file.type.startsWith('image/')) {
+            ownerCertDataUrl = await compressImage(file, 1000, 0.78);
+          } else {
+            ownerCertDataUrl = await new Promise((resolve) => {
+              const r = new FileReader();
+              r.onload = (ev) => resolve(ev.target.result || '');
+              r.onerror = () => resolve('');
+              r.readAsDataURL(file);
+            });
+          }
+          const prev = document.getElementById('wizard-cert-preview');
+          if (prev && ownerCertDataUrl) {
+            prev.style.display = 'block';
+            const isPdf = !ownerCertDataUrl.startsWith('data:image/');
+            prev.innerHTML = isPdf
+              ? `<div style="display:inline-flex; align-items:center; gap:8px; background:#ECFDF5; border:1px solid #A7F3D0; padding:8px 14px; border-radius:8px; font-size:0.82rem; font-weight:700; color:#065F46;">📄 ${ownerCertFileName} <button type="button" onclick="window.clearOwnerCert()" style="background:none; border:none; color:#DC2626; font-weight:800; cursor:pointer;">✕</button></div>`
+              : `<div style="display:inline-flex; flex-direction:column; align-items:center; gap:6px;"><img src="${ownerCertDataUrl}" alt="Certificate Preview" style="max-height:130px; border-radius:8px; border:1px solid #CBD5E1;"><span style="font-size:0.75rem; color:#065F46; font-weight:700;">✅ ${ownerCertFileName} <button type="button" onclick="window.clearOwnerCert()" style="background:none; border:none; color:#DC2626; font-weight:800; cursor:pointer;">✕ Remove</button></span></div>`;
+          }
+        });
+      }
+
+      window.clearOwnerCert = function() {
+        ownerCertDataUrl = '';
+        ownerCertFileName = '';
+        if (certFileInput) certFileInput.value = '';
+        const prev = document.getElementById('wizard-cert-preview');
+        if (prev) { prev.style.display = 'none'; prev.innerHTML = ''; }
+      };
 
       // Add URL Photo handler
       document.getElementById('btn-add-url-photo')?.addEventListener('click', () => {
