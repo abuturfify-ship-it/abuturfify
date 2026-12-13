@@ -5279,6 +5279,18 @@
       if (!booking) { showToast('📄 Receipt not available.'); return; }
       const user = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : {};
       const refId = 'TRF-' + (booking.id || Date.now()).toString().slice(-6).toUpperCase().padStart(6,'0');
+      let venueAddress = booking.turf_location || booking.turf_address || booking.location || '';
+      if (!venueAddress && window.TurfifyStore && typeof window.TurfifyStore.getTurfs === 'function') {
+        const allTurfs = window.TurfifyStore.getTurfs();
+        const matched = allTurfs.find(t =>
+          (booking.turf_id && String(t.id) === String(booking.turf_id)) ||
+          (booking.turf_name && t.name && t.name.toLowerCase().trim() === booking.turf_name.toLowerCase().trim())
+        );
+        if (matched) {
+          venueAddress = matched.location || (matched.city ? `${matched.city}, Tamil Nadu` : '');
+        }
+      }
+      if (!venueAddress) venueAddress = 'Tamil Nadu, India';
       const receiptHtml = `<!DOCTYPE html>
 <html>
 <head>
@@ -5313,6 +5325,7 @@
       <div class="row"><span class="label">Booking Ref</span><span class="val">#${refId}</span></div>
       <div class="row"><span class="label">Player Name</span><span class="val">${user.name || booking.player_name || 'Player'}</span></div>
       <div class="row"><span class="label">Venue</span><span class="val">${booking.turf_name}</span></div>
+      <div class="row"><span class="label">Venue Address</span><span class="val" style="max-width:62%;">${venueAddress}</span></div>
       <div class="row"><span class="label">Sport</span><span class="val">${booking.sport || 'Sports'}</span></div>
       <div class="row"><span class="label">Date</span><span class="val">${booking.date}</span></div>
       <div class="row"><span class="label">Time Slot</span><span class="val">${booking.time_slot}</span></div>
