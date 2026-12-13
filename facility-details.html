@@ -955,7 +955,7 @@
       const dateStrip = document.getElementById('calendar-date-strip');
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const todayIso = today.toISOString().split('T')[0];
+      const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
       let selectedDate = {
         dateObj: new Date(today),
@@ -1222,8 +1222,11 @@
       }
 
       function isSlotPassed(slotLabel) {
-        if (!selectedDate || selectedDate.iso !== todayIso) return false;
+        if (!selectedDate) return false;
         const now = new Date();
+        const isTodaySelected = selectedDate.iso === todayIso ||
+          (selectedDate.dateObj && selectedDate.dateObj.toDateString() === now.toDateString());
+        if (!isTodaySelected) return false;
         const nowMinutes = now.getHours() * 60 + now.getMinutes();
         return parseSlotStartMinutes(slotLabel) <= nowMinutes;
       }
