@@ -850,7 +850,7 @@ body.dark-mode .slot-phase-btn.active {
   color: #059669;
 }
 
-.time-slot-btn:hover:not(.booked) {
+.time-slot-btn:hover:not(.booked):not(.past-slot) {
   border-color: #10B981;
   background: #F0FDF4;
   transform: translateY(-1px);
@@ -885,10 +885,11 @@ body.dark-mode .time-slot-btn {
   color: #F8FAFC;
 }
 
-body.dark-mode .time-slot-btn.booked {
-  background: #0F172A;
-  border-color: #1E293B;
-  color: #64748B;
+body.dark-mode .time-slot-btn.booked,
+body.dark-mode .time-slot-btn.past-slot {
+  background: #0F172A !important;
+  border-color: #1E293B !important;
+  color: #64748B !important;
 }
 
 /* ==========================================================================
