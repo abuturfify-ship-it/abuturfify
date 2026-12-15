@@ -873,7 +873,7 @@ function renderTurfsList(filterSport = 'all', searchQuery = '') {
       <div class="turf-card-header-img" style="background-image:url('${t.image || 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=600&auto=format&fit=crop&q=80'}')">
         <div class="turf-card-overlay">
           <span class="turf-sport-badge">${getSportIcon(t.sport)} ${t.sport || 'Sport'}</span>
-          <span class="status-pill active">active</span>
+          <span class="status-pill ${(t.verification_status || 'Approved').toLowerCase() === 'approved' ? 'active' : ((t.verification_status || '').toLowerCase() === 'rejected' ? 'cancelled' : 'pending')}">${t.verification_status || 'Approved'}</span>
         </div>
       </div>
       <div class="turf-card-content">
@@ -885,6 +885,12 @@ function renderTurfsList(filterSport = 'all', searchQuery = '') {
           <div><div class="turf-metric-unit">Reviews</div><div class="turf-metric-num">${t.reviews_count || 0}</div></div>
         </div>
         <div style="font-size:0.78rem;color:#64748B;margin-bottom:8px;">Owner ID: <strong>${t.owner_id || '—'}</strong></div>
+        ${(t.registration_cert_number || t.registration_cert_file) ? `
+          <div style="font-size:0.75rem; background:#EFF6FF; border:1px solid #BFDBFE; color:#1E40AF; padding:6px 10px; border-radius:8px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span>📄 Cert: <strong>${t.registration_cert_number || 'Uploaded'}</strong>${t.registration_authority ? ` (${t.registration_authority})` : ''}</span>
+            ${t.registration_cert_file ? `<button type="button" onclick="window.adminViewTurfCert('${t.id}')" style="background:#1D4ED8; color:#fff; border:none; padding:3px 8px; border-radius:6px; font-size:0.7rem; font-weight:700; cursor:pointer;">View Cert ↗</button>` : ''}
+          </div>
+        ` : ''}
         ${Array.isArray(t.amenities) && t.amenities.length ? `
           <div style="display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 10px 0;">
             ${t.amenities.map(a => `<span style="background:#ECFDF5;color:#047857;font-size:0.68rem;font-weight:700;padding:2px 7px;border-radius:4px;border:1px solid #A7F3D0;">✓ ${a}</span>`).join('')}
@@ -1990,9 +1996,10 @@ function getAllApprovalApplications() {
 
   const liveWithStatus = liveTurfs.map(t => {
     const v = verifications[t.id];
+    const resolvedStatus = t.verification_status || (v ? v.status : 'Approved');
     return {
       ...t,
-      verification_status: v ? v.status : (t.verification_status || 'Approved'),
+      verification_status: v && t.verification_status !== 'Pending' ? v.status : resolvedStatus,
       rejection_reason: v ? v.rejection_reason : t.rejection_reason
     };
   });
@@ -2091,6 +2098,16 @@ function renderApprovalsQueue(filter = currentApprovalsFilter) {
             <div style="font-size:0.76rem; color:#475569; background:#F8FAFC; padding:4px 10px; border-radius:6px; display:inline-block;">
               Owner: <strong>${t.owner_name || 'Venue Owner'}</strong> &bull; 📞 ${t.owner_phone || '—'} &bull; ✉️ ${t.owner_email || '—'}
             </div>
+            ${(t.registration_cert_number || t.registration_cert_file) ? `
+              <div style="margin-top:8px; font-size:0.78rem; color:#1E40AF; background:#EFF6FF; border:1px solid #BFDBFE; padding:6px 12px; border-radius:8px; display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span>📄 Turf Reg. Cert: <strong>${t.registration_cert_number || 'Uploaded'}</strong>${t.registration_authority ? ` • ${t.registration_authority}` : ''}</span>
+                ${t.registration_cert_file ? `<button type="button" onclick="window.adminViewTurfCert('${t.id}')" style="background:#1D4ED8; color:#fff; border:none; padding:4px 10px; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">View Certificate ↗</button>` : ''}
+              </div>
+            ` : `
+              <div style="margin-top:8px; font-size:0.75rem; color:#92400E; background:#FEF3C7; border:1px solid #FDE68A; padding:4px 10px; border-radius:8px; display:inline-block;">
+                ⚠️ No Turf Registration Certificate uploaded
+              </div>
+            `}
           </div>
         </div>
 
@@ -2151,7 +2168,10 @@ window.adminApproveFacility = async function(facilityId) {
   const all = getAllApprovalApplications();
   const facility = all.find(f => String(f.id) === String(facilityId));
 
-  // 3. If it was in pending submissions, publish it to live TurfifyStore
+  // 3. If it was in pending submissions, publish it to live TurfifyStore & sync to Supabase
+  if (window.TurfifyStore && typeof window.TurfifyStore.updateTurfVerification === 'function') {
+    await window.TurfifyStore.updateTurfVerification(facilityId, 'Approved');
+  }
   if (facility) {
     facility.verification_status = 'Approved';
     const liveTurfs = getLiveTurfs();
@@ -2232,7 +2252,10 @@ window.adminRejectFacility = async function(facilityId) {
     localStorage.setItem('turfify_pending_facility_submissions', JSON.stringify(pending));
   } catch(e) {}
 
-  // If in live turfs, mark rejected
+  // If in live turfs, mark rejected & sync to Supabase
+  if (window.TurfifyStore && typeof window.TurfifyStore.updateTurfVerification === 'function') {
+    await window.TurfifyStore.updateTurfVerification(facilityId, 'Rejected', reason);
+  }
   const liveTurfs = getLiveTurfs();
   const t = liveTurfs.find(x => String(x.id) === String(facilityId));
   if (t) {
@@ -2699,6 +2722,28 @@ window.adminDeleteReview = async function(reviewId) {
   await window.TurfifyStore.deleteReview(reviewId);
   addAdminAuditLog('Deleted Turfify Review', reviewId, 'Success');
   await renderAdminTestimonials(true);
+};
+
+window.adminViewTurfCert = function(turfId) {
+  const all = [...getAllApprovalApplications(), ...getLiveTurfs()];
+  const t = all.find(x => String(x.id) === String(turfId));
+  if (!t || !t.registration_cert_file) {
+    alert('No Turf Registration Certificate file found for this facility.');
+    return;
+  }
+  const src = t.registration_cert_file;
+  const isPdf = src.startsWith('data:application/pdf') || src.toLowerCase().endsWith('.pdf');
+  const win = window.open('', '_blank', 'width=820,height=720,scrollbars=yes');
+  if (!win) return;
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html><head><title>Turf Registration Certificate - ${t.name}</title></head><body style="margin:0; padding:24px; font-family:sans-serif; background:#0F172A; color:#F8FAFC; text-align:center;">
+    <h2 style="margin:0 0 6px;">${t.name} — Turf Registration Certificate</h2>
+    <p style="margin:0 0 18px; color:#94A3B8; font-size:14px;">Reg. No: <strong>${t.registration_cert_number || '—'}</strong> • Authority: ${t.registration_authority || '—'}</p>
+    ${isPdf
+      ? `<iframe src="${src}" style="width:100%; height:580px; border:none; border-radius:12px; background:#fff;"></iframe>`
+      : `<img src="${src}" alt="Turf Registration Certificate" style="max-width:100%; max-height:600px; border-radius:12px; box-shadow:0 8px 28px rgba(0,0,0,0.4);">`}
+  </body></html>`);
+  win.document.close();
 };
 
 async function renderAdminTestimonials(skipFetch) {

@@ -572,9 +572,11 @@ window.TurfifyStore = {
       reviews_count: 1,
       available_today: 16,
       total_slots_day: 16,
+      verification_status: newTurf.verification_status || 'Pending',
       image: primaryImg,
       images: rawImages,
       ...newTurf,
+      verification_status: newTurf.verification_status || 'Pending',
       image: primaryImg,
       images: rawImages
     };
@@ -611,7 +613,8 @@ window.TurfifyStore = {
       operating_slots: Array.isArray(turf.operating_slots) ? turf.operating_slots : [],
       registration_cert_number: String(turf.registration_cert_number || ''),
       registration_authority: String(turf.registration_authority || ''),
-      registration_cert_file: String(turf.registration_cert_file || '')
+      registration_cert_file: String(turf.registration_cert_file || ''),
+      verification_status: String(turf.verification_status || 'Pending')
     };
 
     try {
@@ -626,8 +629,8 @@ window.TurfifyStore = {
         body: JSON.stringify(sbTurfPayload)
       });
       if (!sbRes.ok) {
-        // Fallback if registration_cert_* columns haven't been added to Supabase yet
-        const { registration_cert_number, registration_authority, registration_cert_file, ...legacyPayload } = sbTurfPayload;
+        // Fallback if registration_cert_* / verification_status columns haven't been added to Supabase yet
+        const { registration_cert_number, registration_authority, registration_cert_file, verification_status, ...legacyPayload } = sbTurfPayload;
         await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/turfs`, {
           method: 'POST',
           headers: {
@@ -656,6 +659,36 @@ window.TurfifyStore = {
     } catch (e) {}
 
     return turf;
+  },
+
+  async updateTurfVerification(turfId, status, rejectionReason = '') {
+    if (!turfId || !status) return false;
+    const turfs = this.getTurfs();
+    const idx = turfs.findIndex(t => String(t.id) === String(turfId));
+    if (idx >= 0) {
+      turfs[idx].verification_status = status;
+      if (rejectionReason) turfs[idx].rejection_reason = rejectionReason;
+      localStorage.setItem(TURFIFY_STORAGE_KEYS.TURFS, JSON.stringify(turfs));
+    }
+    try {
+      const payload = { verification_status: status };
+      if (rejectionReason) payload.rejection_reason = rejectionReason;
+      const res = await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/turfs?id=eq.${encodeURIComponent(String(turfId))}`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': TURFIFY_SUPABASE_CONFIG.ANON_KEY,
+          'Authorization': 'Bearer ' + TURFIFY_SUPABASE_CONFIG.ANON_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+      try {
+        window.dispatchEvent(new CustomEvent('turfify:data_synced', { detail: { turfs } }));
+      } catch (e) {}
+      return res.ok;
+    } catch (e) {
+      return false;
+    }
   },
 
   async deleteTurf(turfId) {

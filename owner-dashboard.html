@@ -2758,8 +2758,8 @@
               <div style="margin-top:14px;padding:12px 16px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;display:flex;align-items:center;gap:12px;">
                 <span style="font-size:1.3rem;">&#128640;</span>
                 <div>
-                  <p style="font-size:0.82rem;color:#065F46;font-weight:700;margin:0 0 2px 0;">Ready to go live?</p>
-                  <p style="font-size:0.76rem;color:#047857;margin:0;line-height:1.4;">Your turf will be visible to players across Tamil Nadu immediately after publishing. You can edit details anytime from your dashboard.</p>
+                  <p style="font-size:0.82rem;color:#065F46;font-weight:700;margin:0 0 2px 0;">Ready to submit for Admin Review?</p>
+                  <p style="font-size:0.76rem;color:#047857;margin:0;line-height:1.4;">Once you submit, Turfify Admin will verify your Turf Registration Certificate and approve your facility to go live on the marketplace.</p>
                 </div>
               </div>
             </div>
@@ -3990,7 +3990,7 @@
           if (certPrev) { certPrev.style.display = 'none'; certPrev.innerHTML = ''; }
           renderOwnerPhotosPreview();
           renderOwnerDashboard();
-          showToast('\u2705 Turf successfully registered and listed on Turfify!');
+          showToast('\u2705 Turf submitted! Waiting for Admin approval before going live.');
         } catch (err) {
           console.error(err);
           showToast('\u274c Failed to save turf. Please try again.');

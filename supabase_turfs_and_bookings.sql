@@ -69,6 +69,8 @@ ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS owner_phone TEXT;
 ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS registration_cert_number TEXT;
 ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS registration_authority TEXT;
 ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS registration_cert_file TEXT;
+ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS verification_status TEXT DEFAULT 'Approved';
+ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS rejection_reason TEXT;
 
 ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS owner_id TEXT;
 ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS owner_name TEXT;

@@ -612,7 +612,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Combine registered turfs from TurfifyStore with default verified venues
   function getMasterTurfsList() {
     const storeTurfs = (window.TurfifyStore && typeof window.TurfifyStore.getTurfs === 'function') 
-      ? window.TurfifyStore.getTurfs() 
+      ? window.TurfifyStore.getTurfs().filter(t => (t.verification_status || 'Approved').toLowerCase() === 'approved')
       : [];
 
     const formattedStoreTurfs = storeTurfs.map(t => {
