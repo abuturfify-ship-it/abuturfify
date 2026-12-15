@@ -105,6 +105,7 @@ async function fetchSupabaseBookingsAndTurfs() {
           localStorage.setItem('turfify_turfs', JSON.stringify(merged));
         } catch (e) {}
         renderTurfsList();
+        renderApprovalsQueue(currentApprovalsFilter);
         renderKPIs();
         renderUsersTable();
       }
@@ -2733,15 +2734,37 @@ window.adminViewTurfCert = function(turfId) {
   }
   const src = t.registration_cert_file;
   const isPdf = src.startsWith('data:application/pdf') || src.toLowerCase().endsWith('.pdf');
-  const win = window.open('', '_blank', 'width=820,height=720,scrollbars=yes');
+
+  if (isPdf && src.startsWith('data:')) {
+    try {
+      const base64 = src.split(',')[1];
+      const binStr = atob(base64);
+      const bytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const blobUrl = URL.createObjectURL(blob);
+      const pdfWin = window.open(blobUrl, '_blank');
+      if (!pdfWin) {
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = `${(t.name || 'turf').replace(/\s+/g, '_')}_Certificate.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+      return;
+    } catch (e) {
+      console.warn('PDF Blob open fallback:', e);
+    }
+  }
+
+  const win = window.open('', '_blank', 'width=860,height=740,scrollbars=yes');
   if (!win) return;
   win.document.open();
   win.document.write(`<!DOCTYPE html><html><head><title>Turf Registration Certificate - ${t.name}</title></head><body style="margin:0; padding:24px; font-family:sans-serif; background:#0F172A; color:#F8FAFC; text-align:center;">
     <h2 style="margin:0 0 6px;">${t.name} — Turf Registration Certificate</h2>
     <p style="margin:0 0 18px; color:#94A3B8; font-size:14px;">Reg. No: <strong>${t.registration_cert_number || '—'}</strong> • Authority: ${t.registration_authority || '—'}</p>
-    ${isPdf
-      ? `<iframe src="${src}" style="width:100%; height:580px; border:none; border-radius:12px; background:#fff;"></iframe>`
-      : `<img src="${src}" alt="Turf Registration Certificate" style="max-width:100%; max-height:600px; border-radius:12px; box-shadow:0 8px 28px rgba(0,0,0,0.4);">`}
+    <img src="${src}" alt="Turf Registration Certificate" style="max-width:100%; max-height:600px; border-radius:12px; box-shadow:0 8px 28px rgba(0,0,0,0.4);">
   </body></html>`);
   win.document.close();
 };
