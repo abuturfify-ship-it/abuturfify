@@ -2223,6 +2223,18 @@ window.adminApproveFacility = async function(facilityId) {
   } catch(e) {}
 
   addAdminAuditLog('Facility Approved', `Approved venue "${facility?.name || facilityId}" (${facility?.location || 'Tamil Nadu'})`);
+  if (facility && facility.owner_email) {
+    fetch('/api/turf-status-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ownerEmail: facility.owner_email,
+        ownerName: facility.owner_name || 'Turf Partner',
+        turfName: facility.name || 'Your Turf',
+        status: 'approved'
+      })
+    }).catch(() => {});
+  }
   renderApprovalsQueue(currentApprovalsFilter);
   renderTurfsList();
   renderKPIs();
@@ -2278,6 +2290,19 @@ window.adminRejectFacility = async function(facilityId) {
   } catch(e) {}
 
   addAdminAuditLog('Facility Rejected', `Rejected venue "${facility?.name || facilityId}". Reason: ${reason}`);
+  if (facility && facility.owner_email) {
+    fetch('/api/turf-status-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ownerEmail: facility.owner_email,
+        ownerName: facility.owner_name || 'Turf Partner',
+        turfName: facility.name || 'Your Turf',
+        status: 'rejected',
+        reason
+      })
+    }).catch(() => {});
+  }
   renderApprovalsQueue(currentApprovalsFilter);
   renderTurfsList();
   renderKPIs();

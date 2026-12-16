@@ -2049,6 +2049,7 @@
             + Add Facility
           </button>
         </div>
+        <div id="owner-approval-notice-banner" style="display:none; margin:12px 18px 0 18px; padding:12px 16px; border-radius:12px; background:#FFFBEB; border:1.5px solid #FDE68A; color:#92400E; font-size:0.84rem; font-weight:600; line-height:1.45;"></div>
         <div class="panel-body-teal" id="owner-turfs-list">
           <!-- Injected dynamically via JavaScript -->
         </div>
@@ -3324,6 +3325,24 @@
       // 1. Render Left Column: Grounds list
       const turfsList = document.getElementById('owner-turfs-list');
       turfsList.innerHTML = '';
+      const noticeBanner = document.getElementById('owner-approval-notice-banner');
+      if (noticeBanner) {
+        const pendingTurfs = ownerTurfs.filter(t => (t.verification_status || 'Approved').toLowerCase() === 'pending');
+        const rejectedTurfs = ownerTurfs.filter(t => (t.verification_status || 'Approved').toLowerCase() === 'rejected');
+        if (pendingTurfs.length > 0 || rejectedTurfs.length > 0) {
+          noticeBanner.style.display = 'block';
+          const parts = [];
+          if (pendingTurfs.length > 0) {
+            parts.push(`⏳ <strong>Under Admin Review:</strong> ${pendingTurfs.map(t => t.name).join(', ')} — Turfify Admin is reviewing your Turf Registration Certificate and will approve your turf shortly.`);
+          }
+          if (rejectedTurfs.length > 0) {
+            parts.push(`⚠️ <strong>Needs Attention:</strong> ${rejectedTurfs.map(t => `${t.name}${t.rejection_reason ? ` (${t.rejection_reason})` : ''}`).join(', ')}`);
+          }
+          noticeBanner.innerHTML = parts.join('<br>');
+        } else {
+          noticeBanner.style.display = 'none';
+        }
+      }
       if (!ownerTurfs.length) {
         turfsList.innerHTML = `<div style="padding:24px 16px;text-align:center;color:#64748B;font-size:0.85rem;border:1.5px dashed #CBD5E1;border-radius:12px;margin:8px 0;">No facilities listed yet. Click <strong>"+ Add"</strong> above to register your sports turf!</div>`;
       } else {
@@ -3956,8 +3975,12 @@
           const descVal = document.getElementById('wizard-turf-desc')?.value?.trim() || '';
           const surfVal = document.getElementById('wizard-turf-surface')?.value || 'Artificial Turf';
 
+          const submittedTurfName = document.getElementById('new-turf-name').value.trim();
+          const submittedOwnerEmail = document.getElementById('wizard-owner-email')?.value?.trim() || window.TurfifyStore?.getCurrentUser()?.email || '';
+          const submittedOwnerName = document.getElementById('wizard-owner-name')?.value?.trim() || window.TurfifyStore?.getCurrentUser()?.name || 'Turf Partner';
+
           await window.TurfifyStore.addTurf({
-            name: document.getElementById('new-turf-name').value.trim(),
+            name: submittedTurfName,
             sport: document.getElementById('new-turf-sport').value,
             price_per_hour: parseInt(document.getElementById('new-turf-rate').value, 10),
             location: document.getElementById('new-turf-loc').value.trim(),
@@ -3981,6 +4004,20 @@
             registration_authority: document.getElementById('wizard-cert-authority')?.value || '',
             registration_cert_file: ownerCertDataUrl || ''
           });
+
+          if (submittedOwnerEmail) {
+            fetch('/api/turf-status-email', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                ownerEmail: submittedOwnerEmail,
+                ownerName: submittedOwnerName,
+                turfName: submittedTurfName,
+                status: 'pending'
+              })
+            }).catch(() => {});
+          }
+
           closeWizard();
           document.getElementById('form-new-turf').reset();
           ownerUploadedImages = [];
@@ -3990,7 +4027,8 @@
           if (certPrev) { certPrev.style.display = 'none'; certPrev.innerHTML = ''; }
           renderOwnerPhotosPreview();
           renderOwnerDashboard();
-          showToast('\u2705 Turf submitted! Waiting for Admin approval before going live.');
+          showToast('\u23f3 Turf submitted! Admin will review your certificate and approve it shortly.');
+          alert(`🎉 "${submittedTurfName}" has been submitted for Admin Review!\n\nOur Turfify Admin team will verify your Turf Registration Certificate and approve your turf shortly.${submittedOwnerEmail ? `\n\nA confirmation email has been sent to ${submittedOwnerEmail}.` : ''}`);
         } catch (err) {
           console.error(err);
           showToast('\u274c Failed to save turf. Please try again.');

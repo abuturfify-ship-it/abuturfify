@@ -788,6 +788,24 @@ async function handleRequest(req, res) {
       }
     }
 
+    if (pathname === '/api/turf-status-email' && req.method === 'POST') {
+      try {
+        const statusEmailHandler = require('../api/turf-status-email.js');
+        req.body = await readBody(req);
+        res.status = function(code) {
+          res.statusCode = code;
+          return {
+            json: function(data) { return sendJson(res, code, data); },
+            end: function() { res.end(); }
+          };
+        };
+        return await statusEmailHandler(req, res);
+      } catch(err) {
+        console.error('Local turf status email error:', err);
+        return sendJson(res, 500, { success: false, error: err.message });
+      }
+    }
+
     return sendJson(res, 404, { error: 'Unknown API endpoint' });
   }
 
