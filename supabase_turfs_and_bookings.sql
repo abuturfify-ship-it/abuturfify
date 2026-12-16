@@ -71,6 +71,8 @@ ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS registration_authority TEXT;
 ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS registration_cert_file TEXT;
 ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS verification_status TEXT DEFAULT 'Approved';
 ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS rejection_reason TEXT;
+ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS peak_price INTEGER;
+ALTER TABLE public.turfs ADD COLUMN IF NOT EXISTS weekend_premium INTEGER DEFAULT 0;
 
 ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS owner_id TEXT;
 ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS owner_name TEXT;

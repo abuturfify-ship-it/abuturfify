@@ -3069,7 +3069,7 @@
       if (weekendEl) weekendEl.value = weekend;
     };
 
-    window.handleSaveTurfPricing = function() {
+    window.handleSaveTurfPricing = async function() {
       const select = document.getElementById('pricing-turf-select');
       const turfId = select ? select.value : selectedTurfId;
       const turfs = window.TurfifyStore ? window.TurfifyStore.getTurfs() : [];
@@ -3094,7 +3094,7 @@
       turf.peak_rate = validPeak;
       turf.weekend_premium = validWeekend;
 
-      window.TurfifyStore.addTurf(turf);
+      await window.TurfifyStore.addTurf(turf);
       renderOwnerDashboard();
       alert('✅ Pricing updated live to ₹' + newRate + '/hr (Base) & ₹' + validPeak + '/hr (Peak 7 PM - 11 PM) for ' + turf.name + '!\n\nThis new rate is immediately live across the marketplace.');
       if (typeof showToast === 'function') showToast('💰 Pricing updated: ₹' + newRate + '/hr Base, ₹' + validPeak + '/hr Peak');

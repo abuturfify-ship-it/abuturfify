@@ -224,7 +224,11 @@ window.TurfifyStore = {
               mergedTurfs.push(st);
               changed = true;
             } else {
-              mergedTurfs[idx] = { ...st, ...mergedTurfs[idx] };
+              const updated = { ...mergedTurfs[idx], ...st };
+              if (JSON.stringify(mergedTurfs[idx]) !== JSON.stringify(updated)) {
+                mergedTurfs[idx] = updated;
+                changed = true;
+              }
             }
           });
 
@@ -611,6 +615,8 @@ window.TurfifyStore = {
       images: rawImages,
       amenities: Array.isArray(turf.amenities) ? turf.amenities : [],
       operating_slots: Array.isArray(turf.operating_slots) ? turf.operating_slots : [],
+      peak_price: (turf.peak_price || turf.peak_rate) ? parseInt(turf.peak_price || turf.peak_rate, 10) : null,
+      weekend_premium: (turf.weekend_premium !== undefined && turf.weekend_premium !== null) ? parseInt(turf.weekend_premium, 10) : 0,
       registration_cert_number: String(turf.registration_cert_number || ''),
       registration_authority: String(turf.registration_authority || ''),
       registration_cert_file: String(turf.registration_cert_file || ''),
@@ -629,8 +635,8 @@ window.TurfifyStore = {
         body: JSON.stringify(sbTurfPayload)
       });
       if (!sbRes.ok) {
-        // Fallback if registration_cert_* / verification_status columns haven't been added to Supabase yet
-        const { registration_cert_number, registration_authority, registration_cert_file, verification_status, ...legacyPayload } = sbTurfPayload;
+        // Fallback if newer columns haven't been added to Supabase yet
+        const { registration_cert_number, registration_authority, registration_cert_file, verification_status, peak_price, weekend_premium, ...legacyPayload } = sbTurfPayload;
         await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/turfs`, {
           method: 'POST',
           headers: {

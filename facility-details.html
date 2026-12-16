@@ -752,7 +752,24 @@
 
       loadAndRenderLiveReviews();
       window.addEventListener('turfify:reviews_updated', () => loadAndRenderLiveReviews());
-      window.addEventListener('turfify:data_synced', () => loadAndRenderLiveReviews());
+      window.addEventListener('turfify:data_synced', () => {
+        if (window.TurfifyStore && typeof window.TurfifyStore.getTurfs === 'function') {
+          const latestTurfs = [...window.TurfifyStore.getTurfs(), ...PARTNER_CATALOG];
+          const resolved = latestTurfs.find(t => String(t.id) === String(targetTurfId) || t.name === targetTurfId);
+          if (resolved) {
+            turf = resolved;
+            const latestRate = parseInt(turf.price_per_hour, 10) || 1200;
+            fields.forEach(f => {
+              f.price = latestRate;
+              f.priceText = `₹${latestRate.toLocaleString()}/hour`;
+            });
+            renderFields();
+            renderTimeSlots();
+            updateBookingSummary();
+          }
+        }
+        loadAndRenderLiveReviews();
+      });
       window.addEventListener('focus', () => loadAndRenderLiveReviews());
       window.addEventListener('storage', (ev) => {
         if (ev.key === 'turfify_reviews') loadAndRenderLiveReviews();
