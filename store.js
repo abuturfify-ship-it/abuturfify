@@ -504,12 +504,30 @@ window.TurfifyStore = {
     try {
       const list = JSON.parse(localStorage.getItem(TURFIFY_STORAGE_KEYS.TURFS)) || [];
       return list.map(t => {
+        const rawAmenities = Array.isArray(t.amenities) ? t.amenities : [];
+        let parsedCourts = Array.isArray(t.courts_list) && t.courts_list.length > 0 ? t.courts_list : null;
+        const cleanAmenities = [];
+        rawAmenities.forEach(a => {
+          if (typeof a === 'string' && a.startsWith('__COURTS__:')) {
+            if (!parsedCourts) {
+              try {
+                const arr = JSON.parse(a.slice('__COURTS__:'.length));
+                if (Array.isArray(arr) && arr.length > 0) parsedCourts = arr;
+              } catch (e) {}
+            }
+          } else {
+            cleanAmenities.push(a);
+          }
+        });
+
         const fmt = t.dimensions || t.capacity || t.format || '11v11';
         const env = t.environment || t.env || 'Outdoor';
-        const crts = parseInt(t.courts_count || t.courts, 10) || 1;
+        const crts = parsedCourts ? parsedCourts.length : (parseInt(t.courts_count || t.courts, 10) || 1);
         const surf = t.surface || t.surface_type || 'Artificial Turf';
         return {
           ...t,
+          amenities: cleanAmenities,
+          courts_list: parsedCourts || undefined,
           dimensions: fmt,
           capacity: fmt,
           format: fmt,
@@ -613,7 +631,13 @@ window.TurfifyStore = {
       environment: String(turf.environment || 'Outdoor'),
       image: String(primaryImg),
       images: rawImages,
-      amenities: Array.isArray(turf.amenities) ? turf.amenities : [],
+      amenities: (() => {
+        const base = Array.isArray(turf.amenities) ? turf.amenities.filter(a => typeof a === 'string' && !a.startsWith('__COURTS__:')) : [];
+        if (Array.isArray(turf.courts_list) && turf.courts_list.length > 0) {
+          base.push('__COURTS__:' + JSON.stringify(turf.courts_list));
+        }
+        return base;
+      })(),
       operating_slots: Array.isArray(turf.operating_slots) ? turf.operating_slots : [],
       peak_price: (turf.peak_price || turf.peak_rate) ? parseInt(turf.peak_price || turf.peak_rate, 10) : null,
       weekend_premium: (turf.weekend_premium !== undefined && turf.weekend_premium !== null) ? parseInt(turf.weekend_premium, 10) : 0,

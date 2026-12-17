@@ -885,23 +885,43 @@
       const fieldsContainer = document.getElementById('available-fields-container');
       const rate = parseInt(turf.price_per_hour, 10) || 1200;
       const countCourts = Math.max(1, parseInt(turf.courts_count || turf.courts, 10) || 1);
-      const envIcon = envVal === 'Indoor' ? '🏢' : (envVal === 'Semi-Indoor' ? '⛅' : '☀️');
+      const getEnvIcon = (e) => e === 'Indoor' ? '🏢' : (e === 'Semi-Indoor' ? '⛅' : '☀️');
 
       const fields = [];
-      const courtLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
-      for (let i = 0; i < countCourts; i++) {
-        const letter = courtLetters[i] || (i + 1);
-        const fieldName = countCourts === 1 ? 'Main Pitch / Court' : `Court ${letter}`;
-        fields.push({
-          id: `court-${i + 1}`,
-          name: fieldName,
-          format: formatVal,
-          env: envVal,
-          envIcon: envIcon,
-          surface: surfaceVal,
-          price: rate,
-          priceText: `₹${rate.toLocaleString()}/hour`
+      if (Array.isArray(turf.courts_list) && turf.courts_list.length > 0) {
+        turf.courts_list.forEach((c, i) => {
+          const cEnv = c.environment || envVal || 'Outdoor';
+          const cPrice = parseInt(c.price_per_hour, 10) || rate;
+          fields.push({
+            id: c.id || `court-${i + 1}`,
+            name: c.name || `Court ${i + 1}`,
+            sport: c.sport || turf.sport || 'Sports',
+            format: c.format || formatVal,
+            env: cEnv,
+            envIcon: getEnvIcon(cEnv),
+            surface: c.surface || surfaceVal,
+            price: cPrice,
+            priceText: `₹${cPrice.toLocaleString()}/hour`
+          });
         });
+      } else {
+        const envIcon = getEnvIcon(envVal);
+        const courtLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+        for (let i = 0; i < countCourts; i++) {
+          const letter = courtLetters[i] || (i + 1);
+          const fieldName = countCourts === 1 ? 'Main Pitch / Court' : `Court ${letter}`;
+          fields.push({
+            id: `court-${i + 1}`,
+            name: fieldName,
+            sport: turf.sport || 'Sports',
+            format: formatVal,
+            env: envVal,
+            envIcon: envIcon,
+            surface: surfaceVal,
+            price: rate,
+            priceText: `₹${rate.toLocaleString()}/hour`
+          });
+        }
       }
 
       let selectedField = fields[0];
@@ -936,6 +956,8 @@
             const fId = card.dataset.fieldId;
             selectedField = fields.find(f => f.id === fId) || fields[0];
             renderFields();
+            if (typeof syncBookedSlotsForSelectedField === 'function') syncBookedSlotsForSelectedField();
+            if (typeof renderTimeSlots === 'function') renderTimeSlots();
             updateBookingSummary();
           });
         });
@@ -1196,27 +1218,36 @@
       const SUPABASE_URL = 'https://fksdanhjdhqbpijoolzf.supabase.co';
       const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZrc2RhbmhqZGhxYnBpam9vbHpmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2NDA3MDQsImV4cCI6MjEwODIxNjcwNH0.kXpr4ohoHuv-XFrSyqGjzXh3cYcFmn4dXmq_ZUsKTz0';
 
+      let bookedRecords = [];
+
+      function syncBookedSlotsForSelectedField() {
+        bookedSlotLabels = new Set();
+        const curFieldName = selectedField ? selectedField.name : '';
+        bookedRecords.forEach(b => {
+          const matchesField = !b.field_name || !curFieldName || b.field_name === curFieldName;
+          if (matchesField && b.time_slot) {
+            b.time_slot.split(',').forEach(s => bookedSlotLabels.add(s.trim()));
+          }
+        });
+        if (selectedSlot && (bookedSlotLabels.has(selectedSlot.label) || isSlotPassed(selectedSlot.label))) {
+          selectedSlot = null;
+        }
+      }
+
       async function loadBookedSlots(turfId, dateIso) {
+        bookedRecords = [];
         bookedSlotLabels = new Set();
         try {
-          const url = `${SUPABASE_URL}/rest/v1/bookings?turf_id=eq.${encodeURIComponent(turfId)}&date=eq.${dateIso}&status=neq.Cancelled&select=time_slot`;
+          const url = `${SUPABASE_URL}/rest/v1/bookings?turf_id=eq.${encodeURIComponent(turfId)}&date=eq.${dateIso}&status=neq.Cancelled&select=time_slot,field_name`;
           const res = await fetch(url, {
             headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
           });
           if (res.ok) {
-            const data = await res.json();
-            data.forEach(b => {
-              if (b.time_slot) {
-                // time_slot may contain multiple slots separated by ", "
-                b.time_slot.split(',').forEach(s => bookedSlotLabels.add(s.trim()));
-              }
-            });
+            bookedRecords = await res.json();
           }
         } catch(e) { console.warn('Could not load booked slots:', e); }
-        if (selectedSlot && (bookedSlotLabels.has(selectedSlot.label) || isSlotPassed(selectedSlot.label))) {
-          selectedSlot = null;
-          updateBookingSummary();
-        }
+        syncBookedSlotsForSelectedField();
+        updateBookingSummary();
         renderTimeSlots();
       }
 
