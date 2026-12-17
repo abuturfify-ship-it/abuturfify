@@ -3848,7 +3848,8 @@
           environment: 'Outdoor',
           surface: isCourtSport ? 'Synthetic Court' : 'Artificial Turf',
           format: isCourtSport ? 'Full Court' : '7v7',
-          price_per_hour: ''
+          price_per_hour: '',
+          images: []
         };
       }
 
@@ -3904,6 +3905,22 @@
                 <input type="number" class="form-control wc-rate" data-idx="${idx}" value="${c.price_per_hour || ''}" min="100" placeholder="Step 5 default" style="padding:7px 10px;font-size:0.82rem;">
               </div>
             </div>
+            <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #E2E8F0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <label style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:8px;background:#F1F5F9;border:1px solid #CBD5E1;color:#334155;font-size:0.74rem;font-weight:700;cursor:pointer;">
+                <span>📷 Upload Court Photos</span>
+                <input type="file" accept="image/*" multiple class="wc-photo-input" data-idx="${idx}" style="display:none;">
+              </label>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                ${(Array.isArray(c.images) && c.images.length > 0)
+                  ? c.images.map((imgSrc, pIdx) => `
+                      <div style="position:relative;width:44px;height:44px;border-radius:7px;overflow:hidden;border:1px solid #CBD5E1;">
+                        <img src="${imgSrc}" style="width:100%;height:100%;object-fit:cover;">
+                        <button type="button" class="btn-remove-court-photo" data-idx="${idx}" data-pidx="${pIdx}" style="position:absolute;top:1px;right:1px;width:15px;height:15px;border-radius:50%;background:rgba(15,23,42,0.8);color:#fff;border:none;font-size:9px;line-height:1;cursor:pointer;padding:0;">×</button>
+                      </div>
+                    `).join('')
+                  : '<span style="font-size:0.72rem;color:#94A3B8;">No court-specific photos yet (max 3)</span>'}
+              </div>
+            </div>
           </div>
         `).join('');
 
@@ -3917,6 +3934,31 @@
           const idx = +e.target.dataset.idx;
           if (wizardCourts.length > 1) {
             wizardCourts.splice(idx, 1);
+            renderWizardCourts();
+          }
+        }));
+        container.querySelectorAll('.wc-photo-input').forEach(inp => inp.addEventListener('change', async e => {
+          const idx = +e.target.dataset.idx;
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          if (!Array.isArray(wizardCourts[idx].images)) wizardCourts[idx].images = [];
+          for (const file of files) {
+            if (wizardCourts[idx].images.length >= 3) {
+              showToast('📷 Max 3 photos per court.');
+              break;
+            }
+            try {
+              const compressed = await compressImage(file, 640, 0.65);
+              if (compressed) wizardCourts[idx].images.push(compressed);
+            } catch (err) {}
+          }
+          renderWizardCourts();
+        }));
+        container.querySelectorAll('.btn-remove-court-photo').forEach(btn => btn.addEventListener('click', e => {
+          const idx = +e.target.dataset.idx;
+          const pIdx = +e.target.dataset.pidx;
+          if (Array.isArray(wizardCourts[idx]?.images)) {
+            wizardCourts[idx].images.splice(pIdx, 1);
             renderWizardCourts();
           }
         }));
@@ -3942,7 +3984,8 @@
           environment: c.environment || 'Outdoor',
           surface: c.surface || 'Artificial Turf',
           format: (c.format || 'Full Court').trim(),
-          price_per_hour: parseInt(c.price_per_hour, 10) || parseInt(fallbackRate, 10) || 1200
+          price_per_hour: parseInt(c.price_per_hour, 10) || parseInt(fallbackRate, 10) || 1200,
+          images: Array.isArray(c.images) ? c.images : []
         }));
         const uniqueEnvs = [...new Set(list.map(c => c.environment))];
         const uniqueSurfaces = [...new Set(list.map(c => c.surface))];
@@ -4066,8 +4109,9 @@
         const envIcon = env.includes('Indoor') && env.includes('Outdoor') ? '🏢☀️' : (env === 'Indoor' ? '🏢' : (env === 'Semi-Indoor' ? '⛅' : '☀️'));
         const courtsHtml = meta.courts_list.map(c => {
           const ic = c.environment === 'Indoor' ? '🏢' : (c.environment === 'Semi-Indoor' ? '⛅' : '☀️');
+          const pCount = Array.isArray(c.images) ? c.images.length : 0;
           return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;font-size:0.78rem;">'
-            + '<span><strong>' + c.name + '</strong> · ' + c.sport + ' · ' + ic + ' ' + c.environment + ' · ' + c.surface + ' (' + c.format + ')</span>'
+            + '<span><strong>' + c.name + '</strong> · ' + c.sport + ' · ' + ic + ' ' + c.environment + ' · ' + c.surface + ' (' + c.format + ')' + (pCount ? ' · 📷 ' + pCount : '') + '</span>'
             + '<span style="font-weight:800;color:#047857;">₹' + Number(c.price_per_hour).toLocaleString() + '/hr</span>'
             + '</div>';
         }).join('');
@@ -4114,7 +4158,10 @@
         const selectedAmenities = Array.from(document.querySelectorAll('#amenities-selector .amenity-toggle-btn.selected')).map(btn => btn.dataset.amenity);
         const selectedSlots = Array.from(document.querySelectorAll('#new-turf-slots-grid .amenity-toggle-btn.selected')).map(btn => btn.dataset.slot);
         const urlInput = document.getElementById('new-turf-url')?.value?.trim();
-        const finalImages = ownerUploadedImages.length > 0 ? ownerUploadedImages : (urlInput ? [urlInput] : ['images/turf-arena.jpg']);
+        const courtFallbackImages = wizardCourts.flatMap(c => Array.isArray(c.images) ? c.images : []);
+        const finalImages = ownerUploadedImages.length > 0
+          ? ownerUploadedImages
+          : (urlInput ? [urlInput] : (courtFallbackImages.length > 0 ? courtFallbackImages : ['images/turf-arena.jpg']));
         const submitBtnW = document.getElementById('btn-wizard-submit');
         const origText = submitBtnW ? submitBtnW.textContent : '';
         if (submitBtnW) { submitBtnW.disabled = true; submitBtnW.textContent = 'Saving to Cloud...'; }
