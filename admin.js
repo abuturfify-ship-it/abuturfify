@@ -849,6 +849,28 @@ function initDashboardCharts() {
   `;
 }
 
+function renderAdminCourtsSummary(t) {
+  const list = Array.isArray(t.courts_list) ? t.courts_list : [];
+  if (list.length > 0) {
+    const chips = list.map(c => {
+      const icon = c.environment === 'Indoor' ? '🏢' : (c.environment === 'Semi-Indoor' ? '⛅' : '☀️');
+      const rateTxt = c.price_per_hour ? ` • ${fmt(c.price_per_hour)}/hr` : '';
+      return `<span style="display:inline-flex;align-items:center;gap:4px;background:#F0FDFA;color:#0F766E;border:1px solid #99F6E4;font-size:0.72rem;font-weight:700;padding:3px 8px;border-radius:6px;">${icon} ${c.name} (${c.sport || t.sport || 'Sport'} • ${c.environment || 'Outdoor'}${rateTxt})</span>`;
+    }).join('');
+    return `
+      <div style="margin-top:8px;">
+        <div style="font-size:0.73rem;font-weight:800;color:#0F172A;margin-bottom:4px;">🏟️ Registered Courts / Turfs (${list.length}):</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">${chips}</div>
+      </div>
+    `;
+  }
+  const cnt = parseInt(t.courts_count || t.courts, 10) || 1;
+  if (cnt > 1 || t.environment) {
+    return `<div style="font-size:0.75rem;color:#475569;margin-top:4px;">🏟️ ${cnt} Court${cnt > 1 ? 's' : ''} • ${t.environment || 'Outdoor'}</div>`;
+  }
+  return '';
+}
+
 // Render Turfs Grid
 function renderTurfsList(filterSport = 'all', searchQuery = '') {
   const container = document.getElementById('turfs-grid-container');
@@ -886,6 +908,7 @@ function renderTurfsList(filterSport = 'all', searchQuery = '') {
           <div><div class="turf-metric-unit">Reviews</div><div class="turf-metric-num">${t.reviews_count || 0}</div></div>
         </div>
         <div style="font-size:0.78rem;color:#64748B;margin-bottom:8px;">Owner ID: <strong>${t.owner_id || '—'}</strong></div>
+        ${renderAdminCourtsSummary(t)}
         ${(t.registration_cert_number || t.registration_cert_file) ? `
           <div style="font-size:0.75rem; background:#EFF6FF; border:1px solid #BFDBFE; color:#1E40AF; padding:6px 10px; border-radius:8px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <span>📄 Cert: <strong>${t.registration_cert_number || 'Uploaded'}</strong>${t.registration_authority ? ` (${t.registration_authority})` : ''}</span>
@@ -2099,6 +2122,7 @@ function renderApprovalsQueue(filter = currentApprovalsFilter) {
             <div style="font-size:0.76rem; color:#475569; background:#F8FAFC; padding:4px 10px; border-radius:6px; display:inline-block;">
               Owner: <strong>${t.owner_name || 'Venue Owner'}</strong> &bull; 📞 ${t.owner_phone || '—'} &bull; ✉️ ${t.owner_email || '—'}
             </div>
+            ${renderAdminCourtsSummary(t)}
             ${(t.registration_cert_number || t.registration_cert_file) ? `
               <div style="margin-top:8px; font-size:0.78rem; color:#1E40AF; background:#EFF6FF; border:1px solid #BFDBFE; padding:6px 12px; border-radius:8px; display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap;">
                 <span>📄 Turf Reg. Cert: <strong>${t.registration_cert_number || 'Uploaded'}</strong>${t.registration_authority ? ` • ${t.registration_authority}` : ''}</span>

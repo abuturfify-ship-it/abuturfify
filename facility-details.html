@@ -758,12 +758,23 @@
           const resolved = latestTurfs.find(t => String(t.id) === String(targetTurfId) || t.name === targetTurfId);
           if (resolved) {
             turf = resolved;
-            const latestRate = parseInt(turf.price_per_hour, 10) || 1200;
-            fields.forEach(f => {
-              f.price = latestRate;
-              f.priceText = `₹${latestRate.toLocaleString()}/hour`;
-            });
+            const prevSelectedId = selectedField ? selectedField.id : null;
+            fields = buildFieldsFromTurf(turf);
+            selectedField = fields.find(f => f.id === prevSelectedId) || fields[0];
+            const fmtVal = turf.dimensions || turf.capacity || turf.format || '11v11';
+            const surfVal = turf.surface || turf.surface_type || 'FIFA Approved Synthetic Grass';
+            const eVal = turf.environment || turf.env || 'Outdoor';
+            const eDetail = eVal === 'Indoor'
+              ? 'Indoor Air-Conditioned Arena'
+              : (eVal === 'Semi-Indoor' ? 'Semi-Indoor Covered Shed / Rooftop' : (eVal.includes('Indoor') && eVal.includes('Outdoor') ? 'Indoor & Outdoor Courts Available' : 'Outdoor with Overhead Boundary Netting'));
+            const specSurfEl = document.getElementById('spec-surface');
+            const specCapEl = document.getElementById('spec-capacity');
+            const specEnvEl2 = document.getElementById('spec-env');
+            if (specSurfEl) specSurfEl.textContent = surfVal;
+            if (specCapEl) specCapEl.textContent = `${fmtVal} (${turf.sport || 'Sports'})`;
+            if (specEnvEl2) specEnvEl2.textContent = eDetail;
             renderFields();
+            if (typeof syncBookedSlotsForSelectedField === 'function') syncBookedSlotsForSelectedField();
             renderTimeSlots();
             updateBookingSummary();
           }
@@ -883,47 +894,54 @@
 
       // 7. Render Available Fields (Dynamic courts matching owner configuration)
       const fieldsContainer = document.getElementById('available-fields-container');
-      const rate = parseInt(turf.price_per_hour, 10) || 1200;
-      const countCourts = Math.max(1, parseInt(turf.courts_count || turf.courts, 10) || 1);
       const getEnvIcon = (e) => e === 'Indoor' ? '🏢' : (e === 'Semi-Indoor' ? '⛅' : '☀️');
 
-      const fields = [];
-      if (Array.isArray(turf.courts_list) && turf.courts_list.length > 0) {
-        turf.courts_list.forEach((c, i) => {
-          const cEnv = c.environment || envVal || 'Outdoor';
-          const cPrice = parseInt(c.price_per_hour, 10) || rate;
-          fields.push({
-            id: c.id || `court-${i + 1}`,
-            name: c.name || `Court ${i + 1}`,
-            sport: c.sport || turf.sport || 'Sports',
-            format: c.format || formatVal,
-            env: cEnv,
-            envIcon: getEnvIcon(cEnv),
-            surface: c.surface || surfaceVal,
-            price: cPrice,
-            priceText: `₹${cPrice.toLocaleString()}/hour`
+      function buildFieldsFromTurf(t) {
+        const tRate = parseInt(t.price_per_hour, 10) || 1200;
+        const tFmt = t.dimensions || t.capacity || t.format || '11v11';
+        const tSurf = t.surface || t.surface_type || 'FIFA Approved Synthetic Grass';
+        const tEnv = t.environment || t.env || 'Outdoor';
+        const tCount = Math.max(1, parseInt(t.courts_count || t.courts, 10) || 1);
+        const list = [];
+        if (Array.isArray(t.courts_list) && t.courts_list.length > 0) {
+          t.courts_list.forEach((c, i) => {
+            const cEnv = c.environment || tEnv || 'Outdoor';
+            const cPrice = parseInt(c.price_per_hour, 10) || tRate;
+            list.push({
+              id: c.id || `court-${i + 1}`,
+              name: c.name || `Court ${i + 1}`,
+              sport: c.sport || t.sport || 'Sports',
+              format: c.format || tFmt,
+              env: cEnv,
+              envIcon: getEnvIcon(cEnv),
+              surface: c.surface || tSurf,
+              price: cPrice,
+              priceText: `₹${cPrice.toLocaleString()}/hour`
+            });
           });
-        });
-      } else {
-        const envIcon = getEnvIcon(envVal);
-        const courtLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
-        for (let i = 0; i < countCourts; i++) {
-          const letter = courtLetters[i] || (i + 1);
-          const fieldName = countCourts === 1 ? 'Main Pitch / Court' : `Court ${letter}`;
-          fields.push({
-            id: `court-${i + 1}`,
-            name: fieldName,
-            sport: turf.sport || 'Sports',
-            format: formatVal,
-            env: envVal,
-            envIcon: envIcon,
-            surface: surfaceVal,
-            price: rate,
-            priceText: `₹${rate.toLocaleString()}/hour`
-          });
+        } else {
+          const envIcon = getEnvIcon(tEnv);
+          const courtLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+          for (let i = 0; i < tCount; i++) {
+            const letter = courtLetters[i] || (i + 1);
+            const fieldName = tCount === 1 ? 'Main Pitch / Court' : `Court ${letter}`;
+            list.push({
+              id: `court-${i + 1}`,
+              name: fieldName,
+              sport: t.sport || 'Sports',
+              format: tFmt,
+              env: tEnv,
+              envIcon: envIcon,
+              surface: tSurf,
+              price: tRate,
+              priceText: `₹${tRate.toLocaleString()}/hour`
+            });
+          }
         }
+        return list;
       }
 
+      let fields = buildFieldsFromTurf(turf);
       let selectedField = fields[0];
 
       function renderFields() {
