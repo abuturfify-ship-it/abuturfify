@@ -3502,7 +3502,7 @@
       );
 
       const slots = venueSlots.map(timeLabel => {
-        const booking = dateBookings.find(b => {
+        const slotBookings = dateBookings.filter(b => {
           if (Array.isArray(b.time_slots) && b.time_slots.some(s => s.trim() === timeLabel)) return true;
           if (b.time_slot) {
             const parts = b.time_slot.split(',').map(s => s.trim());
@@ -3511,21 +3511,30 @@
           return false;
         });
 
-        if (booking) {
-          const isWalkin = booking.status === 'Walk-in';
+        if (slotBookings.length > 0) {
+          const allWalkin = slotBookings.every(b => b.status === 'Walk-in');
+          const primaryBooking = slotBookings[0];
+          const summaryLabels = slotBookings.map(b => {
+            const pName = b.player_name || 'Player';
+            return b.field_name ? `${b.field_name}: ${pName}` : pName;
+          });
           return {
             time: timeLabel,
-            status: isWalkin ? 'walkin' : 'booked',
-            player: booking.player_name || 'Player',
-            booking: booking
+            status: allWalkin ? 'walkin' : 'booked',
+            badgeText: slotBookings.length > 1 ? `${slotBookings.length} BOOKED` : (allWalkin ? 'WALKIN' : 'BOOKED'),
+            player: summaryLabels.join(' • '),
+            booking: primaryBooking,
+            bookings: slotBookings
           };
         }
 
         return {
           time: timeLabel,
           status: 'available',
+          badgeText: 'AVAILABLE',
           player: null,
-          booking: null
+          booking: null,
+          bookings: []
         };
       });
 
@@ -3534,7 +3543,7 @@
         el.className = `owner-slot-card slot-item ${s.status}`;
         el.innerHTML = `
           <div class="owner-slot-time">${s.time}</div>
-          <span class="owner-slot-badge">${s.status.toUpperCase()}</span>
+          <span class="owner-slot-badge">${s.badgeText || s.status.toUpperCase()}</span>
           ${s.player ? `<div style="font-size:0.68rem; font-weight:700; color:#334155; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%;" title="${s.player}">${s.player}</div>` : ''}
         `;
         el.addEventListener('click', () => {
@@ -3556,6 +3565,18 @@
               });
               renderOwnerDashboard();
             }
+          } else if (s.bookings && s.bookings.length > 1) {
+            const listMsg = s.bookings.map((b, i) =>
+              `${i + 1}. ${b.player_name || 'Customer'}${b.field_name ? ` (${b.field_name})` : ''} — ₹${b.amount || 0} [${b.status}]`
+            ).join('\n');
+            const choice = prompt(`Multiple bookings for ${s.time}:\n\n${listMsg}\n\nEnter a number (1-${s.bookings.length}) to cancel that booking, or Leave blank to close:`);
+            const idx = choice ? parseInt(choice, 10) - 1 : -1;
+            if (!isNaN(idx) && idx >= 0 && idx < s.bookings.length) {
+              const chosen = s.bookings[idx];
+              window.TurfifyStore.cancelBooking(chosen.id);
+              renderOwnerDashboard();
+              if (typeof showToast === 'function') showToast(`✅ Booking ${chosen.id} cancelled successfully.`);
+            }
           } else if (s.status === 'walkin' && s.booking) {
             if (confirm(`Cancel walk-in reservation for ${s.player} at ${s.time}?`)) {
               window.TurfifyStore.cancelBooking(s.booking.id);
@@ -3564,7 +3585,7 @@
           } else if (s.booking) {
             if (s.booking.status === 'Cancelled') {
               alert(`Slot ${s.time} was cancelled.`);
-            } else if (confirm(`Slot ${s.time} reserved:\nPlayer: ${s.booking.player_name || 'Customer'}\nAmount: ${s.booking.amount}\nStatus: ${s.booking.status}\n\nDo you want to cancel this reservation?`)) {
+            } else if (confirm(`Slot ${s.time} reserved:\nPlayer: ${s.booking.player_name || 'Customer'}${s.booking.field_name ? `\nCourt: ${s.booking.field_name}` : ''}\nAmount: ${s.booking.amount}\nStatus: ${s.booking.status}\n\nDo you want to cancel this reservation?`)) {
               window.TurfifyStore.cancelBooking(s.booking.id);
               renderOwnerDashboard();
               if (typeof showToast === 'function') showToast(`✅ Booking ${s.booking.id} cancelled successfully.`);
