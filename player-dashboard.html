@@ -3830,6 +3830,18 @@
           pane.style.setProperty('display', active ? 'block' : 'none', 'important');
         }
       });
+      var topbarSearchBox = document.querySelector('.player-topbar-search-box');
+      var topbarFilterBtn = document.querySelector('.btn-topbar-filter-sliders');
+      var topbarSearchBtn = document.querySelector('.btn-topbar-green-search');
+      if (tabName === 'bookings') {
+        if (topbarSearchBox) topbarSearchBox.style.setProperty('display', 'none', 'important');
+        if (topbarFilterBtn) topbarFilterBtn.style.setProperty('display', 'none', 'important');
+        if (topbarSearchBtn) topbarSearchBtn.style.setProperty('display', 'none', 'important');
+      } else {
+        if (topbarSearchBox) topbarSearchBox.style.removeProperty('display');
+        if (topbarFilterBtn) topbarFilterBtn.style.removeProperty('display');
+        if (topbarSearchBtn) topbarSearchBtn.style.removeProperty('display');
+      }
       if (typeof window !== 'undefined' && window.history && window.history.replaceState) {
         try { window.history.replaceState(null, '', '#' + tabName); } catch(e) {}
       }
@@ -4681,10 +4693,15 @@
       const topbarSearchBox = document.querySelector('.player-topbar-search-box');
       const topbarFilterBtn = document.querySelector('.btn-topbar-filter-sliders');
       const topbarSearchBtn = document.querySelector('.btn-topbar-green-search');
-      const showGlobalSearch = (tabName !== 'bookings');
-      if (topbarSearchBox) topbarSearchBox.style.display = showGlobalSearch ? '' : 'none';
-      if (topbarFilterBtn) topbarFilterBtn.style.display = showGlobalSearch ? '' : 'none';
-      if (topbarSearchBtn) topbarSearchBtn.style.display = showGlobalSearch ? '' : 'none';
+      if (tabName === 'bookings') {
+        if (topbarSearchBox) topbarSearchBox.style.setProperty('display', 'none', 'important');
+        if (topbarFilterBtn) topbarFilterBtn.style.setProperty('display', 'none', 'important');
+        if (topbarSearchBtn) topbarSearchBtn.style.setProperty('display', 'none', 'important');
+      } else {
+        if (topbarSearchBox) topbarSearchBox.style.removeProperty('display');
+        if (topbarFilterBtn) topbarFilterBtn.style.removeProperty('display');
+        if (topbarSearchBtn) topbarSearchBtn.style.removeProperty('display');
+      }
 
       // 3. URL Hash
       if (typeof window !== 'undefined' && window.history && window.history.replaceState) {
