@@ -3396,17 +3396,14 @@
            ====================================================================== -->
       <section class="player-tab-pane" id="pane-player-reviews" style="display:none;">
         <div style="width:100%; display:flex; flex-direction:column; gap:22px;">
-          <!-- Write a Review Card -->
-          <div style="background:#FFFFFF; border-radius:20px; border:1px solid #E2E8F0; padding:26px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
-              <div>
-                <h2 style="font-size:1.35rem; font-weight:800; color:#0F172A; margin:0 0 4px 0;">Write a Turf Review ⭐</h2>
-                <p style="font-size:0.82rem; color:#64748B; margin:0;">Your review goes live on the turf's page once approved by the Turf Owner. Add match photos if you'd like (optional).</p>
-              </div>
-              <span style="background:#FEF3C7; color:#B45309; border:1px solid #FDE68A; padding:4px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">Owner Approved → Live</span>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:20px; align-items:stretch;">
+          <!-- Write a Review Card (Left) -->
+          <div style="background:#FFFFFF; border-radius:20px; border:1px solid #E2E8F0; padding:26px; box-shadow:0 4px 16px rgba(0,0,0,0.03); display:flex; flex-direction:column;">
+            <div style="margin-bottom:18px;">
+              <h2 style="font-size:1.35rem; font-weight:800; color:#0F172A; margin:0;">Write a Turf Review ⭐</h2>
             </div>
 
-            <form id="form-player-review" onsubmit="window.submitPlayerReview(event)">
+            <form id="form-player-review" onsubmit="window.submitPlayerReview(event)" style="display:flex; flex-direction:column; flex:1;">
               <div class="form-group" style="margin-bottom:14px;">
                 <label class="form-label" style="font-weight:700; font-size:0.85rem; color:#0F172A;">Select Your Booked Match *</label>
                 <select class="form-control" id="review-booking-select" style="font-weight:600;" required>
@@ -3444,23 +3441,19 @@
                 <div id="review-photo-previews" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;"></div>
               </div>
 
-              <button type="submit" id="btn-submit-review" style="background:#059669; color:#FFFFFF; border:none; padding:12px 24px; border-radius:12px; font-weight:800; font-size:0.9rem; cursor:pointer;">
+              <button type="submit" id="btn-submit-review" style="background:#059669; color:#FFFFFF; border:none; padding:12px 24px; border-radius:12px; font-weight:800; font-size:0.9rem; cursor:pointer; margin-top:auto; align-self:flex-start;">
                 Publish Live Review ✓
               </button>
             </form>
           </div>
 
-          <!-- Rate Turfify Platform Card -->
-          <div style="background:#FFFFFF; border-radius:20px; border:1px solid #E2E8F0; padding:26px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-              <div>
-                <h3 style="font-size:1.2rem; font-weight:800; color:#0F172A; margin:0 0 4px 0;">Rate &amp; Review Turfify Platform 🏆</h3>
-                <p style="font-size:0.82rem; color:#64748B; margin:0;">Tell us how your overall Turfify experience has been. Once approved by Turfify Admin, it goes live in our Testimonials section.</p>
-              </div>
-              <span style="background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; padding:4px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">Admin Approved → Testimonials</span>
+          <!-- Rate Turfify Platform Card (Right) -->
+          <div style="background:#FFFFFF; border-radius:20px; border:1px solid #E2E8F0; padding:26px; box-shadow:0 4px 16px rgba(0,0,0,0.03); display:flex; flex-direction:column;">
+            <div style="margin-bottom:18px;">
+              <h3 style="font-size:1.35rem; font-weight:800; color:#0F172A; margin:0;">Rate &amp; Review Turfify Platform 🏆</h3>
             </div>
 
-            <form id="form-player-platform-review" onsubmit="window.submitPlayerPlatformReview(event)">
+            <form id="form-player-platform-review" onsubmit="window.submitPlayerPlatformReview(event)" style="display:flex; flex-direction:column; flex:1;">
               <div class="form-group" style="margin-bottom:14px;">
                 <label class="form-label" style="font-weight:700; font-size:0.85rem; color:#0F172A;">Your Rating for Turfify *</label>
                 <div id="player-plat-star-picker" style="display:flex; align-items:center; gap:8px; margin-top:4px;">
@@ -3489,10 +3482,11 @@
                 <div id="player-plat-photo-previews" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;"></div>
               </div>
 
-              <button type="submit" id="btn-submit-player-plat-review" style="background:#0F172A; color:#FFFFFF; border:none; padding:12px 24px; border-radius:12px; font-weight:800; font-size:0.9rem; cursor:pointer;">
+              <button type="submit" id="btn-submit-player-plat-review" style="background:#0F172A; color:#FFFFFF; border:none; padding:12px 24px; border-radius:12px; font-weight:800; font-size:0.9rem; cursor:pointer; margin-top:auto; align-self:flex-start;">
                 Submit Turfify Review ✓
               </button>
             </form>
+          </div>
           </div>
 
           <!-- My Submitted Reviews List -->
