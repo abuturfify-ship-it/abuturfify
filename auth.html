@@ -1539,7 +1539,7 @@
         if (isBookingRedirect && userObj.role !== 'owner') {
           window.location.href = 'index.html?openBooking=true'; return;
         }
-        window.location.href = userObj.role === 'owner' ? 'owner-dashboard.html' : 'player-dashboard.html';
+        window.location.href = userObj.role === 'owner' ? 'owner-dashboard.html' : 'index.html';
       }, 1200);
     } else {
       // Login
