@@ -134,8 +134,17 @@ window.TurfifyStore = {
   },
 
 
-  async syncWithServer() {
+  async syncWithServer(force = false) {
     try {
+      // Avoid redundant full-table downloads on rapid page navigations (60s cache window)
+      try {
+        const lastSync = parseInt(sessionStorage.getItem('turfify_last_cloud_sync_ts') || '0', 10);
+        const hasLocalTurfs = (this.getTurfs() || []).length > 0;
+        if (!force && hasLocalTurfs && lastSync && (Date.now() - lastSync) < 60000) {
+          return;
+        }
+      } catch (e) {}
+
       let serverData = { turfs: [], bookings: [], reviews: [] };
       let cloudTurfsConnected = false;
       let cloudBookingsConnected = false;
@@ -147,11 +156,19 @@ window.TurfifyStore = {
           'apikey': TURFIFY_SUPABASE_CONFIG.ANON_KEY,
           'Authorization': 'Bearer ' + TURFIFY_SUPABASE_CONFIG.ANON_KEY
         };
-        const [tRes, bRes, rRes] = await Promise.all([
-          fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/turfs?select=*`, { headers: sbHeaders }),
+        const isAdminPage = typeof window !== 'undefined' && /admin/i.test(window.location.pathname || '');
+        const turfSelectCols = isAdminPage
+          ? '*'
+          : 'id,owner_id,owner_name,owner_email,owner_phone,name,sport,category,location,city,price_per_hour,rating,reviews_count,dimensions,surface,environment,image,images,amenities,operating_slots,peak_price,weekend_premium,registration_cert_number,registration_authority,verification_status';
+
+        let [tRes, bRes, rRes] = await Promise.all([
+          fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/turfs?select=${turfSelectCols}`, { headers: sbHeaders }),
           fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/bookings?select=*`, { headers: sbHeaders }),
           fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/reviews?select=*&order=created_at.desc`, { headers: sbHeaders }).catch(() => ({ ok: false }))
         ]);
+        if (!tRes.ok && turfSelectCols !== '*') {
+          tRes = await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/turfs?select=*`, { headers: sbHeaders });
+        }
         if (tRes.ok) {
           const tJson = await tRes.json();
           if (Array.isArray(tJson)) {
@@ -172,6 +189,9 @@ window.TurfifyStore = {
             serverData.reviews = rJson;
             cloudReviewsConnected = true;
           }
+        }
+        if (cloudTurfsConnected || cloudBookingsConnected) {
+          try { sessionStorage.setItem('turfify_last_cloud_sync_ts', String(Date.now())); } catch (e) {}
         }
       } catch (err) {
         console.warn('Supabase cloud fetch note:', err);
