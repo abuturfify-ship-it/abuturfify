@@ -1202,10 +1202,8 @@
   }
 
   function initGoogleIdentity() {
-    if (typeof google === 'undefined' || !google.accounts || !google.accounts.id) {
-      setTimeout(initGoogleIdentity, 300);
-      return;
-    }
+    // Keep custom Continue with Google buttons active so Supabase OAuth works reliably across all Vercel domains
+    if (typeof google === 'undefined' || !google.accounts || !google.accounts.id) return;
     try {
       google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
@@ -1213,22 +1211,6 @@
         auto_select: false,
         cancel_on_tap_outside: true,
       });
-
-      const signinWrap = document.getElementById('g_id_signin_wrap');
-      const signupWrap = document.getElementById('g_id_signup_wrap');
-      const btnWidth = Math.min(360, Math.max(260, (window.innerWidth || 360) - 48));
-      const renderOpts = {
-        theme: 'outline',
-        size: 'large',
-        type: 'standard',
-        text: 'continue_with',
-        shape: 'rectangular',
-        logo_alignment: 'center',
-        width: btnWidth
-      };
-      if (signinWrap) google.accounts.id.renderButton(signinWrap, renderOpts);
-      if (signupWrap) google.accounts.id.renderButton(signupWrap, renderOpts);
-      google.accounts.id.prompt();
     } catch (e) {
       console.warn('Google Identity Services notice:', e);
     }
@@ -1237,19 +1219,27 @@
   window.addEventListener('load', initGoogleIdentity);
 
   async function signInWithGoogle() {
-    if (typeof google !== 'undefined' && google.accounts && google.accounts.id) {
-      google.accounts.id.prompt();
-      return;
-    }
     const btn1 = document.getElementById('btn-google-signin');
     const btn2 = document.getElementById('btn-google-signup');
     if (btn1) { btn1.classList.add('loading'); btn1.textContent = 'Redirecting to Google...'; }
     if (btn2) { btn2.classList.add('loading'); btn2.textContent = 'Redirecting to Google...'; }
 
+    // Remember selected role if signing up via Google
+    const isSignupView = document.getElementById('view-signup')?.classList.contains('active');
+    if (isSignupView) {
+      const chosenRole = document.querySelector('input[name="role"]:checked')?.value || 'player';
+      sessionStorage.setItem('turfify_google_signup_role', chosenRole);
+    } else {
+      sessionStorage.removeItem('turfify_google_signup_role');
+    }
+
     const redirectTo = window.location.origin + '/auth.html';
     const { error } = await sb.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo }
+      options: {
+        redirectTo,
+        queryParams: { prompt: 'select_account' }
+      }
     });
 
     if (error) {
@@ -1300,7 +1290,8 @@
       console.warn('Profile fetch note:', e);
     }
 
-    role = (role || 'player').toLowerCase() === 'owner' ? 'owner' : 'player';
+    role = (role || sessionStorage.getItem('turfify_google_signup_role') || 'player').toLowerCase() === 'owner' ? 'owner' : 'player';
+    sessionStorage.removeItem('turfify_google_signup_role');
 
     if (!userName || userName === 'Player' || userName === 'Turf Owner') {
       if (userEmail) {
