@@ -131,12 +131,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const targetDashboard = isOwner ? 'owner-dashboard.html' : 'player-dashboard.html';
       const dashLabel = isOwner ? '🏟️ Owner Dashboard' : '⚽ Player Dashboard';
 
-      // Update ALL Dashboard links (desktop navbar + mobile drawer)
+      // Update Dashboard links only (do not overwrite "List Your Turf" links)
       document.querySelectorAll('a[href*="dashboard"]').forEach(link => {
-        link.href = targetDashboard;
-        link.textContent = dashLabel;
-        link.style.color = isOwner ? '#EA580C' : '#059669';
-        link.style.fontWeight = '700';
+        const txt = (link.textContent || '').trim().toLowerCase();
+        if (link.id === 'nav-dash-link' || txt === 'dashboard' || txt.includes('player dashboard') || txt.includes('owner dashboard') || txt.includes('partner portal')) {
+          link.href = targetDashboard;
+          link.textContent = dashLabel;
+          link.style.color = isOwner ? '#EA580C' : '#059669';
+          link.style.fontWeight = '700';
+        }
       });
 
       // Replace Login & Register with User Profile button & Logout
