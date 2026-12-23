@@ -776,32 +776,26 @@ window.TurfifyStore = {
     const cur = this.getCurrentUser();
     const bks = this.getBookings();
     const targetId = playerId || cur?.id;
-    const targetEmail = cur?.email ? cur.email.toLowerCase() : null;
+    const targetEmail = cur?.email ? cur.email.toLowerCase().trim() : null;
     const targetPhone = cur?.phone ? cur.phone.replace(/[^0-9]/g, '') : null;
-    const targetName = cur?.name ? cur.name.toLowerCase() : null;
+    const isGenericId = !targetId || targetId === 'player-1' || targetId === 'guest';
 
-    const matched = bks.filter(b => {
-      // Direct ID match
-      if (targetId && b.player_id === targetId) return true;
-      // Email match across windows
-      if (targetEmail && b.player_email && b.player_email.toLowerCase() === targetEmail) return true;
-      // Phone match
-      if (targetPhone && b.player_phone) {
+    if (!cur?.is_authenticated && !targetEmail && (!targetPhone || targetPhone.length < 7) && isGenericId) {
+      return [];
+    }
+
+    return bks.filter(b => {
+      // 1. Direct player_id match (ignore generic placeholder IDs)
+      if (!isGenericId && b.player_id && String(b.player_id) === String(targetId)) return true;
+      // 2. Email match across devices & sessions
+      if (targetEmail && b.player_email && b.player_email.toLowerCase().trim() === targetEmail) return true;
+      // 3. Phone match (ONLY when BOTH phones have at least 7 digits — prevents endsWith("") === true bug)
+      if (targetPhone && targetPhone.length >= 7 && b.player_phone) {
         const cleanPhone = b.player_phone.replace(/[^0-9]/g, '');
-        if (cleanPhone && cleanPhone.endsWith(targetPhone.slice(-10))) return true;
+        if (cleanPhone.length >= 7 && cleanPhone.slice(-10) === targetPhone.slice(-10)) return true;
       }
-      // Name match
-      if (targetName && b.player_name && b.player_name.toLowerCase() === targetName && targetName !== 'player') return true;
-      // ONLY in pure guest/unauthenticated mode, match guest-style player-xxx bookings
-      if (!cur?.is_authenticated && !cur?.email && (b.player_id === 'player-1' || (b.player_id && b.player_id.startsWith('player-')))) return true;
       return false;
     });
-
-    // ONLY for unauthenticated guest sessions with no email: show demo bookings
-    if (matched.length === 0 && !cur?.is_authenticated && !cur?.email && bks.length > 0) {
-      return bks;
-    }
-    return matched;
   },
 
   getOwnerBookings(ownerId) {

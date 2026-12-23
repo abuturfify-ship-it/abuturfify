@@ -5576,15 +5576,24 @@
         complaints = JSON.parse(localStorage.getItem('turfify_complaints') || '[]');
       } catch(e) {}
 
-      let playerComplaints = complaints;
-      if (user && user.name) {
-        const uName = user.name.toLowerCase();
-        const uPhone = (user.phone || '').replace(/\s+/g, '');
-        const matched = complaints.filter(c => 
-          (c.player_name && c.player_name.toLowerCase().includes(uName)) ||
-          (c.player_phone && c.player_phone.replace(/\s+/g, '') === uPhone)
-        );
-        if (matched.length > 0) playerComplaints = matched;
+      let playerComplaints = [];
+      if (user) {
+        const uId = user.id ? String(user.id) : '';
+        const uEmail = (user.email || '').toLowerCase().trim();
+        const uPhone = (user.phone || '').replace(/[^0-9]/g, '');
+        const uBookings = window.TurfifyStore ? window.TurfifyStore.getPlayerBookings(user.id) : [];
+        const uBookingIds = new Set((uBookings || []).map(b => String(b.id)));
+
+        playerComplaints = complaints.filter(c => {
+          if (uId && c.player_id && String(c.player_id) === uId) return true;
+          if (uEmail && c.player_email && c.player_email.toLowerCase().trim() === uEmail) return true;
+          if (c.booking_id && uBookingIds.has(String(c.booking_id))) return true;
+          if (uPhone.length >= 7 && c.player_phone) {
+            const cPhone = c.player_phone.replace(/[^0-9]/g, '');
+            if (cPhone.length >= 7 && cPhone.slice(-10) === uPhone.slice(-10)) return true;
+          }
+          return false;
+        });
       }
       playerComplaints = playerComplaints.filter(c => isWithinLast90Days(c.date || c.created_at, true));
 
@@ -5733,6 +5742,8 @@
         id: 'TC-' + Math.floor(100 + Math.random() * 900),
         turf_name: turfName,
         location: 'Tamil Nadu',
+        player_id: user?.id || '',
+        player_email: user?.email || '',
         player_name: playerName,
         player_phone: playerPhone,
         issue: `${desc}${claimRefund ? ' (Refund requested: ₹' + amount + ')' : ''}`,
