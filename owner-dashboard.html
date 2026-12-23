@@ -4197,11 +4197,17 @@
           const minCourtRate = Math.min(...meta.courts_list.map(c => c.price_per_hour || baseRate));
 
           const submittedTurfName = document.getElementById('new-turf-name').value.trim();
-          const submittedOwnerEmail = document.getElementById('wizard-owner-email')?.value?.trim() || window.TurfifyStore?.getCurrentUser()?.email || '';
-          const submittedOwnerName = document.getElementById('wizard-owner-name')?.value?.trim() || window.TurfifyStore?.getCurrentUser()?.name || 'Turf Partner';
+          const curLoggedUser = window.TurfifyStore?.getCurrentUser();
+          const submittedOwnerEmail = (curLoggedUser?.email || document.getElementById('wizard-owner-email')?.value?.trim() || '').trim();
+          const submittedOwnerName = (curLoggedUser?.name || document.getElementById('wizard-owner-name')?.value?.trim() || 'Turf Partner').trim();
+          const submittedOwnerPhone = (curLoggedUser?.phone || document.getElementById('wizard-owner-phone')?.value?.trim() || '').trim();
 
           await window.TurfifyStore.addTurf({
             name: submittedTurfName,
+            owner_id: curLoggedUser?.id || ('owner-' + Date.now()),
+            owner_name: submittedOwnerName,
+            owner_email: submittedOwnerEmail,
+            owner_phone: submittedOwnerPhone,
             sport: document.getElementById('new-turf-sport').value,
             price_per_hour: minCourtRate,
             location: document.getElementById('new-turf-loc').value.trim(),

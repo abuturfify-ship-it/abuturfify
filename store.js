@@ -549,31 +549,24 @@ window.TurfifyStore = {
     const turfs = this.getTurfs();
     const targetId = ownerId || cur?.id;
     const targetEmail = cur?.email ? cur.email.toLowerCase().trim() : null;
-    const targetName = cur?.name ? cur.name.toLowerCase().trim() : null;
     const targetPhone = cur?.phone ? cur.phone.replace(/[^0-9]/g, '') : null;
 
-    if (!targetId && !targetEmail && !targetName && !targetPhone) return [];
+    if (!targetId && !targetEmail && (!targetPhone || targetPhone.length < 7)) return [];
 
-    const matched = turfs.filter(t => {
-      // Direct ID match
-      if (targetId && t.owner_id === targetId) return true;
-      // Email match across windows & sessions
+    const isGenericId = !targetId || targetId === 'owner-1' || targetId === 'guest';
+
+    return turfs.filter(t => {
+      // 1. Direct owner_id match (ignore generic placeholder IDs)
+      if (!isGenericId && t.owner_id && String(t.owner_id) === String(targetId)) return true;
+      // 2. Email match across devices & sessions
       if (targetEmail && t.owner_email && t.owner_email.toLowerCase().trim() === targetEmail) return true;
-      // Phone match
+      // 3. Phone match (ONLY when BOTH phones have at least 7 digits — prevents endsWith("") === true bug)
       if (targetPhone && targetPhone.length >= 7 && t.owner_phone) {
         const cleanTurfPhone = t.owner_phone.replace(/[^0-9]/g, '');
-        if (cleanTurfPhone.endsWith(targetPhone.slice(-10)) || targetPhone.endsWith(cleanTurfPhone.slice(-10))) return true;
+        if (cleanTurfPhone.length >= 7 && cleanTurfPhone.slice(-10) === targetPhone.slice(-10)) return true;
       }
-      // Name match fallback
-      if (targetName && t.owner_name && t.owner_name.toLowerCase().trim() === targetName && targetName !== 'turf owner') return true;
       return false;
     });
-
-    // ONLY in pure guest/unauthenticated demo mode (never for real signed-in users with email), show all turfs
-    if (matched.length === 0 && !cur?.is_authenticated && !cur?.email && turfs.length > 0) {
-      return turfs;
-    }
-    return matched;
   },
 
   async addTurf(newTurf) {
@@ -814,39 +807,31 @@ window.TurfifyStore = {
   getOwnerBookings(ownerId) {
     const cur = this.getCurrentUser();
     const effectiveOwnerId = ownerId || cur?.id;
-    const ownerEmail = (cur?.email || '').toLowerCase();
+    const ownerEmail = (cur?.email || '').toLowerCase().trim();
     const ownerPhone = (cur?.phone || '').replace(/[^0-9]/g, '');
-    const ownerName = (cur?.name || '').toLowerCase();
+    const isGenericId = !effectiveOwnerId || effectiveOwnerId === 'owner-1' || effectiveOwnerId === 'guest';
 
     const ownerTurfs = this.getOwnerTurfs(effectiveOwnerId);
-    const ownerTurfIds = ownerTurfs.map(t => t.id);
+    const ownerTurfIds = ownerTurfs.map(t => String(t.id));
     const ownerTurfNames = ownerTurfs.map(t => (t.name || '').toLowerCase().trim()).filter(Boolean);
     const bks = this.getBookings();
 
-    const matched = bks.filter(b => {
-      // 1. Direct turf ID match
-      if (b.turf_id && ownerTurfIds.includes(b.turf_id)) return true;
-      // 2. Direct turf name match
+    return bks.filter(b => {
+      // 1. Direct turf ID match for this owner's turfs
+      if (b.turf_id && ownerTurfIds.includes(String(b.turf_id))) return true;
+      // 2. Direct turf name match for this owner's turfs
       if (b.turf_name && ownerTurfNames.includes(b.turf_name.toLowerCase().trim())) return true;
-      // 3. Direct owner_id match on booking
-      if (effectiveOwnerId && b.owner_id === effectiveOwnerId) return true;
+      // 3. Direct owner_id match on booking (ignore generic placeholder IDs)
+      if (!isGenericId && b.owner_id && String(b.owner_id) === String(effectiveOwnerId)) return true;
       // 4. Direct owner_email match on booking
-      if (ownerEmail && b.owner_email && b.owner_email.toLowerCase() === ownerEmail) return true;
-      // 5. Direct owner_phone match on booking
+      if (ownerEmail && b.owner_email && b.owner_email.toLowerCase().trim() === ownerEmail) return true;
+      // 5. Direct owner_phone match on booking (require >= 7 digits on both sides)
       if (ownerPhone && ownerPhone.length >= 7 && b.owner_phone) {
         const cleanBPhone = b.owner_phone.replace(/[^0-9]/g, '');
-        if (cleanBPhone.endsWith(ownerPhone.slice(-10)) || ownerPhone.endsWith(cleanBPhone.slice(-10))) return true;
+        if (cleanBPhone.length >= 7 && cleanBPhone.slice(-10) === ownerPhone.slice(-10)) return true;
       }
-      // 6. Direct owner_name match on booking
-      if (ownerName && b.owner_name && b.owner_name.toLowerCase() === ownerName && ownerName !== 'turf owner') return true;
       return false;
     });
-
-    // ONLY for unauthenticated guest/demo sessions with no email: show demo bookings
-    if (matched.length === 0 && !cur?.is_authenticated && !cur?.email && bks.length > 0) {
-      return bks;
-    }
-    return matched;
   },
 
   createBooking(bookingData) {
