@@ -1977,16 +1977,16 @@
               <span>📈</span>
               <span>Court Utilization & Performance</span>
             </div>
-            <span class="saas-badge-pill" id="utilization-badge">74% Capacity</span>
+            <span class="saas-badge-pill" id="utilization-badge">0% Capacity</span>
           </div>
 
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
             <div>
-              <div style="font-size:2.2rem; font-weight:800; color:#064E3B; line-height:1;" id="stat-util-pct">74%</div>
-              <div style="font-size:0.75rem; color:#059669; font-weight:700; margin-top:4px;">↗ +14% vs previous week</div>
+              <div style="font-size:2.2rem; font-weight:800; color:#064E3B; line-height:1;" id="stat-util-pct">0%</div>
+              <div style="font-size:0.75rem; color:#64748B; font-weight:700; margin-top:4px;" id="stat-util-trend">No bookings recorded yet</div>
             </div>
             <div style="text-align:right;">
-              <div style="font-size:1.4rem; font-weight:800; color:#0F172A;" id="stat-avg-duration">1h 15m</div>
+              <div style="font-size:1.4rem; font-weight:800; color:#0F172A;" id="stat-avg-duration">0h</div>
               <div style="font-size:0.75rem; color:#64748B;">Avg Session Duration</div>
             </div>
           </div>
@@ -1995,25 +1995,25 @@
           <div style="display:flex; flex-direction:column; gap:8px;">
             <div style="display:flex; justify-content:space-between; font-size:0.8rem; padding:8px 12px; background:#F8FAFC; border-radius:8px;">
               <span style="font-weight:700; color:#334155;">⚽ Online Turf Bookings</span>
-              <span style="font-weight:800; color:#064E3B;" id="overview-rev-online">85% Share</span>
+              <span style="font-weight:800; color:#064E3B;" id="overview-rev-online">0% Share</span>
             </div>
             <div style="display:flex; justify-content:space-between; font-size:0.8rem; padding:8px 12px; background:#F8FAFC; border-radius:8px;">
               <span style="font-weight:700; color:#334155;">🚶 Walk-in Counter Reservations</span>
-              <span style="font-weight:800; color:#D97706;" id="overview-rev-walkin">15% Share</span>
+              <span style="font-weight:800; color:#D97706;" id="overview-rev-walkin">0% Share</span>
             </div>
           </div>
 
           <!-- Weekly Utilization Bars -->
           <div style="margin-top:20px;">
             <div style="font-size:0.78rem; font-weight:700; color:#64748B; margin-bottom:8px;">Weekly Court Usage (Mon - Sun)</div>
-            <div class="heatmap-bars-grid">
-              <div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:65%;"></div><span class="heatmap-bar-label">Mon</span></div>
-              <div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:55%;"></div><span class="heatmap-bar-label">Tue</span></div>
-              <div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:70%;"></div><span class="heatmap-bar-label">Wed</span></div>
-              <div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:80%;"></div><span class="heatmap-bar-label">Thu</span></div>
-              <div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:95%; background:#047857;"></div><span class="heatmap-bar-label">Fri</span></div>
-              <div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:100%; background:#064E3B;"></div><span class="heatmap-bar-label" style="color:#064E3B; font-weight:800;">Sat</span></div>
-              <div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:100%; background:#064E3B;"></div><span class="heatmap-bar-label" style="color:#064E3B; font-weight:800;">Sun</span></div>
+            <div class="heatmap-bars-grid" id="heatmap-bars-grid">
+              <div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:4%;"></div><span class="heatmap-bar-label">Mon</span></div>
+              <div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:4%;"></div><span class="heatmap-bar-label">Tue</span></div>
+              <div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:4%;"></div><span class="heatmap-bar-label">Wed</span></div>
+              <div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:4%;"></div><span class="heatmap-bar-label">Thu</span></div>
+              <div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:4%;"></div><span class="heatmap-bar-label">Fri</span></div>
+              <div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:4%;"></div><span class="heatmap-bar-label">Sat</span></div>
+              <div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:4%;"></div><span class="heatmap-bar-label">Sun</span></div>
             </div>
           </div>
         </div>
@@ -3144,6 +3144,74 @@
 
     // Render Overview Widgets: Next Sessions & Utilization
     window.renderOverviewWidgets = function(ownerTurfs, ownerBookings) {
+      const activeBookings = (ownerBookings || []).filter(b => b.status !== 'Cancelled' && b.status !== 'Maintenance');
+      const totalActive = activeBookings.length;
+
+      const utilBadgeEl = document.getElementById('utilization-badge');
+      const utilPctEl = document.getElementById('stat-util-pct');
+      const utilTrendEl = document.getElementById('stat-util-trend');
+      const avgDurEl = document.getElementById('stat-avg-duration');
+      const revOnlineEl = document.getElementById('overview-rev-online');
+      const revWalkinEl = document.getElementById('overview-rev-walkin');
+      const heatmapEl = document.getElementById('heatmap-bars-grid');
+
+      const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      if (totalActive === 0) {
+        if (utilBadgeEl) utilBadgeEl.textContent = '0% Capacity';
+        if (utilPctEl) utilPctEl.textContent = '0%';
+        if (utilTrendEl) { utilTrendEl.textContent = 'No bookings recorded yet'; utilTrendEl.style.color = '#64748B'; }
+        if (avgDurEl) avgDurEl.textContent = '0h';
+        if (revOnlineEl) revOnlineEl.textContent = '0% Share';
+        if (revWalkinEl) revWalkinEl.textContent = '0% Share';
+        if (heatmapEl) {
+          heatmapEl.innerHTML = dayLabels.map(d => `<div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:4%;"></div><span class="heatmap-bar-label">${d}</span></div>`).join('');
+        }
+      } else {
+        const walkinCount = activeBookings.filter(b => b.status === 'Walk-in').length;
+        const onlineCount = totalActive - walkinCount;
+        const onlinePct = Math.round((onlineCount / totalActive) * 100);
+        const walkinPct = 100 - onlinePct;
+
+        const turfCapacity = Math.max(1, (ownerTurfs || []).length) * 14 * 7;
+        const utilPct = Math.min(100, Math.max(1, Math.round((totalActive / turfCapacity) * 100)));
+
+        const totalSlotHours = activeBookings.reduce((sum, b) => {
+          if (Array.isArray(b.time_slots) && b.time_slots.length > 0) return sum + b.time_slots.length;
+          if (b.time_slot && String(b.time_slot).includes(',')) return sum + String(b.time_slot).split(',').length;
+          return sum + 1;
+        }, 0);
+        const avgMins = Math.round((totalSlotHours / totalActive) * 60);
+        const hrs = Math.floor(avgMins / 60);
+        const mins = avgMins % 60;
+        const avgLabel = mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`;
+
+        if (utilBadgeEl) utilBadgeEl.textContent = `${utilPct}% Capacity`;
+        if (utilPctEl) utilPctEl.textContent = `${utilPct}%`;
+        if (utilTrendEl) { utilTrendEl.textContent = `${totalActive} active booking${totalActive === 1 ? '' : 's'} tracked`; utilTrendEl.style.color = '#059669'; }
+        if (avgDurEl) avgDurEl.textContent = avgLabel;
+        if (revOnlineEl) revOnlineEl.textContent = `${onlinePct}% Share`;
+        if (revWalkinEl) revWalkinEl.textContent = `${walkinPct}% Share`;
+
+        if (heatmapEl) {
+          const dayCounts = [0, 0, 0, 0, 0, 0, 0];
+          activeBookings.forEach(b => {
+            if (!b.date) return;
+            const d = new Date(b.date);
+            if (!isNaN(d.getTime())) {
+              const jsDay = d.getDay(); // 0=Sun..6=Sat
+              const monIdx = jsDay === 0 ? 6 : jsDay - 1;
+              dayCounts[monIdx]++;
+            }
+          });
+          const maxCount = Math.max(1, ...dayCounts);
+          heatmapEl.innerHTML = dayLabels.map((lbl, i) => {
+            const pct = dayCounts[i] === 0 ? 4 : Math.max(18, Math.round((dayCounts[i] / maxCount) * 100));
+            const isPeak = dayCounts[i] > 0 && dayCounts[i] === maxCount;
+            return `<div class="heatmap-bar-col"><div class="heatmap-bar-fill" style="height:${pct}%;${isPeak ? 'background:#064E3B;' : ''}"></div><span class="heatmap-bar-label" ${isPeak ? 'style="color:#064E3B;font-weight:800;"' : ''}>${lbl}</span></div>`;
+          }).join('');
+        }
+      }
+
       const nextSessionsEl = document.getElementById('overview-next-sessions-list');
       if (nextSessionsEl) {
         nextSessionsEl.innerHTML = '';

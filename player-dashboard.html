@@ -2855,7 +2855,7 @@
             <button type="button" class="player-tab-nav-btn" data-player-tab="support" style="position:relative;" onclick="switchPlayerTab('support')">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
               <span class="nav-btn-text">Support</span>
-              <span class="player-nav-counter-green">5</span>
+              <span class="player-nav-counter-green" id="player-support-nav-badge" style="display:none;">0</span>
             </button>
           </li>
         </ul>
@@ -5600,6 +5600,11 @@
       const countBadge = document.getElementById('player-disputes-count-badge');
       if (countBadge) {
         countBadge.textContent = `${playerComplaints.length} ${playerComplaints.length === 1 ? 'Issue' : 'Issues'}`;
+      }
+      const navSupportBadge = document.getElementById('player-support-nav-badge');
+      if (navSupportBadge) {
+        navSupportBadge.textContent = String(playerComplaints.length);
+        navSupportBadge.style.display = playerComplaints.length > 0 ? '' : 'none';
       }
 
       if (!playerComplaints.length) {
