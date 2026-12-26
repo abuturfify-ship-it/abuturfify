@@ -1818,19 +1818,7 @@
     if (pass.length < 8) { showErr('signup','Password must be at least 8 characters.'); return; }
     setLoading(btn, true);
 
-    // Check if email already registered locally
-    if (window.TurfifyStore?.syncWithServer) {
-      try { await window.TurfifyStore.syncWithServer(); } catch (e) {}
-    }
-    const existingUsers = window.TurfifyStore ? window.TurfifyStore.getUsers() : [];
-    const alreadyExists = existingUsers.find(u => u.email && u.email.toLowerCase() === email.toLowerCase());
-    if (alreadyExists) {
-      setLoading(btn, false);
-      showErr('signup', 'An account with this email already exists. Please sign in.');
-      return;
-    }
-
-    // Check Supabase (non-blocking)
+    // Check Supabase Auth as the source of truth (avoids false "already exists" from stale localStorage cache)
     let supabaseUserId = null;
     try {
       const { data, error } = await sb.auth.signUp({
@@ -1839,7 +1827,6 @@
       });
       if (error) {
         if (error.message.includes('already registered')) {
-          // If user was previously deleted, allow re-registration by proceeding
           const deletedLocally = JSON.parse(localStorage.getItem('turfify_deleted_users') || '[]');
           const wasDeleted = deletedLocally.some(d => d.toLowerCase() === email.toLowerCase());
           if (!wasDeleted) {
@@ -1850,6 +1837,12 @@
         }
         console.warn('Supabase signup notice:', error.message);
       } else if (data?.user) {
+        // Note: When Confirm Email is ON and user already exists, Supabase returns identities: []
+        if (Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          setLoading(btn, false);
+          showErr('signup', 'An account with this email already exists. Please sign in.');
+          return;
+        }
         supabaseUserId = data.user.id;
       }
     } catch (err) {
