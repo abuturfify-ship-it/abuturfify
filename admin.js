@@ -36,8 +36,8 @@ function getAvatarColor(name) {
 }
 
 // ─── Supabase Client & Profiles Sync ──────────────────────────────────────────
-const SUPABASE_URL  = 'https://fksdanhjdhqbpijoolzf.supabase.co';
-const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZrc2RhbmhqZGhxYnBpam9vbHpmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2NDA3MDQsImV4cCI6MjEwODIxNjcwNH0.kXpr4ohoHuv-XFrSyqGjzXh3cYcFmn4dXmq_ZUsKTz0';
+const SUPABASE_URL  = 'https://pnfosytckyicbuhxecji.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBuZm9zeXRja3lpY2J1aHhlY2ppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyODk5MDUsImV4cCI6MjExMzg2NTkwNX0.QwxdbEbLJC9kIDH-t2Jtg2sqU5XVtyTK8C7pG-h2AFc';
 let sbAdmin = null;
 let cachedSupabaseProfiles = [];
 

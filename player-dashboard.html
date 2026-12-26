@@ -3851,7 +3851,7 @@
       }
       try {
         if (window.supabase) {
-          const sb = supabase.createClient('https://fksdanhjdhqbpijoolzf.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZrc2RhbmhqZGhxYnBpam9vbHpmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2NDA3MDQsImV4cCI6MjEwODIxNjcwNH0.kXpr4ohoHuv-XFrSyqGjzXh3cYcFmn4dXmq_ZUsKTz0');
+          const sb = supabase.createClient('https://pnfosytckyicbuhxecji.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBuZm9zeXRja3lpY2J1aHhlY2ppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyODk5MDUsImV4cCI6MjExMzg2NTkwNX0.QwxdbEbLJC9kIDH-t2Jtg2sqU5XVtyTK8C7pG-h2AFc');
           await Promise.race([
             sb.auth.signOut(),
             new Promise(resolve => setTimeout(resolve, 600))
@@ -3911,7 +3911,7 @@
         }
 
         if (window.supabase) {
-          const sb = window.supabase.createClient('https://fksdanhjdhqbpijoolzf.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZrc2RhbmhqZGhxYnBpam9vbHpmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2NDA3MDQsImV4cCI6MjEwODIxNjcwNH0.kXpr4ohoHuv-XFrSyqGjzXh3cYcFmn4dXmq_ZUsKTz0');
+          const sb = window.supabase.createClient('https://pnfosytckyicbuhxecji.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBuZm9zeXRja3lpY2J1aHhlY2ppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyODk5MDUsImV4cCI6MjExMzg2NTkwNX0.QwxdbEbLJC9kIDH-t2Jtg2sqU5XVtyTK8C7pG-h2AFc');
           await Promise.race([
             sb.auth.signOut(),
             new Promise(r => setTimeout(r, 600))
@@ -4336,8 +4336,8 @@
       // Pull this player's bookings from Supabase Cloud (cross-device sync)
       try {
         const curUser = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null;
-        const SB_URL = 'https://fksdanhjdhqbpijoolzf.supabase.co';
-        const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZrc2RhbmhqZGhxYnBpam9vbHpmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2NDA3MDQsImV4cCI6MjEwODIxNjcwNH0.kXpr4ohoHuv-XFrSyqGjzXh3cYcFmn4dXmq_ZUsKTz0';
+        const SB_URL = 'https://pnfosytckyicbuhxecji.supabase.co';
+        const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBuZm9zeXRja3lpY2J1aHhlY2ppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyODk5MDUsImV4cCI6MjExMzg2NTkwNX0.QwxdbEbLJC9kIDH-t2Jtg2sqU5XVtyTK8C7pG-h2AFc';
         const sbHeaders = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY };
         // Fetch all bookings for this player (by email or player_id)
         let query = `${SB_URL}/rest/v1/bookings?select=*&order=booking_time.desc`;
