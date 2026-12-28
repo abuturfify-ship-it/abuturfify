@@ -1796,19 +1796,6 @@
         </div>
       </a>
 
-      <a href="index.html" class="nav-link active" style="font-size:0.86rem;font-weight:600;color:#059669;text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0;">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:middle;margin-right:4px;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>Home
-      </a>
-      <a href="#slots" class="nav-link" style="font-size:0.86rem;font-weight:600;color:#334155;text-decoration:none;white-space:nowrap;flex-shrink:0;">Slot Matrix</a>
-      <a href="#ledger" class="nav-link" style="font-size:0.86rem;font-weight:600;color:#334155;text-decoration:none;white-space:nowrap;flex-shrink:0;">Bookings Ledger</a>
-      <a href="#grounds" class="nav-link" style="font-size:0.86rem;font-weight:600;color:#334155;text-decoration:none;white-space:nowrap;flex-shrink:0;">My Grounds</a>
-      <a href="#settlement" class="nav-link" style="font-size:0.86rem;font-weight:600;color:#334155;text-decoration:none;white-space:nowrap;flex-shrink:0;">Payouts</a>
-
-      <a href="index.html" class="btn-return-home-pill" title="Return to Turfify Home" style="flex-shrink:0;">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-        Return to Home
-      </a>
-
       <div class="nav-actions-wrap">
         <div class="owner-profile-pill" style="flex-shrink:0;">
           <div class="owner-profile-avatar" id="nav-owner-avatar"><img src="images/owner-avatar.png" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"></div>
@@ -2075,6 +2062,9 @@
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <select id="availability-turf-select" onchange="window.onAvailabilityTurfChange(this.value)" class="form-control" style="background: #FFFFFF; border-radius: 999px; padding: 6px 14px; font-size: 0.82rem; width: auto; min-width: 170px; font-weight: 700; color: #0F172A; border: none; box-shadow: 0 2px 6px rgba(0,0,0,0.1); cursor: pointer;" title="Select turf to manage availability">
               <option value="">Loading turfs...</option>
+            </select>
+            <select id="availability-court-select" onchange="window.onAvailabilityCourtChange(this.value)" class="form-control" style="background: #FFFFFF; border-radius: 999px; padding: 6px 14px; font-size: 0.82rem; width: auto; min-width: 165px; font-weight: 700; color: #0F766E; border: none; box-shadow: 0 2px 6px rgba(0,0,0,0.1); cursor: pointer;" title="Select court inside this facility">
+              <option value="all">All Courts</option>
             </select>
             <input type="date" id="owner-schedule-date" class="form-control" style="background: #FFFFFF; border-radius: 999px; padding: 6px 14px; font-size: 0.82rem; width: auto; font-weight: 700; color: #0F172A; border: none; box-shadow: 0 2px 6px rgba(0,0,0,0.1);" title="Select date to view slots">
             <button class="btn-panel-green-pill" id="btn-add-walkin">
@@ -2670,7 +2660,7 @@
               <div class="form-group">
                 <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
                   <span>Operating Time Slots</span>
-                  <span id="new-turf-slots-count" style="font-size:0.72rem;color:#047857;font-weight:700;background:#D1FAE5;padding:2px 10px;border-radius:999px;">14 slots enabled</span>
+                  <span id="new-turf-slots-count" style="font-size:0.72rem;color:#047857;font-weight:700;background:#D1FAE5;padding:2px 10px;border-radius:999px;">17 slots enabled</span>
                 </label>
                 <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
                   <button type="button" class="btn-mini-action" id="btn-slots-all" style="font-size:0.72rem;padding:5px 12px;background:#FFF7ED;color:#EA580C;border:1px solid #FED7AA;font-weight:700;cursor:pointer;border-radius:8px;">&#10003; All (6 AM-11 PM)</button>
@@ -2685,6 +2675,9 @@
                   <button type="button" class="amenity-toggle-btn selected" data-slot="10:00 - 11:00 AM">10:00-11:00 AM</button>
                   <button type="button" class="amenity-toggle-btn selected" data-slot="11:00 AM - 12:00 PM">11:00AM-12:00PM</button>
                   <button type="button" class="amenity-toggle-btn selected" data-slot="12:00 - 01:00 PM">12:00-01:00 PM</button>
+                  <button type="button" class="amenity-toggle-btn selected" data-slot="01:00 - 02:00 PM">01:00-02:00 PM</button>
+                  <button type="button" class="amenity-toggle-btn selected" data-slot="02:00 - 03:00 PM">02:00-03:00 PM</button>
+                  <button type="button" class="amenity-toggle-btn selected" data-slot="03:00 - 04:00 PM">03:00-04:00 PM</button>
                   <button type="button" class="amenity-toggle-btn selected" data-slot="04:00 - 05:00 PM">04:00-05:00 PM</button>
                   <button type="button" class="amenity-toggle-btn selected" data-slot="05:00 - 06:00 PM">05:00-06:00 PM</button>
                   <button type="button" class="amenity-toggle-btn selected" data-slot="06:00 - 07:00 PM">06:00-07:00 PM</button>
@@ -2764,6 +2757,89 @@
         </div>
       </div>
 
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: IN-PAGE FACILITY & COURTS MANAGER (ADD / EDIT / DELETE COURTS)
+       ========================================================================== -->
+  <div class="modal-overlay" id="modal-owner-facility-manager" style="z-index: 10002;">
+    <div class="modal-container" style="max-width: 780px; width: 95%; max-height: 90vh; overflow-y: auto; border-radius: 20px; padding: 0;">
+      <div style="background: linear-gradient(135deg, #064E3B 0%, #0F766E 100%); color: #FFFFFF; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10;">
+        <div>
+          <h3 id="fm-title" style="margin: 0; font-size: 1.2rem; font-weight: 800;">Facility Details &amp; Courts</h3>
+          <p id="fm-subtitle" style="margin: 3px 0 0; font-size: 0.8rem; color: #CCFBF1;">View facility info and add, edit, or delete courts</p>
+        </div>
+        <button type="button" onclick="window.closeFacilityManager()" style="background: rgba(255,255,255,0.18); color: #FFFFFF; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 1rem; font-weight: 800; cursor: pointer;">✕</button>
+      </div>
+      <div style="padding: 22px 24px; display: flex; flex-direction: column; gap: 18px;">
+        <div id="fm-overview-box" style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px;"></div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <div>
+              <h4 style="margin: 0; font-size: 1rem; font-weight: 800; color: #0F172A;">Courts / Turfs in this Facility</h4>
+              <p style="margin: 2px 0 0; font-size: 0.76rem; color: #64748B;">Changes sync live to Manage Availability and Player Bookings.</p>
+            </div>
+            <button type="button" onclick="window.openAddCourtInlineForm()" style="background: #059669; color: #FFFFFF; border: none; padding: 8px 16px; border-radius: 10px; font-size: 0.8rem; font-weight: 800; cursor: pointer;">+ Add Court</button>
+          </div>
+          <div id="fm-courts-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+
+        <div id="fm-court-editor" style="display: none; background: #F0FDF4; border: 1.5px solid #A7F3D0; border-radius: 14px; padding: 16px;">
+          <h5 id="fm-editor-heading" style="margin: 0 0 12px; font-size: 0.92rem; font-weight: 800; color: #065F46;">Add New Court</h5>
+          <input type="hidden" id="fm-edit-idx" value="-1">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;">
+            <div>
+              <label class="form-label" style="font-size: 0.74rem; font-weight: 700;">Court Name *</label>
+              <input type="text" id="fm-c-name" class="form-control" placeholder="e.g. Court 2 - Indoor">
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 0.74rem; font-weight: 700;">Sport</label>
+              <select id="fm-c-sport" class="form-control">
+                <option value="Football">Football</option>
+                <option value="Box Cricket">Box Cricket</option>
+                <option value="Badminton">Badminton</option>
+                <option value="Tennis">Tennis</option>
+                <option value="Basketball">Basketball</option>
+                <option value="Volleyball">Volleyball</option>
+                <option value="Multi-Sport">Multi-Sport</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 0.74rem; font-weight: 700;">Environment</label>
+              <select id="fm-c-env" class="form-control">
+                <option value="Outdoor">☀️ Outdoor</option>
+                <option value="Indoor">🏢 Indoor</option>
+                <option value="Semi-Indoor">⛅ Semi-Indoor</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 0.74rem; font-weight: 700;">Surface</label>
+              <select id="fm-c-surface" class="form-control">
+                <option value="Artificial Turf">Artificial Turf</option>
+                <option value="Natural Grass">Natural Grass</option>
+                <option value="Synthetic Court">Synthetic Court</option>
+                <option value="Hard Court">Hard Court</option>
+                <option value="Clay">Clay</option>
+                <option value="Wooden Floor">Wooden Floor</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 0.74rem; font-weight: 700;">Format / Size</label>
+              <input type="text" id="fm-c-format" class="form-control" placeholder="e.g. 7v7, Full Court">
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 0.74rem; font-weight: 700;">Rate (₹/hr) *</label>
+              <input type="number" id="fm-c-rate" class="form-control" min="100" placeholder="1200">
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px;">
+            <button type="button" onclick="window.cancelCourtInlineForm()" style="padding: 7px 14px; border-radius: 8px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475569; font-weight: 700; font-size: 0.78rem; cursor: pointer;">Cancel</button>
+            <button type="button" onclick="window.saveCourtInlineForm()" style="padding: 7px 16px; border-radius: 8px; border: none; background: #059669; color: #FFFFFF; font-weight: 800; font-size: 0.78rem; cursor: pointer;">Save Court ✓</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -3463,10 +3539,10 @@
             </div>
           `;
 
-          // Click anywhere on the facility card to open its details page
+          // Click anywhere on the facility card to open the in-page Facility & Courts Manager modal
           item.addEventListener('click', (e) => {
             if (e.target.closest('.btn-delete-venue') || e.target.closest('.amenity-tag-more')) return;
-            window.location.href = 'facility-details.html?id=' + encodeURIComponent(t.id);
+            window.openFacilityManager(t.id);
           });
 
           turfsList.appendChild(item);
@@ -3477,9 +3553,188 @@
       renderSelectedVenueSchedule(ownerTurfs, ownerBookings);
     }
 
+    let selectedCourtFilter = 'all';
+    let activeManagerTurfId = null;
+
+    function getCourtsForTurf(turf) {
+      if (!turf) return [];
+      if (Array.isArray(turf.courts_list) && turf.courts_list.length > 0) return turf.courts_list;
+      const count = Math.max(1, parseInt(turf.courts_count || turf.courts, 10) || 1);
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+      const arr = [];
+      for (let i = 0; i < count; i++) {
+        arr.push({
+          id: `court-${i + 1}`,
+          name: count === 1 ? 'Main Pitch / Court' : `Court ${letters[i] || (i + 1)}`,
+          sport: turf.sport || 'Sports',
+          environment: turf.environment || 'Outdoor',
+          surface: turf.surface || 'Artificial Turf',
+          format: turf.dimensions || '11v11',
+          price_per_hour: parseInt(turf.price_per_hour, 10) || 1200,
+          images: []
+        });
+      }
+      return arr;
+    }
+
+    window.openFacilityManager = function(turfId) {
+      activeManagerTurfId = turfId;
+      const curUser = window.TurfifyStore?.getCurrentUser();
+      const ownerTurfs = window.TurfifyStore ? window.TurfifyStore.getOwnerTurfs(curUser?.id) : [];
+      const turf = ownerTurfs.find(t => String(t.id) === String(turfId));
+      if (!turf) return;
+
+      document.getElementById('fm-title').textContent = turf.name;
+      document.getElementById('fm-subtitle').textContent = `📍 ${turf.location || 'Tamil Nadu'} • ${turf.sport || 'Sports'} • Manage facility courts & details`;
+      const courts = getCourtsForTurf(turf);
+
+      const ov = document.getElementById('fm-overview-box');
+      if (ov) {
+        ov.innerHTML = `
+          <img src="${turf.image || 'images/turf-arena.jpg'}" alt="${turf.name}" style="width:92px;height:72px;object-fit:cover;border-radius:10px;border:1px solid #CBD5E1;" onerror="this.src='images/turf-arena.jpg'">
+          <div style="flex:1;min-width:200px;">
+            <div style="font-size:1rem;font-weight:800;color:#0F172A;">${turf.name}</div>
+            <div style="font-size:0.8rem;color:#475569;margin-top:2px;">📍 ${turf.address || turf.location || 'Tamil Nadu'}</div>
+            <div style="font-size:0.78rem;color:#047857;font-weight:700;margin-top:4px;">${courts.length} Court${courts.length > 1 ? 's' : ''} • Base Rate: ₹${turf.price_per_hour || 1200}/hr</div>
+          </div>
+        `;
+      }
+
+      const listEl = document.getElementById('fm-courts-list');
+      if (listEl) {
+        listEl.innerHTML = courts.map((c, idx) => {
+          const icon = c.environment === 'Indoor' ? '🏢' : (c.environment === 'Semi-Indoor' ? '⛅' : '☀️');
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px;background:#FFFFFF;border:1.5px solid #E2E8F0;border-radius:12px;">
+              <div>
+                <div style="font-weight:800;font-size:0.92rem;color:#0F172A;">${c.name}</div>
+                <div style="font-size:0.76rem;color:#64748B;margin-top:2px;">${c.sport || turf.sport} • ${icon} ${c.environment || 'Outdoor'} • ${c.surface || 'Artificial Turf'} • ${c.format || 'Full Court'} • <strong style="color:#047857;">₹${c.price_per_hour || turf.price_per_hour}/hr</strong></div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" onclick="window.openEditCourtInlineForm(${idx})" style="padding:5px 12px;border-radius:8px;border:1px solid #CBD5E1;background:#F8FAFC;color:#0F172A;font-size:0.76rem;font-weight:700;cursor:pointer;">✏️ Edit</button>
+                ${courts.length > 1 ? `<button type="button" onclick="window.deleteCourtFromFacility(${idx})" style="padding:5px 12px;border-radius:8px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;font-size:0.76rem;font-weight:700;cursor:pointer;">🗑️ Delete</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.cancelCourtInlineForm();
+      document.getElementById('modal-owner-facility-manager')?.classList.add('active');
+    };
+
+    window.closeFacilityManager = function() {
+      document.getElementById('modal-owner-facility-manager')?.classList.remove('active');
+    };
+
+    window.openAddCourtInlineForm = function() {
+      const ed = document.getElementById('fm-court-editor');
+      if (!ed) return;
+      document.getElementById('fm-editor-heading').textContent = 'Add New Court';
+      document.getElementById('fm-edit-idx').value = '-1';
+      document.getElementById('fm-c-name').value = '';
+      document.getElementById('fm-c-sport').value = 'Football';
+      document.getElementById('fm-c-env').value = 'Outdoor';
+      document.getElementById('fm-c-surface').value = 'Artificial Turf';
+      document.getElementById('fm-c-format').value = '7v7';
+      document.getElementById('fm-c-rate').value = '1200';
+      ed.style.display = 'block';
+    };
+
+    window.openEditCourtInlineForm = function(idx) {
+      const curUser = window.TurfifyStore?.getCurrentUser();
+      const turf = (window.TurfifyStore?.getOwnerTurfs(curUser?.id) || []).find(t => String(t.id) === String(activeManagerTurfId));
+      if (!turf) return;
+      const courts = getCourtsForTurf(turf);
+      const c = courts[idx];
+      if (!c) return;
+      document.getElementById('fm-editor-heading').textContent = `Edit ${c.name}`;
+      document.getElementById('fm-edit-idx').value = String(idx);
+      document.getElementById('fm-c-name').value = c.name || '';
+      document.getElementById('fm-c-sport').value = c.sport || turf.sport || 'Football';
+      document.getElementById('fm-c-env').value = c.environment || 'Outdoor';
+      document.getElementById('fm-c-surface').value = c.surface || 'Artificial Turf';
+      document.getElementById('fm-c-format').value = c.format || '7v7';
+      document.getElementById('fm-c-rate').value = c.price_per_hour || turf.price_per_hour || 1200;
+      document.getElementById('fm-court-editor').style.display = 'block';
+    };
+
+    window.cancelCourtInlineForm = function() {
+      const ed = document.getElementById('fm-court-editor');
+      if (ed) ed.style.display = 'none';
+    };
+
+    async function persistFacilityCourtsUpdate(turf, updatedCourts) {
+      const uniqueEnvs = [...new Set(updatedCourts.map(c => c.environment || 'Outdoor'))];
+      const uniqueSurfs = [...new Set(updatedCourts.map(c => c.surface || 'Artificial Turf'))];
+      const minRate = Math.min(...updatedCourts.map(c => parseInt(c.price_per_hour, 10) || 1200));
+      await window.TurfifyStore.addTurf({
+        ...turf,
+        courts_list: updatedCourts,
+        courts_count: updatedCourts.length,
+        courts: updatedCourts.length,
+        environment: uniqueEnvs.join(' & '),
+        env: uniqueEnvs.join(' & '),
+        surface: uniqueSurfs.join(' / '),
+        surface_type: uniqueSurfs.join(' / '),
+        price_per_hour: minRate
+      });
+      renderOwnerDashboard();
+      window.openFacilityManager(turf.id);
+    }
+
+    window.saveCourtInlineForm = async function() {
+      const curUser = window.TurfifyStore?.getCurrentUser();
+      const turf = (window.TurfifyStore?.getOwnerTurfs(curUser?.id) || []).find(t => String(t.id) === String(activeManagerTurfId));
+      if (!turf) return;
+      const name = document.getElementById('fm-c-name').value.trim();
+      const rate = parseInt(document.getElementById('fm-c-rate').value, 10);
+      if (!name) { alert('Please enter a court name.'); return; }
+      if (!rate || rate < 100) { alert('Please enter a valid rate (min ₹100).'); return; }
+
+      const courts = getCourtsForTurf(turf).map(c => ({ ...c }));
+      const idx = parseInt(document.getElementById('fm-edit-idx').value, 10);
+      const courtObj = {
+        id: (idx >= 0 && courts[idx]?.id) ? courts[idx].id : ('court-' + Date.now().toString(36)),
+        name: name,
+        sport: document.getElementById('fm-c-sport').value,
+        environment: document.getElementById('fm-c-env').value,
+        surface: document.getElementById('fm-c-surface').value,
+        format: document.getElementById('fm-c-format').value.trim() || 'Full Court',
+        price_per_hour: rate,
+        images: (idx >= 0 && Array.isArray(courts[idx]?.images)) ? courts[idx].images : []
+      };
+      if (idx >= 0 && idx < courts.length) courts[idx] = courtObj;
+      else courts.push(courtObj);
+
+      await persistFacilityCourtsUpdate(turf, courts);
+      if (typeof showToast === 'function') showToast('✅ Court saved & synced!');
+    };
+
+    window.deleteCourtFromFacility = async function(idx) {
+      const curUser = window.TurfifyStore?.getCurrentUser();
+      const turf = (window.TurfifyStore?.getOwnerTurfs(curUser?.id) || []).find(t => String(t.id) === String(activeManagerTurfId));
+      if (!turf) return;
+      const courts = getCourtsForTurf(turf).map(c => ({ ...c }));
+      if (courts.length <= 1) { alert('A facility must have at least 1 court.'); return; }
+      if (!confirm(`Delete "${courts[idx]?.name}" from ${turf.name}?`)) return;
+      courts.splice(idx, 1);
+      await persistFacilityCourtsUpdate(turf, courts);
+      if (typeof showToast === 'function') showToast('🗑️ Court removed.');
+    };
+
     window.onAvailabilityTurfChange = function(turfId) {
       if (!turfId) return;
       selectedTurfId = turfId;
+      selectedCourtFilter = 'all';
+      const curUser = window.TurfifyStore?.getCurrentUser();
+      const ownerTurfs = window.TurfifyStore ? window.TurfifyStore.getOwnerTurfs(curUser?.id) : [];
+      const ownerBookings = window.TurfifyStore ? window.TurfifyStore.getOwnerBookings(curUser?.id) : [];
+      renderSelectedVenueSchedule(ownerTurfs, ownerBookings);
+    };
+
+    window.onAvailabilityCourtChange = function(courtVal) {
+      selectedCourtFilter = courtVal || 'all';
       const curUser = window.TurfifyStore?.getCurrentUser();
       const ownerTurfs = window.TurfifyStore ? window.TurfifyStore.getOwnerTurfs(curUser?.id) : [];
       const ownerBookings = window.TurfifyStore ? window.TurfifyStore.getOwnerBookings(curUser?.id) : [];
@@ -3532,6 +3787,29 @@
         ).join('');
       }
 
+      const turfCourts = getCourtsForTurf(currentTurf);
+      const courtSelect = document.getElementById('availability-court-select');
+      if (courtSelect) {
+        if (selectedCourtFilter !== 'all' && !turfCourts.some(c => c.name === selectedCourtFilter)) {
+          selectedCourtFilter = 'all';
+        }
+        courtSelect.innerHTML = `<option value="all">All Courts (${turfCourts.length})</option>` +
+          turfCourts.map(c => `<option value="${c.name}" ${selectedCourtFilter === c.name ? 'selected' : ''}>${c.name} (${c.environment || 'Outdoor'})</option>`).join('');
+      }
+
+      function normalizeSlotRange(str) {
+        if (!str) return '';
+        const cleaned = String(str).replace(/\s+/g, ' ').trim().toUpperCase();
+        // Normalize "06:00 AM - 07:00 AM" or "06:00 - 07:00 AM" to start-hour key like "06:00 AM" or "11:00 AM"
+        const m = cleaned.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?\s*[-–]\s*(\d{1,2}):(\d{2})\s*(AM|PM)/);
+        if (!m) return cleaned;
+        const startAmPm = m[3] || m[6];
+        const endAmPm = m[6];
+        const sh = String(parseInt(m[1], 10)).padStart(2, '0');
+        const eh = String(parseInt(m[4], 10)).padStart(2, '0');
+        return `${sh}:${m[2]} ${startAmPm} - ${eh}:${m[5]} ${endAmPm}`;
+      }
+
       if (scheduleTitle) scheduleTitle.textContent = ` ${currentTurf.name}  Schedule`;
       if (scheduleSubtitle) scheduleSubtitle.textContent = `Showing live court slots for ${currentTurf.sport}  ${currentTurf.location} on ${selectedScheduleDate}`;
       if (ledgerTitle) ledgerTitle.textContent = ` Bookings (${currentTurf.name})`;
@@ -3562,19 +3840,21 @@
         ? currentTurf.operating_slots
         : DEFAULT_TIME_SLOTS;
 
-      // Filter bookings for this venue on selected date
+      // Filter bookings for this venue on selected date (and selected court if filtered)
       const dateBookings = ownerBookings.filter(b => 
         (String(b.turf_id) === String(currentTurf.id) || (b.turf_name && b.turf_name.toLowerCase().trim() === currentTurf.name.toLowerCase().trim())) &&
         b.date === selectedScheduleDate &&
-        b.status !== 'Cancelled'
+        b.status !== 'Cancelled' &&
+        (selectedCourtFilter === 'all' || !b.field_name || b.field_name === selectedCourtFilter)
       );
 
       const slots = venueSlots.map(timeLabel => {
+        const normLabel = normalizeSlotRange(timeLabel);
         const slotBookings = dateBookings.filter(b => {
-          if (Array.isArray(b.time_slots) && b.time_slots.some(s => s.trim() === timeLabel)) return true;
+          if (Array.isArray(b.time_slots) && b.time_slots.some(s => normalizeSlotRange(s) === normLabel)) return true;
           if (b.time_slot) {
-            const parts = b.time_slot.split(',').map(s => s.trim());
-            if (parts.includes(timeLabel)) return true;
+            const parts = b.time_slot.split(',').map(s => normalizeSlotRange(s));
+            if (parts.includes(normLabel)) return true;
           }
           return false;
         });
@@ -3622,6 +3902,7 @@
                 turf_id: currentTurf.id,
                 turf_name: currentTurf.name,
                 sport: currentTurf.sport || 'Sports',
+                field_name: selectedCourtFilter !== 'all' ? selectedCourtFilter : (turfCourts[0]?.name || ''),
                 player_name: customerName,
                 player_phone: '+91 Walk-in',
                 date: selectedScheduleDate,
@@ -3730,20 +4011,41 @@
         if (ledgerSubtitle) ledgerSubtitle.textContent = `Filtered transactions for ${targetTurf.name} (${displayBookings.length} total)`;
       }
 
+      function isBookingCompletedIST(b) {
+        if (!b || !b.date) return false;
+        const now = new Date();
+        const ist = new Date(now.getTime() + (330 + now.getTimezoneOffset()) * 60000);
+        const todayIst = `${ist.getFullYear()}-${String(ist.getMonth() + 1).padStart(2, '0')}-${String(ist.getDate()).padStart(2, '0')}`;
+        const bDate = String(b.date).slice(0, 10);
+        if (bDate < todayIst) return true;
+        if (bDate > todayIst) return false;
+        const m = String(b.time_slot || '').match(/(\d{1,2}):(\d{2})\s*(AM|PM)\s*$/i);
+        if (!m) return false;
+        let hr = parseInt(m[1], 10);
+        const mn = parseInt(m[2], 10);
+        const ap = m[3].toUpperCase();
+        if (ap === 'PM' && hr !== 12) hr += 12;
+        if (ap === 'AM' && hr === 12) hr = 0;
+        return (ist.getHours() * 60 + ist.getMinutes()) >= (hr * 60 + mn);
+      }
+
       if (!displayBookings.length) {
         ledgerBody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:28px;color:#94A3B8;">No booking transactions found for this view.</td></tr>`;
       } else {
         displayBookings.forEach(b => {
           const tr = document.createElement('tr');
-          const statusClass = b.status === 'Confirmed' ? 'confirmed' : (b.status === 'Cancelled' ? 'cancelled' : 'walkin');
+          const rawStatus = String(b.status || 'Confirmed');
+          const displayStatus = (rawStatus === 'Confirmed' && isBookingCompletedIST(b)) ? 'Completed' : rawStatus;
+          const statusClass = displayStatus === 'Confirmed' ? 'confirmed' : (displayStatus === 'Cancelled' ? 'cancelled' : (displayStatus === 'Completed' ? 'confirmed' : 'walkin'));
+          const courtTag = b.field_name ? `<br><span style="font-size:0.72rem;color:#0F766E;font-weight:700;">🏟️ ${b.field_name}</span>` : '';
           tr.innerHTML = `
             <td><code style="font-size:0.75rem;">${b.id}</code></td>
             <td><strong>${b.player_name || 'Player'}</strong><br><span style="font-size:0.75rem; color:var(--slate-500);">${b.player_phone || ''}</span></td>
-            <td><span style="font-weight:600; color:var(--navy-900);">${b.turf_name}</span></td>
+            <td><span style="font-weight:600; color:var(--navy-900);">${b.turf_name}</span>${courtTag}</td>
             <td>${b.date}<br><span style="font-size:0.75rem; color:var(--slate-500);">${b.time_slot}</span></td>
-            <td><strong>${b.amount}</strong></td>
+            <td><strong>₹${Number(b.amount || 0).toLocaleString('en-IN')}</strong></td>
             <td><span style="font-size:0.8rem; color:var(--slate-600);">${b.payment_status || 'Paid Online'}</span></td>
-            <td><span class="status-pill ${statusClass}">${b.status}</span></td>
+            <td><span class="status-pill ${statusClass}">${displayStatus}</span></td>
             <td>
               ${b.status !== 'Cancelled' ?
                 `<button type="button" class="btn-mini-action" onclick="window.ownerCancelBooking('${b.id}')" style="color:#DC2626; border-color:#FCA5A5; background:#FEF2F2; font-weight:700; cursor:pointer;" title="Cancel this booking">Cancel</button>` :

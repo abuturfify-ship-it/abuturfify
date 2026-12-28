@@ -5410,9 +5410,21 @@
     }
 
     function isBookingPastDate(b) {
-      const todayIso = new Date().toISOString().split('T')[0];
-      if (!b.date) return false;
-      return String(b.date).slice(0, 10) < todayIso;
+      if (!b || !b.date) return false;
+      const now = new Date();
+      const ist = new Date(now.getTime() + (330 + now.getTimezoneOffset()) * 60000);
+      const todayIso = `${ist.getFullYear()}-${String(ist.getMonth() + 1).padStart(2, '0')}-${String(ist.getDate()).padStart(2, '0')}`;
+      const bDate = String(b.date).slice(0, 10);
+      if (bDate < todayIso) return true;
+      if (bDate > todayIso) return false;
+      const m = String(b.time_slot || '').match(/(\d{1,2}):(\d{2})\s*(AM|PM)\s*$/i);
+      if (!m) return false;
+      let hr = parseInt(m[1], 10);
+      const mn = parseInt(m[2], 10);
+      const ap = m[3].toUpperCase();
+      if (ap === 'PM' && hr !== 12) hr += 12;
+      if (ap === 'AM' && hr === 12) hr = 0;
+      return (ist.getHours() * 60 + ist.getMinutes()) >= (hr * 60 + mn);
     }
 
     function getBookingRefId(b) {
@@ -5503,21 +5515,23 @@
       const pageItems = lastRenderedBookingsList.slice(startIdx, startIdx + BOOKINGS_PAGE_SIZE);
 
       tbody.innerHTML = pageItems.map(b => {
-        const statusClass = b.status === 'Confirmed' ? 'confirmed' : (b.status === 'Cancelled' ? 'cancelled' : 'walkin');
+        const displayStatus = (b.status === 'Confirmed' && isBookingPastDate(b)) ? 'Completed' : b.status;
+        const statusClass = displayStatus === 'Confirmed' ? 'confirmed' : (displayStatus === 'Cancelled' ? 'cancelled' : (displayStatus === 'Completed' ? 'confirmed' : 'walkin'));
         const venueLink   = b.turf_id ? `facility-details.html?id=${encodeURIComponent(b.turf_id)}` : '#';
         const refId       = getBookingRefId(b);
         const payMode     = b.payment_method || (String(b.payment_status||'').toLowerCase().includes('cash') ? 'Cash at Counter' : 'UPI (Instant)');
+        const courtTag    = b.field_name ? `<br><span style="font-size:0.7rem;color:#0F766E;font-weight:700;">🏟️ ${b.field_name}</span>` : '';
         return `
           <tr style="border-bottom:1px solid #F8FAFC;">
             <td style="padding:12px 10px;font-size:0.8rem;font-weight:700;color:#475569;white-space:nowrap;">${refId}</td>
             <td style="padding:12px 10px;">
               <strong><a href="${venueLink}" style="color:#0F172A;text-decoration:underline;">${b.turf_name}</a></strong>
-              <br><span style="font-size:0.72rem;color:#64748B;">${b.sport || 'Sports'}</span>
+              <br><span style="font-size:0.72rem;color:#64748B;">${b.sport || 'Sports'}</span>${courtTag}
             </td>
             <td style="padding:12px 10px;white-space:nowrap;">${b.date}<br><span style="font-size:0.72rem;color:#64748B;">${b.time_slot}</span></td>
             <td style="padding:12px 10px;font-weight:800;color:#059669;white-space:nowrap;">₹${b.amount}</td>
             <td style="padding:12px 10px;font-size:0.8rem;color:#1D4ED8;font-weight:600;white-space:nowrap;">${b.payment_status}</td>
-            <td style="padding:12px 10px;white-space:nowrap;"><span class="status-pill ${statusClass}">${b.status}</span></td>
+            <td style="padding:12px 10px;white-space:nowrap;"><span class="status-pill ${statusClass}">${displayStatus}</span></td>
             <td style="padding:12px 10px;text-align:center;white-space:nowrap;">
               <button type="button" class="btn-mini-action" onclick="window.downloadBookingReceipt({ turf_name:'${b.turf_name}', amount:'${b.amount}', date:'${b.date}', time_slot:'${b.time_slot}', payment_status:'${b.payment_status}', payment_method:'${payMode}', id:'${b.id}' })" style="color:#1D4ED8;border-color:#BFDBFE;background:#EFF6FF;cursor:pointer;width:32px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;" title="Download Receipt" aria-label="Download Receipt">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg>
@@ -5525,7 +5539,7 @@
             </td>
             <td style="padding:12px 10px;white-space:nowrap;">
               <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;">
-                ${b.status === 'Confirmed' ?
+                ${displayStatus === 'Confirmed' ?
                   `<button class="btn-mini-action" onclick="window.cancelBooking('${b.id}')" style="color:#DC2626;border-color:#FECACA;background:#FEF2F2;cursor:pointer;white-space:nowrap;">Cancel</button>` :
                   `<button class="btn-mini-action" onclick="window.openPlayerBookingModal('${b.turf_id||''}')" style="cursor:pointer;white-space:nowrap;">Rebook</button>`
                 }

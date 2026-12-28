@@ -1030,11 +1030,46 @@
         </div>
       `).join('');
 
-      // 9. Interactive Calendar & Date Management
+      // 9. Interactive Calendar & Date Management (Always use Turf Local Timezone: IST Asia/Kolkata)
+      function getTurfNowParts() {
+        const now = new Date();
+        try {
+          const fmt = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Kolkata',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          });
+          const parts = {};
+          fmt.formatToParts(now).forEach(p => { if (p.type !== 'literal') parts[p.type] = p.value; });
+          const yr = parseInt(parts.year, 10);
+          const mo = parseInt(parts.month, 10) - 1;
+          const dy = parseInt(parts.day, 10);
+          const hr = parseInt(parts.hour, 10) % 24;
+          const mn = parseInt(parts.minute, 10);
+          return {
+            iso: `${parts.year}-${parts.month}-${parts.day}`,
+            dateObj: new Date(yr, mo, dy),
+            minutes: hr * 60 + mn
+          };
+        } catch (e) {
+          const d = new Date(now.getTime() + (330 + now.getTimezoneOffset()) * 60000);
+          return {
+            iso: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+            dateObj: new Date(d.getFullYear(), d.getMonth(), d.getDate()),
+            minutes: d.getHours() * 60 + d.getMinutes()
+          };
+        }
+      }
+
       const dateStrip = document.getElementById('calendar-date-strip');
-      const today = new Date();
+      const turfNow = getTurfNowParts();
+      const today = turfNow.dateObj;
       today.setHours(0, 0, 0, 0);
-      const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const todayIso = turfNow.iso;
 
       let selectedDate = {
         dateObj: new Date(today),
@@ -1311,12 +1346,9 @@
 
       function isSlotPassed(slotLabel) {
         if (!selectedDate) return false;
-        const now = new Date();
-        const isTodaySelected = selectedDate.iso === todayIso ||
-          (selectedDate.dateObj && selectedDate.dateObj.toDateString() === now.toDateString());
-        if (!isTodaySelected) return false;
-        const nowMinutes = now.getHours() * 60 + now.getMinutes();
-        return parseSlotStartMinutes(slotLabel) <= nowMinutes;
+        const istNow = getTurfNowParts();
+        if (selectedDate.iso !== istNow.iso) return false;
+        return parseSlotStartMinutes(slotLabel) <= istNow.minutes;
       }
 
       function isPeakSlot(slotLabel) {
