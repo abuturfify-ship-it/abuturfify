@@ -818,6 +818,26 @@ window.TurfifyStore = {
     });
   },
 
+  getPlayerRewardPoints(playerId) {
+    const bks = this.getPlayerBookings(playerId);
+    const active = (bks || []).filter(b => String(b.status || '').toLowerCase() !== 'cancelled');
+    const earned = active.length * 50; // 50 points per match
+    const redeemed = active.reduce((sum, b) => {
+      if (b.redeemed_points) return sum + (parseInt(b.redeemed_points, 10) || 0);
+      const m = String(b.payment_status || '').match(/Redeemed\s+(\d+)\s*pts/i);
+      return sum + (m ? parseInt(m[1], 10) : 0);
+    }, 0);
+    const available = Math.max(0, earned - redeemed);
+    const redeemableBlocks = Math.floor(available / 50); // 50 pts = ₹5
+    return {
+      earned,
+      redeemed,
+      available,
+      discountRs: redeemableBlocks * 5,
+      redeemablePts: redeemableBlocks * 50
+    };
+  },
+
   getOwnerBookings(ownerId) {
     const cur = this.getCurrentUser();
     const effectiveOwnerId = ownerId || cur?.id;
@@ -881,11 +901,12 @@ window.TurfifyStore = {
     bks.unshift(newBooking);
     localStorage.setItem(TURFIFY_STORAGE_KEYS.BOOKINGS, JSON.stringify(bks));
 
-    // Also update current player match stats
+    // Also update current player match stats (50 reward points per match)
     if (cur && (!cur.role || cur.role === 'player')) {
       const slotsCount = Array.isArray(bookingData.time_slots) ? bookingData.time_slots.length : 1;
+      const redeemedNow = parseInt(bookingData.redeemed_points || 0, 10) || 0;
       cur.matches_played = (cur.matches_played || 0) + 1;
-      cur.loyalty_pts = (cur.loyalty_pts || 0) + (25 * slotsCount);
+      cur.loyalty_pts = Math.max(0, (cur.loyalty_pts || 0) + (50 * slotsCount) - redeemedNow);
       this.setCurrentUser(cur);
       this.addUser(cur);
     }

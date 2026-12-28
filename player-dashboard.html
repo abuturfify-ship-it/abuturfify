@@ -3209,7 +3209,7 @@
             <div style="background:#FAF5FF; border:1.5px solid #E9D5FF; border-radius:14px; padding:12px 18px; min-width:190px;">
               <div style="font-size:0.7rem; font-weight:800; color:#6B21A8; text-transform:uppercase;">🏆 Turfify Reward Coins</div>
               <div style="font-size:1.45rem; font-weight:800; color:#7E22CE; margin-top:2px;" id="player-profile-coins">0 pts</div>
-              <div style="font-size:0.7rem; color:#9333EA;">Redeemable for court discounts</div>
+              <div style="font-size:0.7rem; color:#9333EA;">50 pts/match • 50 pts = ₹5 off</div>
             </div>
           </div>
 
@@ -4025,9 +4025,11 @@
       // Bookings table (delegated to unified 90-day + paginated renderer)
       const coinsProfileEl = document.getElementById('player-profile-coins');
       if (coinsProfileEl) {
-        const paidCount = (bookings || []).filter(b => b.status !== 'Cancelled').length;
-        const totalCoins = paidCount * 150;
-        coinsProfileEl.textContent = `${totalCoins.toLocaleString('en-IN')} pts`;
+        const rw = window.TurfifyStore?.getPlayerRewardPoints
+          ? window.TurfifyStore.getPlayerRewardPoints(activeUser?.id)
+          : { available: (bookings || []).filter(b => b.status !== 'Cancelled').length * 50 };
+        const valRs = Math.floor(rw.available / 50) * 5;
+        coinsProfileEl.textContent = `${rw.available.toLocaleString('en-IN')} pts (₹${valRs})`;
       }
       if (typeof _renderBookingsTable === 'function') {
         _renderBookingsTable(filterBookingsLast90Days(bookings));
@@ -5203,9 +5205,11 @@
       const coinsProfileEl = document.getElementById('player-profile-coins');
       if (coinsProfileEl) {
         const curU = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null;
-        const bks = curU ? window.TurfifyStore.getPlayerBookings(curU.id) : [];
-        const paidCount = (bks || []).filter(b => b.status !== 'Cancelled').length;
-        coinsProfileEl.textContent = `${(paidCount * 150).toLocaleString('en-IN')} pts`;
+        const rw = window.TurfifyStore?.getPlayerRewardPoints
+          ? window.TurfifyStore.getPlayerRewardPoints(curU?.id)
+          : { available: 0 };
+        const valRs = Math.floor(rw.available / 50) * 5;
+        coinsProfileEl.textContent = `${rw.available.toLocaleString('en-IN')} pts (₹${valRs})`;
       }
     }
     window.prefillProfileForm = prefillProfileForm;
