@@ -1047,6 +1047,30 @@
         <p class="auth-footer-text"><button class="link-btn" onclick="switchView('signin')">Back to Sign In</button></p>
       </div>
 
+      <!-- GOOGLE FIRST-TIME ROLE PICKER -->
+      <div class="auth-view" id="view-google-role">
+        <div class="alert alert-error" id="google-role-error"><span>⚠️</span><span id="google-role-error-msg"></span></div>
+        <div style="text-align:center; margin-bottom:20px;">
+          <div style="font-size:0.85rem; color:#475569; line-height:1.5;">
+            Signed in as <strong id="google-role-email" style="color:#0F172A;">your Google account</strong>. Choose how you want to use Turfify:
+          </div>
+        </div>
+        <div class="role-selector" style="margin-bottom:20px;">
+          <div class="role-card">
+            <input type="radio" name="google-role-choice" id="g-role-player" value="player" checked>
+            <label for="g-role-player"><div class="role-icon">⚽</div><span class="role-name">Player</span><span class="role-desc">Book turfs &amp; slots</span></label>
+          </div>
+          <div class="role-card">
+            <input type="radio" name="google-role-choice" id="g-role-owner" value="owner">
+            <label for="g-role-owner"><div class="role-icon">🏟️</div><span class="role-name">Turf Owner</span><span class="role-desc">List &amp; manage turfs</span></label>
+          </div>
+        </div>
+        <button type="button" class="btn-auth" id="btn-google-role-continue" onclick="confirmGoogleRoleSelection()">
+          <span class="btn-text">Continue to Dashboard →</span>
+          <div class="btn-spinner"></div>
+        </button>
+      </div>
+
     </div><!-- /.auth-form-side -->
 
     <!-- RIGHT PANEL: HIGH-ENERGY SPORTS VISUAL -->
@@ -1099,7 +1123,8 @@
     signup: { title: 'Create Your Turfify Account 🚀', sub: 'Join the movement. Unlock exclusive turf bookings and venue insights' },
     forgot: { title: 'Reset Your Password 🔑', sub: "Enter your email to receive a secure reset link" },
     reset:  { title: 'Set New Password 🔒', sub: 'Enter your new password below' },
-    otp:    { title: 'Verify Your Code 🔐', sub: 'Enter the 6-digit OTP sent to your email' }
+    otp:    { title: 'Verify Your Code 🔐', sub: 'Enter the 6-digit OTP sent to your email' },
+    'google-role': { title: 'One Quick Step 🎯', sub: 'Choose whether you are a Player or a Turf Owner' }
   };
 
   function switchView(view, evt) {
@@ -1114,7 +1139,7 @@
       document.getElementById('auth-page-sub').textContent   = TITLES[view].sub;
     }
     const tabs = document.getElementById('auth-tabs');
-    tabs.style.display = (view === 'forgot' || view === 'reset' || view === 'otp') ? 'none' : 'flex';
+    tabs.style.display = (view === 'forgot' || view === 'reset' || view === 'otp' || view === 'google-role') ? 'none' : 'flex';
     document.getElementById('tab-signin')?.classList.toggle('active', view === 'signin');
     document.getElementById('tab-signup')?.classList.toggle('active', view === 'signup');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1266,6 +1291,11 @@
       userPhone = userOrId.phone || userOrId.user_metadata?.phone;
     }
 
+    const urlParamsRole = new URLSearchParams(window.location.search).get('google_role');
+    const explicitGoogleRole = (urlParamsRole || sessionStorage.getItem('turfify_google_signup_role') || '').toLowerCase();
+    sessionStorage.removeItem('turfify_google_signup_role');
+
+    let hasSavedMatch = false;
     // Match with TurfifyStore users (from server database)
     if (window.TurfifyStore) {
       try { await window.TurfifyStore.syncWithServer(); } catch (e) {}
@@ -1275,15 +1305,12 @@
         (uid && u.id === uid)
       );
       if (match) {
+        hasSavedMatch = true;
         if (!role || role === 'player') role = match.role || role;
         if (!userName || userName === 'Player' || userName === 'Turf Owner') userName = match.name || match.full_name;
         if (!userPhone) userPhone = match.phone;
       }
     }
-
-    const urlParamsRole = new URLSearchParams(window.location.search).get('google_role');
-    const explicitGoogleRole = (urlParamsRole || sessionStorage.getItem('turfify_google_signup_role') || '').toLowerCase();
-    sessionStorage.removeItem('turfify_google_signup_role');
 
     try {
       const { data } = await sb.from('profiles').select('role, full_name, email, phone').eq('id', uid).maybeSingle();
@@ -1295,14 +1322,29 @@
       console.warn('Profile fetch note:', e);
     }
 
-    if (explicitGoogleRole === 'owner') {
-      role = 'owner';
+    const isGoogleProvider = typeof userOrId === 'object' && userOrId !== null && userOrId.app_metadata?.provider === 'google';
+    const isRoleConfirmed = typeof userOrId === 'object' && userOrId !== null && userOrId.user_metadata?.role_confirmed === true;
+
+    // For brand-new Google users who haven't selected Player vs Turf Owner yet, ask them before redirecting
+    if (isGoogleProvider && !isRoleConfirmed && !explicitGoogleRole && !hasSavedMatch) {
+      window._pendingGoogleRoleUser = { uid, userName, userEmail, userPhone };
+      const emailEl = document.getElementById('google-role-email');
+      if (emailEl) emailEl.textContent = userEmail || userName || 'your Google account';
+      switchView('google-role');
+      return;
+    }
+
+    if (explicitGoogleRole === 'owner' || explicitGoogleRole === 'player') {
+      role = explicitGoogleRole;
       if (uid) {
+        try {
+          await sb.auth.updateUser({ data: { role, role_confirmed: true } });
+        } catch (e) {}
         try {
           await sb.from('profiles').upsert({
             id: uid,
-            role: 'owner',
-            full_name: userName || 'Turf Owner',
+            role: role,
+            full_name: userName || (role === 'owner' ? 'Turf Owner' : 'Player'),
             email: userEmail || ''
           });
         } catch (e) {}
@@ -1350,6 +1392,64 @@
     } else {
       window.location.href = 'player-dashboard.html';
     }
+  }
+
+  async function confirmGoogleRoleSelection() {
+    const pending = window._pendingGoogleRoleUser || {};
+    const chosenRole = document.querySelector('input[name="google-role-choice"]:checked')?.value === 'owner' ? 'owner' : 'player';
+    const btn = document.getElementById('btn-google-role-continue');
+    if (btn) setLoading(btn, true);
+
+    try {
+      await sb.auth.updateUser({ data: { role: chosenRole, role_confirmed: true } });
+    } catch (e) {}
+
+    if (pending.uid) {
+      try {
+        await sb.from('profiles').upsert({
+          id: pending.uid,
+          role: chosenRole,
+          full_name: pending.userName || (chosenRole === 'owner' ? 'Turf Owner' : 'Player'),
+          email: pending.userEmail || ''
+        });
+      } catch (e) {}
+    }
+
+    let finalName = pending.userName;
+    if (!finalName || finalName === 'Player' || finalName === 'Turf Owner') {
+      if (pending.userEmail) {
+        const prefix = pending.userEmail.split('@')[0];
+        finalName = prefix.charAt(0).toUpperCase() + prefix.slice(1).replace(/[._-]/g, ' ');
+      } else {
+        finalName = chosenRole === 'owner' ? 'Turf Owner' : 'Player';
+      }
+    }
+
+    const userObj = {
+      id: pending.uid || ('usr-' + Date.now()),
+      role: chosenRole,
+      name: finalName,
+      full_name: finalName,
+      email: pending.userEmail || '',
+      phone: pending.userPhone || '',
+      is_authenticated: true
+    };
+
+    if (window.TurfifyStore) {
+      window.TurfifyStore.setCurrentUser(userObj);
+      window.TurfifyStore.addUser(userObj);
+    } else {
+      localStorage.setItem('turfify_current_user', JSON.stringify(userObj));
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isBookingRedirect = urlParams.get('redirect') === 'booking' || sessionStorage.getItem('turfify_pending_booking');
+    if (isBookingRedirect && chosenRole !== 'owner') {
+      window.location.href = 'index.html?openBooking=true';
+      return;
+    }
+
+    window.location.href = chosenRole === 'owner' ? 'owner-dashboard.html' : 'player-dashboard.html';
   }
 
   /* ─── OTP STATE ─── */
