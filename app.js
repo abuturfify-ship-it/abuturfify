@@ -668,15 +668,8 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     });
 
-    // Merge: Store turfs appear first, followed by verified partner venues
-    const combined = [...formattedStoreTurfs];
-    DEFAULT_PARTNER_TURFS.forEach(pt => {
-      if (!combined.some(t => String(t.id) === String(pt.id) || t.name === pt.name)) {
-        combined.push(pt);
-      }
-    });
-
-    return combined;
+    // Return only real approved turfs registered in Supabase/TurfifyStore (no hardcoded defaults)
+    return formattedStoreTurfs;
   }
 
   // Main Discovery Render & Filter function
