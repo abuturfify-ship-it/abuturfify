@@ -1385,15 +1385,15 @@ document.addEventListener('DOMContentLoaded', () => {
   renderMarketplaceTurfs();
   checkPendingBooking();
 
-  // Live sync: re-render marketplace when turf list changes (deletion, new registration, etc.)
-  // Poll server every 3 seconds to detect cross-tab deletions
+  // Live sync: re-render marketplace when turf list changes (every 60s when visible)
   setInterval(() => {
+    if (document.hidden) return;
     if (window.TurfifyStore) {
       window.TurfifyStore.syncWithServer().then(() => {
         renderMarketplaceTurfs();
       }).catch(() => {});
     }
-  }, 3000);
+  }, 60000);
 
   // Also re-render immediately on turf-deleted or data-synced events (same tab)
   window.addEventListener('turfify:turf_deleted', () => renderMarketplaceTurfs());

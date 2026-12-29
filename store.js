@@ -135,13 +135,16 @@ window.TurfifyStore = {
 
 
   async syncWithServer(force = false) {
+    if (!force && this._syncInFlight) {
+      return this._syncInFlight;
+    }
+    const runSync = async () => {
     try {
-      // Avoid redundant full-table downloads on rapid page navigations (60s cache window)
+      // Avoid redundant full-table downloads across rapid page navigations & polls (90s cache window)
       try {
         const lastSync = parseInt(sessionStorage.getItem('turfify_last_cloud_sync_ts') || '0', 10);
-        const hasLocalTurfs = (this.getTurfs() || []).length > 0;
-        if (!force && hasLocalTurfs && lastSync && (Date.now() - lastSync) < 60000) {
-          return;
+        if (!force && lastSync && (Date.now() - lastSync) < 90000) {
+          return false;
         }
       } catch (e) {}
 
@@ -167,7 +170,8 @@ window.TurfifyStore = {
           fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/reviews?select=*&order=created_at.desc`, { headers: sbHeaders }).catch(() => ({ ok: false }))
         ]);
         if (!tRes.ok && turfSelectCols !== '*') {
-          tRes = await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/turfs?select=*`, { headers: sbHeaders });
+          const safeCols = 'id,owner_id,owner_name,owner_email,owner_phone,name,sport,category,location,city,price_per_hour,rating,reviews_count,dimensions,surface,environment,image,images,amenities,operating_slots';
+          tRes = await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/turfs?select=${safeCols}`, { headers: sbHeaders });
         }
         if (tRes.ok) {
           const tJson = await tRes.json();
@@ -413,6 +417,11 @@ window.TurfifyStore = {
       // Offline fallback
     }
     return false;
+    };
+    this._syncInFlight = runSync().finally(() => {
+      this._syncInFlight = null;
+    });
+    return this._syncInFlight;
   },
 
   getCurrentUser() {

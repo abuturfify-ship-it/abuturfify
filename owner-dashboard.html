@@ -4186,10 +4186,11 @@
       window.addEventListener('turfify:booking_deleted', () => renderOwnerDashboard());
       window.addEventListener('storage', () => renderOwnerDashboard());
 
-      // Auto-poll server every 2.5 seconds so turf owners receive new bookings/cancellations in real time
+      // Auto-poll server every 45 seconds (only when tab is visible) to reduce Supabase egress
       // Track a status-aware signature (id:status) so cancellations also trigger re-render
       let prevSignature = null;
       setInterval(async () => {
+        if (document.hidden) return;
         if (window.TurfifyStore?.syncWithServer) {
           const changed = await window.TurfifyStore.syncWithServer();
           const user = window.TurfifyStore.getCurrentUser();
@@ -4217,7 +4218,7 @@
             renderOwnerDashboard();
           }
         }
-      }, 2500);
+      }, 45000);
 
       // ========= WIZARD MODAL CONTROLLER =========
       const modal = document.getElementById('modal-add-turf');

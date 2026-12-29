@@ -426,7 +426,9 @@ document.addEventListener('DOMContentLoaded', () => {
   fetchSupabaseProfiles();
   fetchSupabaseBookingsAndTurfs();
   fetchAdminComplaintsAndLogs();
-  setInterval(fetchAdminComplaintsAndLogs, 10000);
+  setInterval(() => {
+    if (!document.hidden) fetchAdminComplaintsAndLogs();
+  }, 60000);
   if (window.TurfifyStore?.syncWithServer) {
     window.TurfifyStore.syncWithServer().then(() => {
       renderKPIs();
