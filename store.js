@@ -101,6 +101,26 @@ const DEFAULT_USERS_LIST = [
 
 window.TurfifyStore = {
   init() {
+    // One-time migration when switching Supabase projects: purge stale localStorage from previous DB
+    try {
+      const savedUrl = localStorage.getItem('turfify_supabase_project_url');
+      if (savedUrl !== TURFIFY_SUPABASE_CONFIG.URL) {
+        [
+          TURFIFY_STORAGE_KEYS.TURFS,
+          TURFIFY_STORAGE_KEYS.BOOKINGS,
+          TURFIFY_STORAGE_KEYS.USERS,
+          TURFIFY_STORAGE_KEYS.REVIEWS,
+          TURFIFY_STORAGE_KEYS.CURRENT_USER,
+          'turfify_deleted_turfs',
+          'turfify_deleted_users',
+          'turfify_deleted_reviews',
+          'turfify_cancelled_booking_ids'
+        ].forEach(k => localStorage.removeItem(k));
+        try { sessionStorage.removeItem('turfify_last_cloud_sync_ts'); } catch (e) {}
+        localStorage.setItem('turfify_supabase_project_url', TURFIFY_SUPABASE_CONFIG.URL);
+      }
+    } catch (e) {}
+
     // One-time migration: purge legacy fake default turfs & bookings from localStorage cache
     const FAKE_IDS = ['turf-1', 'turf-2', 'turf-3'];
     try {
@@ -213,7 +233,7 @@ window.TurfifyStore = {
         } catch (e) {}
       }
 
-      if (serverData.turfs.length > 0 || serverData.bookings.length > 0 || (Array.isArray(serverData.reviews) && serverData.reviews.length > 0)) {
+      if (cloudTurfsConnected || cloudBookingsConnected || cloudReviewsConnected || serverData.turfs.length > 0 || serverData.bookings.length > 0 || (Array.isArray(serverData.reviews) && serverData.reviews.length > 0)) {
         let changed = false;
 
         // 1. MERGE TURFS: Keep all locally created/updated turfs, add any missing server turfs
