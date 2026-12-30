@@ -2920,7 +2920,7 @@
 
   <div class="toast-container" id="toast-container"></div>
 
-  <script src="store.js"></script>
+  <script src="store.js?v=20261230c"></script>
   <script>
     let selectedTurfId = null;
     let selectedScheduleDate = new Date().toISOString().split('T')[0];
@@ -4600,9 +4600,18 @@
 
           const submittedTurfName = document.getElementById('new-turf-name').value.trim();
           const curLoggedUser = window.TurfifyStore?.getCurrentUser();
-          const submittedOwnerEmail = (curLoggedUser?.email || document.getElementById('wizard-owner-email')?.value?.trim() || '').trim();
-          const submittedOwnerName = (curLoggedUser?.name || document.getElementById('wizard-owner-name')?.value?.trim() || 'Turf Partner').trim();
-          const submittedOwnerPhone = (curLoggedUser?.phone || document.getElementById('wizard-owner-phone')?.value?.trim() || '').trim();
+          const wizardOwnerEmail = document.getElementById('wizard-owner-email')?.value?.trim() || '';
+          const wizardOwnerName = document.getElementById('wizard-owner-name')?.value?.trim() || '';
+          const wizardOwnerPhone = document.getElementById('wizard-owner-phone')?.value?.trim() || '';
+          const validCurPhone = (curLoggedUser?.phone && curLoggedUser.phone !== '—' && curLoggedUser.phone !== '-') ? curLoggedUser.phone : '';
+          const submittedOwnerEmail = (wizardOwnerEmail || curLoggedUser?.email || '').trim();
+          const submittedOwnerName = (wizardOwnerName || curLoggedUser?.name || 'Turf Partner').trim();
+          const submittedOwnerPhone = (wizardOwnerPhone || validCurPhone || '').trim();
+          const areaVal = document.getElementById('wizard-turf-area')?.value?.trim() || '';
+          const streetVal = document.getElementById('wizard-turf-address')?.value?.trim() || '';
+          const cityVal = document.getElementById('new-turf-loc').value.trim();
+          const fullAddressStr = [streetVal, areaVal].filter(Boolean).join(', ');
+          const fullLocationStr = [areaVal, cityVal].filter(Boolean).join(', ') || cityVal;
 
           await window.TurfifyStore.addTurf({
             name: submittedTurfName,
@@ -4612,8 +4621,9 @@
             owner_phone: submittedOwnerPhone,
             sport: document.getElementById('new-turf-sport').value,
             price_per_hour: minCourtRate,
-            location: document.getElementById('new-turf-loc').value.trim(),
-            address: (document.getElementById('wizard-turf-area')?.value?.trim() || '') + ' ' + (document.getElementById('wizard-turf-address')?.value?.trim() || ''),
+            location: fullLocationStr,
+            city: cityVal,
+            address: fullAddressStr ? `${fullAddressStr}, ${cityVal}` : fullLocationStr,
             surface: surfVal,
             surface_type: surfVal,
             dimensions: dims,
@@ -4757,7 +4767,7 @@
           if (!file) return;
           ownerCertFileName = file.name;
           if (file.type && file.type.startsWith('image/')) {
-            ownerCertDataUrl = await compressImage(file, 1000, 0.78);
+            ownerCertDataUrl = await compressImage(file, 800, 0.65);
           } else {
             ownerCertDataUrl = await new Promise((resolve) => {
               const r = new FileReader();
