@@ -666,7 +666,22 @@ window.TurfifyStore = {
     } else {
       turfs.unshift(turf);
     }
-    localStorage.setItem(TURFIFY_STORAGE_KEYS.TURFS, JSON.stringify(turfs));
+    try {
+      localStorage.setItem(TURFIFY_STORAGE_KEYS.TURFS, JSON.stringify(turfs));
+    } catch (quotaErr) {
+      // If localStorage 5MB quota is full (e.g. Base64 photos/certs), keep only lightweight fields in localStorage
+      try {
+        const slimTurfs = turfs.map((t, i) => ({
+          ...t,
+          registration_cert_file: i === 0 ? '' : undefined,
+          images: Array.isArray(t.images) ? t.images.slice(0, 1) : [],
+          courts_list: Array.isArray(t.courts_list) ? t.courts_list.map(c => ({ ...c, images: [] })) : undefined
+        }));
+        localStorage.setItem(TURFIFY_STORAGE_KEYS.TURFS, JSON.stringify(slimTurfs));
+      } catch (e2) {
+        console.warn('localStorage turf cache full, continuing with cloud save:', e2);
+      }
+    }
 
     // 1. Push to Supabase Cloud with guaranteed completion
     const sbTurfPayload = {
@@ -760,7 +775,22 @@ window.TurfifyStore = {
     if (idx >= 0) {
       turfs[idx].verification_status = status;
       if (rejectionReason) turfs[idx].rejection_reason = rejectionReason;
+      try {
       localStorage.setItem(TURFIFY_STORAGE_KEYS.TURFS, JSON.stringify(turfs));
+    } catch (quotaErr) {
+      // If localStorage 5MB quota is full (e.g. Base64 photos/certs), keep only lightweight fields in localStorage
+      try {
+        const slimTurfs = turfs.map((t, i) => ({
+          ...t,
+          registration_cert_file: i === 0 ? '' : undefined,
+          images: Array.isArray(t.images) ? t.images.slice(0, 1) : [],
+          courts_list: Array.isArray(t.courts_list) ? t.courts_list.map(c => ({ ...c, images: [] })) : undefined
+        }));
+        localStorage.setItem(TURFIFY_STORAGE_KEYS.TURFS, JSON.stringify(slimTurfs));
+      } catch (e2) {
+        console.warn('localStorage turf cache full, continuing with cloud save:', e2);
+      }
+    }
     }
     try {
       const payload = { verification_status: status };
@@ -799,7 +829,22 @@ window.TurfifyStore = {
     // 2. Remove from local store
     let turfs = this.getTurfs();
     turfs = turfs.filter(t => String(t.id) !== strId);
-    localStorage.setItem(TURFIFY_STORAGE_KEYS.TURFS, JSON.stringify(turfs));
+    try {
+      localStorage.setItem(TURFIFY_STORAGE_KEYS.TURFS, JSON.stringify(turfs));
+    } catch (quotaErr) {
+      // If localStorage 5MB quota is full (e.g. Base64 photos/certs), keep only lightweight fields in localStorage
+      try {
+        const slimTurfs = turfs.map((t, i) => ({
+          ...t,
+          registration_cert_file: i === 0 ? '' : undefined,
+          images: Array.isArray(t.images) ? t.images.slice(0, 1) : [],
+          courts_list: Array.isArray(t.courts_list) ? t.courts_list.map(c => ({ ...c, images: [] })) : undefined
+        }));
+        localStorage.setItem(TURFIFY_STORAGE_KEYS.TURFS, JSON.stringify(slimTurfs));
+      } catch (e2) {
+        console.warn('localStorage turf cache full, continuing with cloud save:', e2);
+      }
+    }
 
     // 3. Delete from Supabase Cloud
     try {
@@ -1503,7 +1548,22 @@ window.TurfifyStore = {
       turfs[idx].rating = avg;
       turfs[idx].reviews_count = count;
       try {
-        localStorage.setItem(TURFIFY_STORAGE_KEYS.TURFS, JSON.stringify(turfs));
+        try {
+      localStorage.setItem(TURFIFY_STORAGE_KEYS.TURFS, JSON.stringify(turfs));
+    } catch (quotaErr) {
+      // If localStorage 5MB quota is full (e.g. Base64 photos/certs), keep only lightweight fields in localStorage
+      try {
+        const slimTurfs = turfs.map((t, i) => ({
+          ...t,
+          registration_cert_file: i === 0 ? '' : undefined,
+          images: Array.isArray(t.images) ? t.images.slice(0, 1) : [],
+          courts_list: Array.isArray(t.courts_list) ? t.courts_list.map(c => ({ ...c, images: [] })) : undefined
+        }));
+        localStorage.setItem(TURFIFY_STORAGE_KEYS.TURFS, JSON.stringify(slimTurfs));
+      } catch (e2) {
+        console.warn('localStorage turf cache full, continuing with cloud save:', e2);
+      }
+    }
       } catch (e) {}
     }
 

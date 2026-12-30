@@ -4659,8 +4659,8 @@
           showToast('\u23f3 Turf submitted! Admin will review your certificate and approve it shortly.');
           alert(`🎉 "${submittedTurfName}" has been submitted for Admin Review!\n\nOur Turfify Admin team will verify your Turf Registration Certificate and approve your turf shortly.${submittedOwnerEmail ? `\n\nA confirmation email has been sent to ${submittedOwnerEmail}.` : ''}`);
         } catch (err) {
-          console.error(err);
-          showToast('\u274c Failed to save turf. Please try again.');
+          console.error('Save turf error:', err);
+          showToast('\u274c Failed to save turf: ' + (err?.message || 'Please try again.'));
         } finally {
           if (submitBtnW) { submitBtnW.disabled = false; submitBtnW.textContent = origText; }
         }
