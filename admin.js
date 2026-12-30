@@ -719,6 +719,7 @@ function initNavigation() {
         fetchAdminComplaintsAndLogs();
       } else if (targetView === 'approvals') {
         renderApprovalsQueue();
+        fetchSupabaseBookingsAndTurfs();
       } else if (targetView === 'turfs') {
         renderTurfsList();
       } else if (targetView === 'bookings') {
