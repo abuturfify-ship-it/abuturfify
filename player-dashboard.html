@@ -4958,12 +4958,16 @@
         }
       }
 
-      // If no bookings in user history, show sample scheduled items with distinct real photos
+      // Show empty state if no bookings in user history
       if (list.length === 0) {
-        list = [
-          { turf_name: 'Apex arena', date: '2026-11-18', time_slot: '09:00 - 10:00 AM', sport: 'Football' },
-          { turf_name: 'Elite Sports Park', date: '2026-11-20', time_slot: '06:00 - 07:00 PM', sport: 'Box Cricket' }
-        ];
+        feed.innerHTML = `
+          <div style="text-align:center; padding:1.5rem 1rem; color:#64748B; background:#F8FAFC; border-radius:12px; border:1px dashed #CBD5E1;">
+            <div style="font-size:1.6rem; margin-bottom:4px;">📅</div>
+            <strong style="color:#0F172A; font-size:0.88rem; display:block;">No Bookings Yet</strong>
+            <span style="font-size:0.75rem; color:#94A3B8;">Book a turf slot to see your upcoming matches here.</span>
+          </div>
+        `;
+        return;
       }
 
       feed.innerHTML = list.slice(0, 5).map(b => {
@@ -5066,45 +5070,34 @@
       try {
         const user = (window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null) ||
           JSON.parse(localStorage.getItem('turfify_current_user') || 'null');
-        // Try player-specific first
         if (user && window.TurfifyStore && window.TurfifyStore.getPlayerBookings) {
           bookings = window.TurfifyStore.getPlayerBookings(user.id) || [];
         }
-        // If still empty, get ALL bookings from store
-        if (bookings.length === 0 && window.TurfifyStore && window.TurfifyStore.getBookings) {
-          bookings = window.TurfifyStore.getBookings() || [];
-        }
-        // If still empty, try raw localStorage
-        if (bookings.length === 0) {
-          const raw = JSON.parse(localStorage.getItem('turfify_bookings') || '[]');
-          if (Array.isArray(raw) && raw.length > 0) bookings = raw;
-        }
       } catch(e) {}
 
-      // Step 2: Fallback to hardcoded demo rows if truly nothing found
-      if (!bookings || bookings.length === 0) {
-        bookings = [
-          { id: 'TRF-179468', turf_name: 'Apex Arena', amount: 1200, date: '2026-11-15', time_slot: '09:00 - 10:00 AM', payment_status: 'Paid Online', status: 'Confirmed' },
-          { id: 'TRF-179320', turf_name: 'Elite Sports Park', amount: 1000, date: '2026-11-08', time_slot: '06:00 - 07:00 PM', payment_status: 'Paid Online', status: 'Completed' }
-        ];
-      }
-
-      // Step 3: Include all non-cancelled bookings as "paid"
+      // Include all non-cancelled bookings as "paid"
       const displayRows = bookings.filter(b => b.status !== 'Cancelled');
       const rowsToShow = displayRows.length > 0 ? displayRows : bookings;
 
-      const totalSpent = rowsToShow.reduce((s, b) => s + (parseFloat(b.amount || b.price) || 0), 0);
-      const coins = rowsToShow.length * 25;
+      const totalSpent = rowsToShow.filter(b => b.status !== 'Cancelled').reduce((s, b) => s + (parseFloat(b.amount || b.price) || 0), 0);
+      const rewardStats = (window.TurfifyStore && window.TurfifyStore.getPlayerRewardPoints)
+        ? window.TurfifyStore.getPlayerRewardPoints((window.TurfifyStore.getCurrentUser() || {}).id)
+        : { available: 0 };
 
       const spentEl = document.getElementById('player-total-spent');
       const txEl = document.getElementById('player-paid-tx-count');
       const coinsEl = document.getElementById('player-payment-coins');
       if (spentEl) spentEl.textContent = '₹' + totalSpent.toLocaleString('en-IN');
       if (txEl) txEl.textContent = String(rowsToShow.length);
-      if (coinsEl) coinsEl.textContent = coins + ' coins';
+      if (coinsEl) coinsEl.textContent = (rewardStats.available || 0) + ' pts';
 
       const tbody = document.getElementById('player-payments-body');
       if (!tbody) return;
+
+      if (rowsToShow.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2rem; color:#64748B;">No payments yet. Your booking receipts will appear here.</td></tr>`;
+        return;
+      }
 
       tbody.innerHTML = rowsToShow.map((b, i) => {
         const isCancelled = b.status === 'Cancelled';
@@ -5683,43 +5676,31 @@
 
       const select = document.getElementById('report-booking-select');
       const user = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null;
-      let bookings = user ? window.TurfifyStore.getPlayerBookings(user.id) : [];
+      const bookings = user ? window.TurfifyStore.getPlayerBookings(user.id) : [];
+
       if (!bookings || bookings.length === 0) {
-        bookings = (window.TurfifyStore && window.TurfifyStore.getBookings) ? window.TurfifyStore.getBookings() : [];
-      }
-      if (!bookings || bookings.length === 0) {
-        try { bookings = JSON.parse(localStorage.getItem('turfify_bookings') || '[]'); } catch(e) {}
-      }
-      if (!bookings || bookings.length === 0) {
-        bookings = [
-          { id: 'bk-101', turf_name: 'Saju turf', date: '2026-11-17', time_slot: '08:00 PM - 09:00 PM', amount: 1400 },
-          { id: 'bk-102', turf_name: 'Apex Arena Football', date: '2026-11-16', time_slot: '06:00 PM - 07:00 PM', amount: 1200 }
-        ];
+        var notify = typeof window.showToast === 'function' ? window.showToast : alert;
+        notify('You have no bookings yet to report an issue on.');
+        return;
       }
 
       if (select) {
         select.innerHTML = bookings.map(b => `
-          <option value="${b.id}" data-turf="${(b.turf_name||'Turf').replace(/"/g, '&quot;')}" data-amount="${b.amount||1200}" data-date="${b.date||''}" data-slot="${b.time_slot||''}" ${String(b.id) === String(bookingId) ? 'selected' : ''}>
-            ${b.turf_name || 'Turf'} — ${b.date || ''} (${b.time_slot || ''}) • ₹${b.amount || 1200}
+          <option value="${b.id}" data-turf="${(b.turf_name||'Turf').replace(/"/g, '&quot;')}" data-amount="${b.amount||0}" data-date="${b.date||''}" data-slot="${b.time_slot||''}" ${String(b.id) === String(bookingId) ? 'selected' : ''}>
+            ${b.turf_name || 'Turf'} — ${b.date || ''} (${b.time_slot || ''}) • ₹${b.amount || 0}
           </option>
         `).join('');
       }
 
-      const chosen = (bookingId ? bookings.find(b => String(b.id) === String(bookingId)) : null) || bookings[0] || {
-        id: bookingId || 'bk-101',
-        turf_name: turfName || 'Saju turf',
-        amount: amount || 1400,
-        date: date || '2026-11-17',
-        time_slot: timeSlot || '08:00 PM - 09:00 PM'
-      };
+      const chosen = (bookingId ? bookings.find(b => String(b.id) === String(bookingId)) : null) || bookings[0];
 
-      document.getElementById('report-booking-id').value = chosen.id || 'bk-101';
-      document.getElementById('report-turf-name').value = chosen.turf_name || 'Saju turf';
-      document.getElementById('report-booking-amount').value = chosen.amount || 1400;
-      document.getElementById('report-booking-date').value = chosen.date || '2026-11-17';
-      document.getElementById('report-booking-slot').value = chosen.time_slot || '08:00 PM - 09:00 PM';
+      document.getElementById('report-booking-id').value = chosen.id || '';
+      document.getElementById('report-turf-name').value = chosen.turf_name || '';
+      document.getElementById('report-booking-amount').value = chosen.amount || 0;
+      document.getElementById('report-booking-date').value = chosen.date || '';
+      document.getElementById('report-booking-slot').value = chosen.time_slot || '';
       const amtDisplay = document.getElementById('report-refund-amount-display');
-      if (amtDisplay) amtDisplay.textContent = '₹' + Number(chosen.amount || 1400).toLocaleString('en-IN');
+      if (amtDisplay) amtDisplay.textContent = '₹' + Number(chosen.amount || 0).toLocaleString('en-IN');
       const descInput = document.getElementById('report-issue-desc');
       if (descInput) descInput.value = '';
 
@@ -5819,7 +5800,7 @@
 
       if (window._renderBookingsTable) {
         const userBookings = user ? window.TurfifyStore.getPlayerBookings(user.id) : [];
-        window._renderBookingsTable(userBookings.length ? userBookings : window.TurfifyStore.getBookings());
+        window._renderBookingsTable(userBookings);
       }
 
       var notify = typeof window.showToast === 'function' ? window.showToast : alert;
@@ -5829,13 +5810,12 @@
     window.triggerHeroDispute = function() {
       const user = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null;
       const bookings = user ? window.TurfifyStore.getPlayerBookings(user.id) : [];
-      const upcoming = bookings.find(b => b.status === 'Confirmed') || bookings[0] || {
-        id: 'bk-101',
-        turf_name: 'The Arena Sports Hub — Pitch A',
-        date: 'Today',
-        time_slot: '08:00 PM – 09:00 PM',
-        amount: 1200
-      };
+      const upcoming = bookings.find(b => b.status === 'Confirmed') || bookings[0];
+      if (!upcoming) {
+        var notify = typeof window.showToast === 'function' ? window.showToast : alert;
+        notify('You have no bookings yet to report an issue on.');
+        return;
+      }
       window.openReportIssueModal(upcoming.id, upcoming.turf_name, upcoming.date, upcoming.time_slot, upcoming.amount);
     };
 
