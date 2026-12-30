@@ -311,7 +311,11 @@ window.TurfifyStore = {
                 image: String(lt.image || ''),
                 images: Array.isArray(lt.images) && lt.images.length > 0 ? lt.images : [lt.image].filter(Boolean),
                 amenities: Array.isArray(lt.amenities) ? lt.amenities : [],
-                operating_slots: Array.isArray(lt.operating_slots) ? lt.operating_slots : []
+                operating_slots: Array.isArray(lt.operating_slots) ? lt.operating_slots : [],
+                peak_price: (lt.peak_price || lt.peak_rate) ? parseInt(lt.peak_price || lt.peak_rate, 10) : null,
+                registration_cert_number: String(lt.registration_cert_number || ''),
+                registration_authority: String(lt.registration_authority || ''),
+                verification_status: String(lt.verification_status || 'Pending')
               };
               fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/turfs`, {
                 method: 'POST',
@@ -736,9 +740,9 @@ window.TurfifyStore = {
         body: JSON.stringify(sbTurfPayload)
       });
       if (!sbRes.ok) {
-        // Fallback if newer columns haven't been added to Supabase yet
-        const { registration_cert_number, registration_authority, registration_cert_file, verification_status, peak_price, weekend_premium, ...legacyPayload } = sbTurfPayload;
-        await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/turfs`, {
+        // Fallback: keep verification_status, cert metadata, and peak_price; only drop oversized cert file if needed
+        const { registration_cert_file, ...retryPayload } = sbTurfPayload;
+        const retryRes = await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/turfs`, {
           method: 'POST',
           headers: {
             'apikey': TURFIFY_SUPABASE_CONFIG.ANON_KEY,
@@ -746,8 +750,21 @@ window.TurfifyStore = {
             'Content-Type': 'application/json',
             'Prefer': 'resolution=merge-duplicates'
           },
-          body: JSON.stringify(legacyPayload)
+          body: JSON.stringify(retryPayload)
         });
+        if (!retryRes.ok) {
+          const { registration_cert_number, registration_authority, peak_price, weekend_premium, ...minimalPayload } = retryPayload;
+          await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/turfs`, {
+            method: 'POST',
+            headers: {
+              'apikey': TURFIFY_SUPABASE_CONFIG.ANON_KEY,
+              'Authorization': 'Bearer ' + TURFIFY_SUPABASE_CONFIG.ANON_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates'
+            },
+            body: JSON.stringify(minimalPayload)
+          });
+        }
       }
     } catch (sbErr) {
       console.warn('Supabase addTurf error:', sbErr);
