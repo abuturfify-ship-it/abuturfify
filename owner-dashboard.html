@@ -2143,50 +2143,36 @@
         <div style="display:flex; align-items:center; gap:12px; margin-bottom:18px;">
           <div style="width:44px; height:44px; border-radius:12px; background:#ECFDF5; color:#047857; display:flex; align-items:center; justify-content:center; font-size:1.4rem;">💰</div>
           <div>
-            <h2 style="font-size:1.3rem; font-weight:800; color:#0F172A; margin:0;">Facility Pricing &amp; Surge Rates</h2>
-            <p style="font-size:0.82rem; color:#64748B; margin:2px 0 0 0;">Update standard hourly rates, weekend surge, and night slot pricing directly without contacting admin.</p>
+            <h2 style="font-size:1.3rem; font-weight:800; color:#0F172A; margin:0;">Facility Pricing &amp; Peak Rates</h2>
+            <p style="font-size:0.82rem; color:#64748B; margin:2px 0 0 0;">Update standard hourly rates and peak slot pricing court-by-court directly without contacting admin.</p>
           </div>
         </div>
 
         <div style="background:#F8FAFC; border:1.5px solid #E2E8F0; border-radius:14px; padding:18px; margin-bottom:20px;">
-          <div class="form-group" style="margin-bottom:14px;">
-            <label class="form-label" style="font-weight:700; color:#0F172A;">Select Facility</label>
-            <select class="form-control" id="pricing-turf-select" onchange="window.loadSelectedTurfPricing(this.value)" style="font-weight:700;">
-              <!-- Populated via JS -->
-            </select>
+          <div class="form-responsive-row" style="margin-bottom:14px;">
+            <div class="form-group">
+              <label class="form-label" style="font-weight:700; color:#0F172A;">Select Facility</label>
+              <select class="form-control" id="pricing-turf-select" onchange="window.loadSelectedTurfPricing(this.value)" style="font-weight:700;">
+                <!-- Populated via JS -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="font-weight:700; color:#0F172A;">Select Court</label>
+              <select class="form-control" id="pricing-court-select" onchange="window.loadSelectedCourtPricing(this.value)" style="font-weight:700;">
+                <!-- Populated via JS -->
+              </select>
+            </div>
           </div>
 
           <div class="form-responsive-row">
             <div class="form-group">
               <label class="form-label" style="font-weight:700;">Standard Base Hourly Rate (₹) *</label>
-              <input type="number" class="form-control" id="pricing-base-rate" placeholder="1200" min="200" style="font-size:1.1rem; font-weight:800; color:#064E3B;">
+              <input type="number" class="form-control" id="pricing-base-rate" placeholder="1200" min="100" style="font-size:1.1rem; font-weight:800; color:#064E3B;">
             </div>
             <div class="form-group">
-              <label class="form-label" style="font-weight:700;">Peak Night Slot Rate (7 PM - 11 PM) (₹)</label>
-              <input type="number" class="form-control" id="pricing-peak-rate" placeholder="1500" min="200" style="font-size:1.1rem; font-weight:800; color:#D97706;">
+              <label class="form-label" style="font-weight:700;">Peak Hour Rate (₹) *</label>
+              <input type="number" class="form-control" id="pricing-peak-rate" placeholder="1650" min="100" style="font-size:1.1rem; font-weight:800; color:#D97706;">
             </div>
-          </div>
-
-          <div class="form-responsive-row" style="margin-top:12px;">
-            <div class="form-group">
-              <label class="form-label" style="font-weight:700;">Weekend Surge Premium (%)</label>
-              <input type="number" class="form-control" id="pricing-weekend-premium" placeholder="10" min="0" max="100">
-            </div>
-            <div class="form-group">
-              <label class="form-label" style="font-weight:700;">Minimum Booking Duration</label>
-              <select class="form-control" id="pricing-min-duration">
-                <option value="1">1 Hour</option>
-                <option value="2">2 Hours</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Quick Preset Buttons -->
-          <div style="margin-top:14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:0.75rem; font-weight:700; color:#64748B;">Quick Presets:</span>
-            <button type="button" class="btn-mini-action" onclick="document.getElementById('pricing-base-rate').value=1000; document.getElementById('pricing-peak-rate').value=1200;" style="padding:4px 10px; font-size:0.75rem; border-radius:6px; cursor:pointer;">Economy (₹1,000/hr)</button>
-            <button type="button" class="btn-mini-action" onclick="document.getElementById('pricing-base-rate').value=1500; document.getElementById('pricing-peak-rate').value=1800;" style="padding:4px 10px; font-size:0.75rem; border-radius:6px; cursor:pointer;">Standard Arena (₹1,500/hr)</button>
-            <button type="button" class="btn-mini-action" onclick="document.getElementById('pricing-base-rate').value=2000; document.getElementById('pricing-peak-rate').value=2400;" style="padding:4px 10px; font-size:0.75rem; border-radius:6px; cursor:pointer;">Championship FIFA (₹2,000/hr)</button>
           </div>
         </div>
 
@@ -2370,13 +2356,6 @@
           <div class="form-group">
             <label class="form-label" style="font-weight:700;">Operating City / District</label>
             <input type="text" class="form-control" id="settings-owner-city" placeholder="e.g. Chennai">
-          </div>
-          <div class="form-group">
-            <label class="form-label" style="font-weight:700;">Instant Booking Approval</label>
-            <select class="form-control" id="settings-instant-booking">
-              <option value="enabled" selected>Instant Confirmation (Recommended)</option>
-              <option value="manual">Manual Owner Review</option>
-            </select>
           </div>
         </div>
 
@@ -2634,11 +2613,15 @@
               </div>
             </div>
 
-            <!-- STEP 5: OPERATING TIME SLOTS & PEAK HOURS -->
+            <!-- STEP 5: OPERATING TIME SLOTS & PEAK HOURS (PER COURT) -->
             <div class="wizard-step-pane" id="pane-step-5">
               <div class="wizard-step-heading">
                 <h2>Operating Time Slots &amp; Peak Hours</h2>
-                <p>Enable the normal time slots players can book, and optionally configure separate Peak Hours pricing.</p>
+                <p>Configure normal operating slots and optional Peak Hours pricing court-by-court.</p>
+              </div>
+              <div class="form-group" style="margin-bottom:14px;padding:12px;background:#F0FDFA;border:1.5px solid #99F6E4;border-radius:12px;">
+                <label class="form-label" style="font-weight:800;color:#0F766E;margin-bottom:6px;">Select Court to Configure Slots &amp; Peak Hours</label>
+                <select class="form-control" id="wizard-step5-court-select" style="font-weight:700;background:#FFFFFF;"></select>
               </div>
               <div class="form-group">
                 <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
@@ -2869,7 +2852,11 @@
         <div class="form-responsive-row" style="margin-bottom: 12px;">
           <div class="form-group">
             <label class="form-label" style="font-weight: 700; font-size: 0.82rem;">Select Turf *</label>
-            <select id="walkin-turf-select" class="form-control" onchange="window.renderWalkinSlots()" required style="font-weight: 600;"></select>
+            <select id="walkin-turf-select" class="form-control" onchange="window.onWalkinTurfChange()" required style="font-weight: 600;"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="font-weight: 700; font-size: 0.82rem;">Select Court *</label>
+            <select id="walkin-court-select" class="form-control" onchange="window.renderWalkinSlots()" required style="font-weight: 600;"></select>
           </div>
           <div class="form-group">
             <label class="form-label" style="font-weight: 700; font-size: 0.82rem;">Booking Date *</label>
@@ -3127,20 +3114,36 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // Autonomous Pricing Management
+    // Autonomous Per-Court Pricing Management
     window.loadSelectedTurfPricing = function(turfId) {
       const turfs = window.TurfifyStore ? window.TurfifyStore.getTurfs() : [];
       const turf = turfs.find(t => String(t.id) === String(turfId));
       if (!turf) return;
-      const base = turf.price_per_hour || 1200;
-      const peak = turf.peak_price || turf.peak_rate || Math.round(base * 1.33);
-      const weekend = (turf.weekend_premium !== undefined) ? turf.weekend_premium : 200;
+      const courts = getCourtsForTurf(turf);
+      const courtSelect = document.getElementById('pricing-court-select');
+      if (courtSelect) {
+        courtSelect.innerHTML = courts.map((c, idx) =>
+          `<option value="${idx}">${c.name} (${c.sport || turf.sport || 'Sports'} • ₹${c.price_per_hour || turf.price_per_hour || 1200}/hr)</option>`
+        ).join('');
+        courtSelect.value = '0';
+      }
+      window.loadSelectedCourtPricing(0);
+    };
+
+    window.loadSelectedCourtPricing = function(courtIdx) {
+      const turfId = document.getElementById('pricing-turf-select')?.value || selectedTurfId;
+      const turfs = window.TurfifyStore ? window.TurfifyStore.getTurfs() : [];
+      const turf = turfs.find(t => String(t.id) === String(turfId));
+      if (!turf) return;
+      const courts = getCourtsForTurf(turf);
+      const idx = Math.max(0, parseInt(courtIdx, 10) || 0);
+      const court = courts[idx] || courts[0];
+      const base = (court && parseInt(court.price_per_hour, 10)) || parseInt(turf.price_per_hour, 10) || 1200;
+      const peak = (court && parseInt(court.peak_price, 10)) || parseInt(turf.peak_price || turf.peak_rate, 10) || Math.round(base * 1.33);
       const baseEl = document.getElementById('pricing-base-rate');
       const peakEl = document.getElementById('pricing-peak-rate');
-      const weekendEl = document.getElementById('pricing-weekend-premium');
       if (baseEl) baseEl.value = base;
       if (peakEl) peakEl.value = peak;
-      if (weekendEl) weekendEl.value = weekend;
     };
 
     window.handleSaveTurfPricing = async function() {
@@ -3152,26 +3155,40 @@
         alert('Please select a facility to adjust pricing.');
         return;
       }
+      const courtIdx = Math.max(0, parseInt(document.getElementById('pricing-court-select')?.value, 10) || 0);
       const newRate = parseInt(document.getElementById('pricing-base-rate')?.value, 10);
       const newPeak = parseInt(document.getElementById('pricing-peak-rate')?.value, 10);
-      const newWeekend = parseInt(document.getElementById('pricing-weekend-premium')?.value, 10);
 
-      if (isNaN(newRate) || newRate <= 0) {
-        alert('Please enter a valid hourly rate.');
+      if (isNaN(newRate) || newRate < 100) {
+        alert('Please enter a valid hourly rate (min ₹100).');
         return;
       }
-      const validPeak = (!isNaN(newPeak) && newPeak > 0) ? newPeak : Math.round(newRate * 1.33);
-      const validWeekend = (!isNaN(newWeekend) && newWeekend >= 0) ? newWeekend : 0;
+      const validPeak = (!isNaN(newPeak) && newPeak >= 100) ? newPeak : Math.round(newRate * 1.33);
 
-      turf.price_per_hour = newRate;
-      turf.peak_price = validPeak;
-      turf.peak_rate = validPeak;
-      turf.weekend_premium = validWeekend;
+      const courts = getCourtsForTurf(turf).map(c => ({ ...c }));
+      if (courts[courtIdx]) {
+        courts[courtIdx].price_per_hour = newRate;
+        courts[courtIdx].peak_price = validPeak;
+      }
+      const minCourtRate = Math.min(...courts.map(c => parseInt(c.price_per_hour, 10) || newRate));
+      turf.courts_list = courts;
+      turf.courts_count = courts.length;
+      turf.courts = courts.length;
+      turf.price_per_hour = minCourtRate;
+      if (courts.length === 1) {
+        turf.peak_price = validPeak;
+        turf.peak_rate = validPeak;
+      }
 
       await window.TurfifyStore.addTurf(turf);
       renderOwnerDashboard();
-      alert('✅ Pricing updated live to ₹' + newRate + '/hr (Base) & ₹' + validPeak + '/hr (Peak 7 PM - 11 PM) for ' + turf.name + '!\n\nThis new rate is immediately live across the marketplace.');
-      if (typeof showToast === 'function') showToast('💰 Pricing updated: ₹' + newRate + '/hr Base, ₹' + validPeak + '/hr Peak');
+      if (document.getElementById('pricing-court-select')) {
+        document.getElementById('pricing-court-select').value = String(courtIdx);
+        window.loadSelectedCourtPricing(courtIdx);
+      }
+      const courtName = courts[courtIdx]?.name || turf.name;
+      alert('✅ Pricing updated live for ' + turf.name + ' (' + courtName + '): ₹' + newRate + '/hr (Base) & ₹' + validPeak + '/hr (Peak)!');
+      if (typeof showToast === 'function') showToast('💰 ' + courtName + ': ₹' + newRate + '/hr Base, ₹' + validPeak + '/hr Peak');
     };
 
     // Customer search filter for Bookings
@@ -4277,6 +4294,13 @@
       function getDefaultCourt(index = 1, sportOverride) {
         const sport = sportOverride || document.getElementById('new-turf-sport')?.value || 'Football';
         const isCourtSport = ['Badminton', 'Tennis', 'Basketball', 'Volleyball'].includes(sport);
+        const allSlots = [
+          '06:00 - 07:00 AM', '07:00 - 08:00 AM', '08:00 - 09:00 AM', '09:00 - 10:00 AM',
+          '10:00 - 11:00 AM', '11:00 AM - 12:00 PM', '12:00 - 01:00 PM', '01:00 - 02:00 PM',
+          '02:00 - 03:00 PM', '03:00 - 04:00 PM', '04:00 - 05:00 PM', '05:00 - 06:00 PM',
+          '06:00 - 07:00 PM', '07:00 - 08:00 PM', '08:00 - 09:00 PM', '09:00 - 10:00 PM',
+          '10:00 - 11:00 PM'
+        ];
         return {
           id: 'court-' + index + '-' + Date.now().toString(36).slice(-3),
           name: index === 1 ? 'Court 1' : 'Court ' + index,
@@ -4285,9 +4309,14 @@
           surface: isCourtSport ? 'Synthetic Court' : 'Artificial Turf',
           format: isCourtSport ? 'Full Court' : '7v7',
           price_per_hour: '',
-          images: []
+          images: [],
+          operating_slots: allSlots.slice(),
+          peak_enabled: false,
+          peak_price: '',
+          peak_slots: ['06:00 - 07:00 PM', '07:00 - 08:00 PM', '08:00 - 09:00 PM', '09:00 - 10:00 PM']
         };
       }
+      let activeStep5CourtIdx = 0;
 
       function renderWizardCourts() {
         const container = document.getElementById('wizard-courts-builder');
@@ -4421,7 +4450,10 @@
           surface: c.surface || 'Artificial Turf',
           format: (c.format || 'Full Court').trim(),
           price_per_hour: parseInt(c.price_per_hour, 10) || parseInt(fallbackRate, 10) || 1200,
-          images: Array.isArray(c.images) ? c.images : []
+          images: Array.isArray(c.images) ? c.images : [],
+          operating_slots: Array.isArray(c.operating_slots) ? c.operating_slots.slice() : [],
+          peak_price: (c.peak_enabled && parseInt(c.peak_price, 10) >= 100) ? parseInt(c.peak_price, 10) : null,
+          peak_slots: (c.peak_enabled && Array.isArray(c.peak_slots)) ? c.peak_slots.slice() : []
         }));
         const uniqueEnvs = [...new Set(list.map(c => c.environment))];
         const uniqueSurfaces = [...new Set(list.map(c => c.surface))];
@@ -4478,8 +4510,55 @@
         if (backBtn) backBtn.style.visibility = step === 1 ? 'hidden' : 'visible';
         if (nextBtn) nextBtn.style.display = step < TOTAL_STEPS ? 'inline-flex' : 'none';
         if (submitBtnW) submitBtnW.style.display = step === TOTAL_STEPS ? 'inline-flex' : 'none';
+        if (step === 5) renderStep5CourtSelector();
         if (step === 7) renderWizardReview();
       }
+
+      function saveActiveStep5CourtState() {
+        const c = wizardCourts[activeStep5CourtIdx];
+        if (!c) return;
+        c.operating_slots = Array.from(document.querySelectorAll('#new-turf-slots-grid .amenity-toggle-btn.selected')).map(b => b.dataset.slot);
+        c.peak_enabled = !!document.getElementById('wizard-enable-peak-hours')?.checked;
+        c.peak_price = document.getElementById('wizard-peak-rate')?.value?.trim() || '';
+        c.peak_slots = Array.from(document.querySelectorAll('#wizard-peak-slots-grid .amenity-toggle-btn.selected')).map(b => b.dataset.peakSlot);
+      }
+
+      function loadStep5CourtState(idx) {
+        activeStep5CourtIdx = Math.max(0, Math.min(idx, wizardCourts.length - 1));
+        const c = wizardCourts[activeStep5CourtIdx];
+        if (!c) return;
+        const cSlots = Array.isArray(c.operating_slots) ? c.operating_slots : [];
+        document.querySelectorAll('#new-turf-slots-grid .amenity-toggle-btn').forEach(btn => {
+          btn.classList.toggle('selected', cSlots.includes(btn.dataset.slot));
+        });
+        updateOperatingSlotsCount();
+        const chk = document.getElementById('wizard-enable-peak-hours');
+        const body = document.getElementById('wizard-peak-hours-body');
+        const rateEl = document.getElementById('wizard-peak-rate');
+        if (chk) chk.checked = !!c.peak_enabled;
+        if (body) body.style.display = c.peak_enabled ? 'block' : 'none';
+        if (rateEl) rateEl.value = c.peak_price || '';
+        const pSlots = Array.isArray(c.peak_slots) ? c.peak_slots : [];
+        document.querySelectorAll('#wizard-peak-slots-grid .amenity-toggle-btn').forEach(btn => {
+          btn.classList.toggle('selected', pSlots.includes(btn.dataset.peakSlot));
+        });
+      }
+
+      function renderStep5CourtSelector() {
+        const sel = document.getElementById('wizard-step5-court-select');
+        if (!sel) return;
+        if (activeStep5CourtIdx >= wizardCourts.length) activeStep5CourtIdx = 0;
+        sel.innerHTML = wizardCourts.map((c, idx) =>
+          `<option value="${idx}">${c.name || ('Court ' + (idx + 1))} (${c.sport || 'Sports'} • ₹${c.price_per_hour || 1200}/hr)</option>`
+        ).join('');
+        sel.value = String(activeStep5CourtIdx);
+        loadStep5CourtState(activeStep5CourtIdx);
+      }
+
+      document.getElementById('wizard-step5-court-select')?.addEventListener('change', (e) => {
+        saveActiveStep5CourtState();
+        loadStep5CourtState(parseInt(e.target.value, 10) || 0);
+      });
 
       function validateStep(step) {
         if (step === 1) {
@@ -4509,18 +4588,24 @@
           if (!loc) { showToast('\u26a0\ufe0f Please select a district / city.'); document.getElementById('new-turf-loc')?.focus(); return false; }
         }
         if (step === 5) {
-          const selectedSlotsCount = document.querySelectorAll('#new-turf-slots-grid .amenity-toggle-btn.selected').length;
-          if (selectedSlotsCount === 0) {
-            showToast('\u26a0\ufe0f Please enable at least 1 operating time slot.');
-            return false;
-          }
-          const peakEnabled = document.getElementById('wizard-enable-peak-hours')?.checked;
-          if (peakEnabled) {
-            const peakRateVal = document.getElementById('wizard-peak-rate')?.value?.trim();
-            if (!peakRateVal || isNaN(Number(peakRateVal)) || Number(peakRateVal) < 100) {
-              showToast('\u26a0\ufe0f Please enter a valid Peak Hour Rate (min \u20b9100).');
-              document.getElementById('wizard-peak-rate')?.focus();
+          saveActiveStep5CourtState();
+          for (let i = 0; i < wizardCourts.length; i++) {
+            const c = wizardCourts[i];
+            if (!Array.isArray(c.operating_slots) || c.operating_slots.length === 0) {
+              showToast(`\u26a0\ufe0f Please enable at least 1 operating time slot for ${c.name || ('Court ' + (i + 1))}.`);
+              const sel = document.getElementById('wizard-step5-court-select');
+              if (sel) { sel.value = String(i); loadStep5CourtState(i); }
               return false;
+            }
+            if (c.peak_enabled) {
+              const pr = c.peak_price;
+              if (!pr || isNaN(Number(pr)) || Number(pr) < 100) {
+                showToast(`\u26a0\ufe0f Please enter a valid Peak Hour Rate (min \u20b9100) for ${c.name || ('Court ' + (i + 1))}.`);
+                const sel = document.getElementById('wizard-step5-court-select');
+                if (sel) { sel.value = String(i); loadStep5CourtState(i); }
+                document.getElementById('wizard-peak-rate')?.focus();
+                return false;
+              }
             }
           }
         }
@@ -4613,6 +4698,7 @@
         const origText = submitBtnW ? submitBtnW.textContent : '';
         if (submitBtnW) { submitBtnW.disabled = true; submitBtnW.textContent = 'Saving to Cloud...'; }
         try {
+          saveActiveStep5CourtState();
           const courtRates = wizardCourts.map(c => parseInt(c.price_per_hour, 10)).filter(r => !isNaN(r) && r >= 100);
           const baseRate = courtRates.length > 0 ? Math.min(...courtRates) : 1200;
           const meta = summarizeCourtsMeta(wizardCourts, baseRate);
@@ -4622,11 +4708,10 @@
           const descVal = document.getElementById('wizard-turf-desc')?.value?.trim() || '';
           const surfVal = meta.surface;
           const minCourtRate = Math.min(...meta.courts_list.map(c => c.price_per_hour || baseRate));
-          const peakEnabled = document.getElementById('wizard-enable-peak-hours')?.checked;
-          const peakRateVal = peakEnabled ? (parseInt(document.getElementById('wizard-peak-rate')?.value, 10) || null) : null;
-          const peakSlotsList = peakEnabled
-            ? Array.from(document.querySelectorAll('#wizard-peak-slots-grid .amenity-toggle-btn.selected')).map(b => b.dataset.peakSlot)
-            : [];
+          const allCourtSlots = [...new Set(meta.courts_list.flatMap(c => Array.isArray(c.operating_slots) ? c.operating_slots : []))];
+          const firstPeakCourt = meta.courts_list.find(c => c.peak_price && c.peak_price >= 100);
+          const peakRateVal = firstPeakCourt ? firstPeakCourt.peak_price : null;
+          const peakSlotsList = [...new Set(meta.courts_list.flatMap(c => (c.peak_price && Array.isArray(c.peak_slots)) ? c.peak_slots : []))];
 
           const submittedTurfName = document.getElementById('new-turf-name').value.trim();
           const curLoggedUser = window.TurfifyStore?.getCurrentUser();
@@ -4669,7 +4754,7 @@
             image: finalImages[0],
             images: finalImages,
             amenities: selectedAmenities,
-            operating_slots: selectedSlots.length > 0 ? selectedSlots : undefined,
+            operating_slots: allCourtSlots.length > 0 ? allCourtSlots : (selectedSlots.length > 0 ? selectedSlots : undefined),
             peak_price: peakRateVal,
             peak_slots: peakSlotsList,
             registration_cert_number: document.getElementById('wizard-cert-number')?.value?.trim() || '',
@@ -4949,7 +5034,7 @@
 
         if (turfSelect) {
           turfSelect.innerHTML = ownerTurfs.map(t =>
-            `<option value="${t.id}" ${String(t.id) === String(selectedTurfId) ? 'selected' : ''}>${t.name} (${t.sport || 'Turf'} • ₹${t.price_per_hour || 1200}/hr)</option>`
+            `<option value="${t.id}" ${String(t.id) === String(selectedTurfId) ? 'selected' : ''}>${t.name} (${t.sport || 'Turf'})</option>`
           ).join('');
         }
         if (dateInput) {
@@ -4959,9 +5044,25 @@
         if (phoneInput) phoneInput.value = '';
         _walkinSelectedSlots = [];
 
-        window.renderWalkinSlots();
+        window.onWalkinTurfChange();
         const modal = document.getElementById('modal-owner-walkin');
         if (modal) modal.classList.add('active');
+      };
+
+      window.onWalkinTurfChange = function() {
+        const turfId = document.getElementById('walkin-turf-select')?.value;
+        const courtSelect = document.getElementById('walkin-court-select');
+        const curUser = window.TurfifyStore?.getCurrentUser();
+        const ownerTurfs = window.TurfifyStore ? window.TurfifyStore.getOwnerTurfs(curUser?.id) : [];
+        const turf = ownerTurfs.find(t => String(t.id) === String(turfId)) || ownerTurfs[0];
+        if (courtSelect && turf) {
+          const courts = getCourtsForTurf(turf);
+          courtSelect.innerHTML = courts.map((c, idx) =>
+            `<option value="${idx}">${c.name} (${c.sport || turf.sport || 'Sports'} • ₹${c.price_per_hour || turf.price_per_hour || 1200}/hr)</option>`
+          ).join('');
+        }
+        _walkinSelectedSlots = [];
+        window.renderWalkinSlots();
       };
 
       window.closeWalkinModal = function() {
@@ -4971,6 +5072,7 @@
 
       window.renderWalkinSlots = function() {
         const turfId = document.getElementById('walkin-turf-select')?.value;
+        const courtIdx = Math.max(0, parseInt(document.getElementById('walkin-court-select')?.value, 10) || 0);
         const dateVal = document.getElementById('walkin-date-input')?.value || selectedScheduleDate;
         const grid = document.getElementById('walkin-slots-grid');
         if (!grid || !window.TurfifyStore) return;
@@ -4980,49 +5082,65 @@
         const turf = ownerTurfs.find(t => String(t.id) === String(turfId)) || ownerTurfs[0];
         if (!turf) return;
 
+        const courts = getCourtsForTurf(turf);
+        const court = courts[courtIdx] || courts[0];
+        const courtName = court?.name || 'Main Pitch / Court';
+
         const DEFAULT_SLOTS = [
           '06:00 - 07:00 AM','07:00 - 08:00 AM','08:00 - 09:00 AM','09:00 - 10:00 AM',
           '10:00 - 11:00 AM','11:00 - 12:00 PM','12:00 - 01:00 PM','01:00 - 02:00 PM',
           '02:00 - 03:00 PM','03:00 - 04:00 PM','04:00 - 05:00 PM','05:00 - 06:00 PM',
           '06:00 - 07:00 PM','07:00 - 08:00 PM','08:00 - 09:00 PM','09:00 - 10:00 PM','10:00 - 11:00 PM'
         ];
-        const venueSlots = (Array.isArray(turf.operating_slots) && turf.operating_slots.length > 0)
-          ? turf.operating_slots
-          : DEFAULT_SLOTS;
+        const venueSlots = (Array.isArray(court?.operating_slots) && court.operating_slots.length > 0)
+          ? court.operating_slots
+          : ((Array.isArray(turf.operating_slots) && turf.operating_slots.length > 0) ? turf.operating_slots : DEFAULT_SLOTS);
 
         const bookings = window.TurfifyStore.getOwnerBookings(curUser?.id);
         const dateBookings = bookings.filter(b =>
           (String(b.turf_id) === String(turf.id) || (b.turf_name && b.turf_name.toLowerCase().trim() === turf.name.toLowerCase().trim())) &&
+          (!b.field_name || b.field_name === courtName) &&
           b.date === dateVal &&
           b.status !== 'Cancelled'
         );
 
-        // Keep only slots still available in the new turf/date selection
         const isTaken = (slotLabel) => dateBookings.some(b => {
           if (Array.isArray(b.time_slots) && b.time_slots.some(s => s.trim() === slotLabel)) return true;
           if (b.time_slot && b.time_slot.split(',').map(s => s.trim()).includes(slotLabel)) return true;
           return false;
         });
 
+        const baseRate = parseInt(court?.price_per_hour, 10) || parseInt(turf.price_per_hour, 10) || 1200;
+        const peakRate = parseInt(court?.peak_price, 10) || parseInt(turf.peak_price || turf.peak_rate, 10) || null;
+        const peakSlots = (Array.isArray(court?.peak_slots) && court.peak_slots.length > 0)
+          ? court.peak_slots
+          : (Array.isArray(turf.peak_slots) ? turf.peak_slots : []);
+        const getWalkinSlotPrice = (slotLabel) => {
+          if (peakRate && peakSlots.includes(slotLabel)) return peakRate;
+          return baseRate;
+        };
+
         _walkinSelectedSlots = _walkinSelectedSlots.filter(s => venueSlots.includes(s) && !isTaken(s));
 
         grid.innerHTML = venueSlots.map(slotLabel => {
           const taken = isTaken(slotLabel);
           const isSel = _walkinSelectedSlots.includes(slotLabel);
+          const sRate = getWalkinSlotPrice(slotLabel);
+          const isPeak = !!(peakRate && peakSlots.includes(slotLabel));
           if (taken) {
             return `<button type="button" disabled style="padding:8px 6px; border-radius:8px; border:1px solid #FECACA; background:#FEF2F2; color:#991B1B; font-size:0.74rem; font-weight:700; cursor:not-allowed; opacity:0.75;">${slotLabel}<br><span style="font-size:0.65rem;">Booked / Blocked</span></button>`;
           }
           const bg = isSel ? '#059669' : '#FFFFFF';
           const fg = isSel ? '#FFFFFF' : '#0F172A';
-          const bd = isSel ? '#059669' : '#CBD5E1';
-          return `<button type="button" onclick="window.toggleWalkinSlot('${slotLabel.replace(/'/g, "\\'")}')" style="padding:8px 6px; border-radius:8px; border:1.5px solid ${bd}; background:${bg}; color:${fg}; font-size:0.75rem; font-weight:700; cursor:pointer;">${slotLabel}</button>`;
+          const bd = isSel ? '#059669' : (isPeak ? '#F59E0B' : '#CBD5E1');
+          return `<button type="button" onclick="window.toggleWalkinSlot('${slotLabel.replace(/'/g, "\\'")}')" style="padding:8px 6px; border-radius:8px; border:1.5px solid ${bd}; background:${bg}; color:${fg}; font-size:0.74rem; font-weight:700; cursor:pointer;">${slotLabel}<br><span style="font-size:0.66rem; color:${isSel ? '#D1FAE5' : (isPeak ? '#D97706' : '#059669')};">${isPeak ? '⚡ ' : ''}₹${sRate}</span></button>`;
         }).join('');
 
         const countEl = document.getElementById('walkin-selected-count');
         const totalEl = document.getElementById('walkin-total-amount');
-        const rate = parseInt(turf.price_per_hour, 10) || 1200;
+        const totalAmt = _walkinSelectedSlots.reduce((sum, s) => sum + getWalkinSlotPrice(s), 0);
         if (countEl) countEl.textContent = `${_walkinSelectedSlots.length} selected`;
-        if (totalEl) totalEl.textContent = `₹${(rate * _walkinSelectedSlots.length).toLocaleString()}`;
+        if (totalEl) totalEl.textContent = `₹${totalAmt.toLocaleString()}`;
       };
 
       window.toggleWalkinSlot = function(slotLabel) {
@@ -5039,6 +5157,7 @@
           return;
         }
         const turfId = document.getElementById('walkin-turf-select')?.value;
+        const courtIdx = Math.max(0, parseInt(document.getElementById('walkin-court-select')?.value, 10) || 0);
         const dateVal = document.getElementById('walkin-date-input')?.value || selectedScheduleDate;
         const name = (document.getElementById('walkin-customer-name')?.value || '').trim();
         const phone = (document.getElementById('walkin-customer-phone')?.value || '').trim() || '+91 Walk-in';
@@ -5054,18 +5173,27 @@
         const turf = ownerTurfs.find(t => String(t.id) === String(turfId)) || ownerTurfs[0];
         if (!turf) return;
 
-        const rate = parseInt(turf.price_per_hour, 10) || 1200;
+        const courts = getCourtsForTurf(turf);
+        const court = courts[courtIdx] || courts[0];
+        const baseRate = parseInt(court?.price_per_hour, 10) || parseInt(turf.price_per_hour, 10) || 1200;
+        const peakRate = parseInt(court?.peak_price, 10) || parseInt(turf.peak_price || turf.peak_rate, 10) || null;
+        const peakSlots = (Array.isArray(court?.peak_slots) && court.peak_slots.length > 0)
+          ? court.peak_slots
+          : (Array.isArray(turf.peak_slots) ? turf.peak_slots : []);
+        const totalAmt = _walkinSelectedSlots.reduce((sum, s) => sum + (peakRate && peakSlots.includes(s) ? peakRate : baseRate), 0);
+
         window.TurfifyStore.createBooking({
           turf_id: turf.id,
           turf_name: turf.name,
-          sport: turf.sport || 'Sports',
+          field_name: court?.name || 'Main Pitch / Court',
+          sport: court?.sport || turf.sport || 'Sports',
           player_id: 'walkin-' + Date.now(),
           player_name: name,
           player_phone: phone,
           date: dateVal,
           time_slot: _walkinSelectedSlots.join(', '),
           time_slots: _walkinSelectedSlots.slice(),
-          amount: rate * _walkinSelectedSlots.length,
+          amount: totalAmt,
           status: 'Walk-in',
           payment_status: payMode
         });

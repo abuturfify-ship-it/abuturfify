@@ -932,7 +932,10 @@
               surface: c.surface || tSurf,
               price: cPrice,
               priceText: `₹${cPrice.toLocaleString()}/hour`,
-              images: Array.isArray(c.images) ? c.images : []
+              images: Array.isArray(c.images) ? c.images : [],
+              operating_slots: Array.isArray(c.operating_slots) ? c.operating_slots : null,
+              peak_price: (c.peak_price && parseInt(c.peak_price, 10) >= 100) ? parseInt(c.peak_price, 10) : null,
+              peak_slots: Array.isArray(c.peak_slots) ? c.peak_slots : null
             });
           });
         } else {
@@ -1383,10 +1386,14 @@
 
       function isPeakSlot(slotLabel) {
         if (!slotLabel) return false;
-        const hasPeakRate = !!(turf.peak_price || turf.peak_rate);
-        if (!hasPeakRate) return false;
-        if (Array.isArray(turf.peak_slots) && turf.peak_slots.length > 0) {
-          return turf.peak_slots.some(ps => slotLabelsMatch(ps, slotLabel));
+        const fieldPeakPrice = selectedField?.peak_price || null;
+        const activePeakPrice = fieldPeakPrice || turf.peak_price || turf.peak_rate || null;
+        if (!activePeakPrice) return false;
+        const activePeakSlots = (Array.isArray(selectedField?.peak_slots) && selectedField.peak_slots.length > 0)
+          ? selectedField.peak_slots
+          : (Array.isArray(turf.peak_slots) && turf.peak_slots.length > 0 ? turf.peak_slots : null);
+        if (activePeakSlots) {
+          return activePeakSlots.some(ps => slotLabelsMatch(ps, slotLabel));
         }
         // Fallback peak night slots: 7 PM - 11 PM when peak_price is set
         const peakStarts = ['07:00 PM', '08:00 PM', '09:00 PM', '10:00 PM', '7:00 PM', '8:00 PM', '9:00 PM', '10:00 PM'];
@@ -1397,14 +1404,18 @@
       function getSlotPrice(slotLabel) {
         const base = selectedField ? selectedField.price : (turf.price_per_hour || 1200);
         if (isPeakSlot(slotLabel)) {
-          return turf.peak_price || turf.peak_rate || base;
+          return selectedField?.peak_price || turf.peak_price || turf.peak_rate || base;
         }
         return base;
       }
 
       function renderTimeSlots() {
-        const enabledHours = (Array.isArray(turf.operating_slots) && turf.operating_slots.length > 0)
-          ? ALL_HOURS.filter(s => turf.operating_slots.some(os => slotLabelsMatch(os, s.label)))
+        const activeOpSlots = (Array.isArray(selectedField?.operating_slots) && selectedField.operating_slots.length > 0)
+          ? selectedField.operating_slots
+          : (Array.isArray(turf.operating_slots) && turf.operating_slots.length > 0 ? turf.operating_slots : null);
+
+        const enabledHours = activeOpSlots
+          ? ALL_HOURS.filter(s => activeOpSlots.some(os => slotLabelsMatch(os, s.label)))
           : ALL_HOURS;
 
         const filtered = (currentPhase === 'all') 
