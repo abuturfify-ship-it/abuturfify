@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Partner Portal  Turfify Turf Management</title>
+  <title>Owner Dashboard — Turfify Turf Management</title>
   <meta name="description" content="Manage your sports turf business, slots, walk-ins, and settlements on Turfify.">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="dashboard.css">
@@ -2103,14 +2103,14 @@
         </div>
       </div>
       <div class="panel-body-teal" style="padding: 0; overflow: hidden; width: 100%; box-sizing: border-box;">
-        <div style="font-size:0.75rem; color:#64748B; background:#F8FAFC; padding:8px 16px; border-bottom:1px solid #E2E8F0; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-          <div style="display:flex; align-items:center; gap:8px;">
+        <div style="font-size:0.75rem; color:#64748B; background:#F8FAFC; padding:10px 16px; border-bottom:1px solid #E2E8F0; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <input type="text" id="owner-booking-search" placeholder="🔍 Search customer name or phone..." style="border:1px solid #CBD5E1; border-radius:8px; padding:5px 12px; font-size:0.78rem; outline:none; width:220px;" oninput="window.filterOwnerBookingsBySearch(this.value)">
           </div>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <button type="button" class="btn-ledger-scroll" onclick="document.getElementById('ledger-table-container')?.scrollBy({left: -220, behavior: 'smooth'})" style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:6px; padding:3px 9px; font-size:0.75rem; font-weight:700; color:#334155; cursor:pointer;">◀ Left</button>
-            <button type="button" class="btn-ledger-scroll" onclick="document.getElementById('ledger-table-container')?.scrollBy({left: 220, behavior: 'smooth'})" style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:6px; padding:3px 9px; font-size:0.75rem; font-weight:700; color:#334155; cursor:pointer;">Right ▶</button>
-            <button type="button" class="btn-ledger-clear" onclick="window.ownerClearAllBookings()" style="background:#FEF2F2; border:1px solid #FCA5A5; border-radius:6px; padding:3px 9px; font-size:0.75rem; font-weight:700; color:#DC2626; cursor:pointer; margin-left:6px;">🗑️ Clear Records</button>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <label for="owner-booking-date-filter" style="font-size:0.75rem; font-weight:700; color:#334155;">📅 Date:</label>
+            <input type="date" id="owner-booking-date-filter" onchange="window.onOwnerBookingDateChange(this.value)" style="border:1px solid #CBD5E1; border-radius:8px; padding:4px 10px; font-size:0.78rem; font-weight:700; color:#0F172A; background:#FFFFFF; cursor:pointer;">
+            <button type="button" id="btn-booking-date-today" onclick="window.setOwnerBookingDateToday()" style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:8px; padding:4px 10px; font-size:0.74rem; font-weight:700; color:#047857; cursor:pointer;">Today</button>
           </div>
         </div>
         <div class="table-responsive-container" id="ledger-table-container">
@@ -4003,11 +4003,24 @@
         ledgerTabsContainer.appendChild(select);
       }
 
-      // Filter Ledger according to ledgerFilterMode (default 'all')
+      // Filter Ledger according to selected date (defaults to Today IST) and venue filter
+      function getTodayIstIso() {
+        const now = new Date();
+        const ist = new Date(now.getTime() + (330 + now.getTimezoneOffset()) * 60000);
+        return `${ist.getFullYear()}-${String(ist.getMonth() + 1).padStart(2, '0')}-${String(ist.getDate()).padStart(2, '0')}`;
+      }
+      const dateInput = document.getElementById('owner-booking-date-filter');
+      if (!window._ownerSelectedBookingDate) {
+        window._ownerSelectedBookingDate = getTodayIstIso();
+      }
+      if (dateInput && dateInput.value !== window._ownerSelectedBookingDate) {
+        dateInput.value = window._ownerSelectedBookingDate;
+      }
+      const activeBookingDate = window._ownerSelectedBookingDate;
+
       let displayBookings = ownerBookings;
       if (ledgerFilterMode === 'all') {
         displayBookings = ownerBookings;
-        if (ledgerSubtitle) ledgerSubtitle.textContent = `All transaction records across all your venues (${displayBookings.length} total)`;
       } else if (ledgerFilterMode === 'past') {
         const liveTurfIds = ownerTurfs.map(t => String(t.id));
         const liveTurfNames = ownerTurfs.map(t => t.name.toLowerCase().trim());
@@ -4015,15 +4028,32 @@
           !liveTurfIds.includes(String(b.turf_id)) && 
           !(b.turf_name && liveTurfNames.includes(b.turf_name.toLowerCase().trim()))
         );
-        if (ledgerSubtitle) ledgerSubtitle.textContent = `Historical records from previously listed grounds (${displayBookings.length} total)`;
       } else {
         const targetTurf = ownerTurfs.find(t => t.id === ledgerFilterMode) || currentTurf;
         displayBookings = ownerBookings.filter(b => 
           String(b.turf_id) === String(targetTurf.id) ||
           (b.turf_name && b.turf_name.toLowerCase().trim() === targetTurf.name.toLowerCase().trim())
         );
-        if (ledgerSubtitle) ledgerSubtitle.textContent = `Filtered transactions for ${targetTurf.name} (${displayBookings.length} total)`;
       }
+
+      if (activeBookingDate) {
+        displayBookings = displayBookings.filter(b => String(b.date || '').slice(0, 10) === activeBookingDate);
+      }
+      if (ledgerSubtitle) {
+        const todayIso = getTodayIstIso();
+        const dateTag = activeBookingDate === todayIso ? `Today (${activeBookingDate})` : activeBookingDate;
+        ledgerSubtitle.textContent = `Bookings for ${dateTag} (${displayBookings.length} total)`;
+      }
+
+      window.onOwnerBookingDateChange = function(val) {
+        window._ownerSelectedBookingDate = val || getTodayIstIso();
+        renderOwnerDashboard();
+      };
+
+      window.setOwnerBookingDateToday = function() {
+        window._ownerSelectedBookingDate = getTodayIstIso();
+        renderOwnerDashboard();
+      };
 
       function isBookingCompletedIST(b) {
         if (!b || !b.date) return false;

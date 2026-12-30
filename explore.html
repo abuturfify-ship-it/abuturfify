@@ -606,7 +606,7 @@
       if (curUser && curUser.is_authenticated) {
         const isOwner = curUser.role === 'owner';
         const targetDash = isOwner ? 'owner-dashboard.html' : 'player-dashboard.html';
-        const dashLabel = isOwner ? '🏢 Partner Portal' : '👤 Player Dashboard';
+        const dashLabel = isOwner ? '🏟️ Owner Dashboard' : '👤 Player Dashboard';
         const navDash = document.getElementById('nav-dash-link');
         if (navDash) {
           navDash.href = targetDash;
