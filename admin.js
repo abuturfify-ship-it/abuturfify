@@ -2260,14 +2260,7 @@ window.adminApproveFacility = async function(facilityId) {
   }
   if (facility) {
     facility.verification_status = 'Approved';
-    if (Array.isArray(window._adminCachedTurfs)) {
-    const ct = window._adminCachedTurfs.find(x => String(x.id) === String(facilityId));
-    if (ct) {
-      ct.verification_status = 'Rejected';
-      ct.rejection_reason = reason;
-    }
-  }
-  const liveTurfs = getLiveTurfs();
+    const liveTurfs = getLiveTurfs();
     const existingIndex = liveTurfs.findIndex(t => String(t.id) === String(facilityId));
     if (Array.isArray(window._adminCachedTurfs)) {
       const ci = window._adminCachedTurfs.findIndex(t => String(t.id) === String(facilityId));
