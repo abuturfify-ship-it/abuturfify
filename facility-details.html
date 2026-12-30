@@ -1366,23 +1366,27 @@
         return parseSlotStartMinutes(slotLabel) <= istNow.minutes;
       }
 
+      function slotLabelsMatch(a, b) {
+        if (!a || !b) return false;
+        if (a === b) return true;
+        const normStart = (lbl) => {
+          const parts = String(lbl).split(' - ');
+          let startStr = parts[0].trim();
+          if (!/(AM|PM)/i.test(startStr) && parts[1]) {
+            const apMatch = parts[1].match(/(AM|PM)/i);
+            if (apMatch) startStr += ' ' + apMatch[1].toUpperCase();
+          }
+          return parseSlotStartMinutes(startStr);
+        };
+        return normStart(a) === normStart(b);
+      }
+
       function isPeakSlot(slotLabel) {
         if (!slotLabel) return false;
         const hasPeakRate = !!(turf.peak_price || turf.peak_rate);
         if (!hasPeakRate) return false;
         if (Array.isArray(turf.peak_slots) && turf.peak_slots.length > 0) {
-          const targetMin = parseSlotStartMinutes(slotLabel);
-          return turf.peak_slots.some(ps => {
-            if (ps === slotLabel) return true;
-            // Owner wizard stores "08:00 - 09:00 PM" whereas ALL_HOURS uses "08:00 PM - 09:00 PM"
-            const parts = String(ps).split(' - ');
-            let startStr = parts[0].trim();
-            if (!/(AM|PM)/i.test(startStr) && parts[1]) {
-              const apMatch = parts[1].match(/(AM|PM)/i);
-              if (apMatch) startStr += ' ' + apMatch[1].toUpperCase();
-            }
-            return parseSlotStartMinutes(startStr) === targetMin;
-          });
+          return turf.peak_slots.some(ps => slotLabelsMatch(ps, slotLabel));
         }
         // Fallback peak night slots: 7 PM - 11 PM when peak_price is set
         const peakStarts = ['07:00 PM', '08:00 PM', '09:00 PM', '10:00 PM', '7:00 PM', '8:00 PM', '9:00 PM', '10:00 PM'];
@@ -1399,9 +1403,18 @@
       }
 
       function renderTimeSlots() {
+        const enabledHours = (Array.isArray(turf.operating_slots) && turf.operating_slots.length > 0)
+          ? ALL_HOURS.filter(s => turf.operating_slots.some(os => slotLabelsMatch(os, s.label)))
+          : ALL_HOURS;
+
         const filtered = (currentPhase === 'all') 
-          ? ALL_HOURS 
-          : ALL_HOURS.filter(s => s.phase === currentPhase);
+          ? enabledHours 
+          : enabledHours.filter(s => s.phase === currentPhase);
+
+        if (filtered.length === 0) {
+          slotsContainer.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:#64748B;font-size:0.85rem;background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:10px;">No operating slots enabled in this time period.</div>`;
+          return;
+        }
 
         slotsContainer.innerHTML = filtered.map(s => {
           const isBooked = bookedSlotLabels.has(s.label);
