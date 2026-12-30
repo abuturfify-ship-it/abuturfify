@@ -1363,7 +1363,12 @@
 
       function isPeakSlot(slotLabel) {
         if (!slotLabel) return false;
-        // Peak night slots: 7 PM - 11 PM
+        const hasPeakRate = !!(turf.peak_price || turf.peak_rate);
+        if (!hasPeakRate) return false;
+        if (Array.isArray(turf.peak_slots) && turf.peak_slots.length > 0) {
+          return turf.peak_slots.includes(slotLabel);
+        }
+        // Fallback peak night slots: 7 PM - 11 PM when peak_price is set
         const peakStarts = ['07:00 PM', '08:00 PM', '09:00 PM', '10:00 PM', '7:00 PM', '8:00 PM', '9:00 PM', '10:00 PM'];
         const start = slotLabel.split(' - ')[0].trim();
         return peakStarts.some(p => start === p || start.startsWith(p));
@@ -1372,7 +1377,7 @@
       function getSlotPrice(slotLabel) {
         const base = selectedField ? selectedField.price : (turf.price_per_hour || 1200);
         if (isPeakSlot(slotLabel)) {
-          return turf.peak_price || turf.peak_rate || Math.round(base * 1.33);
+          return turf.peak_price || turf.peak_rate || base;
         }
         return base;
       }

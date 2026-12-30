@@ -269,6 +269,12 @@ window.TurfifyStore = {
               changed = true;
             } else {
               const updated = { ...mergedTurfs[idx], ...st };
+              if (Array.isArray(st.amenities) && st.amenities.some(a => typeof a === 'string' && a.startsWith('__COURTS__:'))) {
+                delete updated.courts_list;
+              }
+              if (Array.isArray(st.amenities) && st.amenities.some(a => typeof a === 'string' && a.startsWith('__PEAK_SLOTS__:'))) {
+                delete updated.peak_slots;
+              }
               if (JSON.stringify(mergedTurfs[idx]) !== JSON.stringify(updated)) {
                 mergedTurfs[idx] = updated;
                 changed = true;
@@ -555,6 +561,7 @@ window.TurfifyStore = {
       return list.map(t => {
         const rawAmenities = Array.isArray(t.amenities) ? t.amenities : [];
         let parsedCourts = Array.isArray(t.courts_list) && t.courts_list.length > 0 ? t.courts_list : null;
+        let parsedPeakSlots = Array.isArray(t.peak_slots) ? t.peak_slots : null;
         const cleanAmenities = [];
         rawAmenities.forEach(a => {
           if (typeof a === 'string' && a.startsWith('__COURTS__:')) {
@@ -562,6 +569,13 @@ window.TurfifyStore = {
               try {
                 const arr = JSON.parse(a.slice('__COURTS__:'.length));
                 if (Array.isArray(arr) && arr.length > 0) parsedCourts = arr;
+              } catch (e) {}
+            }
+          } else if (typeof a === 'string' && a.startsWith('__PEAK_SLOTS__:')) {
+            if (!parsedPeakSlots) {
+              try {
+                const arr = JSON.parse(a.slice('__PEAK_SLOTS__:'.length));
+                if (Array.isArray(arr)) parsedPeakSlots = arr;
               } catch (e) {}
             }
           } else {
@@ -577,6 +591,7 @@ window.TurfifyStore = {
           ...t,
           amenities: cleanAmenities,
           courts_list: parsedCourts || undefined,
+          peak_slots: parsedPeakSlots || undefined,
           dimensions: fmt,
           capacity: fmt,
           format: fmt,
@@ -674,9 +689,14 @@ window.TurfifyStore = {
       image: String(primaryImg),
       images: rawImages,
       amenities: (() => {
-        const base = Array.isArray(turf.amenities) ? turf.amenities.filter(a => typeof a === 'string' && !a.startsWith('__COURTS__:')) : [];
+        const base = Array.isArray(turf.amenities)
+          ? turf.amenities.filter(a => typeof a === 'string' && !a.startsWith('__COURTS__:') && !a.startsWith('__PEAK_SLOTS__:'))
+          : [];
         if (Array.isArray(turf.courts_list) && turf.courts_list.length > 0) {
           base.push('__COURTS__:' + JSON.stringify(turf.courts_list));
+        }
+        if (Array.isArray(turf.peak_slots) && turf.peak_slots.length > 0) {
+          base.push('__PEAK_SLOTS__:' + JSON.stringify(turf.peak_slots));
         }
         return base;
       })(),
