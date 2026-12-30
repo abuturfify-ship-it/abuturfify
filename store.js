@@ -768,7 +768,18 @@ window.TurfifyStore = {
           },
           body: JSON.stringify(retryPayload)
         });
-        if (!retryRes.ok) {
+        if (retryRes.ok && registration_cert_file) {
+          // Try patching registration_cert_file separately so it doesn't compete with turf photos in one POST
+          await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/turfs?id=eq.${encodeURIComponent(String(turf.id))}`, {
+            method: 'PATCH',
+            headers: {
+              'apikey': TURFIFY_SUPABASE_CONFIG.ANON_KEY,
+              'Authorization': 'Bearer ' + TURFIFY_SUPABASE_CONFIG.ANON_KEY,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ registration_cert_file })
+          }).catch(() => {});
+        } else if (!retryRes.ok) {
           const { registration_cert_number, registration_authority, peak_price, weekend_premium, ...minimalPayload } = retryPayload;
           await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/turfs`, {
             method: 'POST',

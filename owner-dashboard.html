@@ -4767,8 +4767,13 @@
           if (!file) return;
           ownerCertFileName = file.name;
           if (file.type && file.type.startsWith('image/')) {
-            ownerCertDataUrl = await compressImage(file, 800, 0.65);
+            ownerCertDataUrl = await compressImage(file, 700, 0.6);
           } else {
+            if (file.size && file.size > 1.5 * 1024 * 1024) {
+              showToast('⚠️ Certificate PDF is over 1.5 MB. Please upload a smaller PDF or an image/screenshot.');
+              certFileInput.value = '';
+              return;
+            }
             ownerCertDataUrl = await new Promise((resolve) => {
               const r = new FileReader();
               r.onload = (ev) => resolve(ev.target.result || '');
