@@ -84,6 +84,7 @@ async function fetchSupabaseBookingsAndTurfs() {
         const localOnly = local.filter(b => !sbIds.has(String(b.id)));
         const merged = [...sbBookings, ...localOnly];
         // Write merged list back to localStorage so all getBookings() calls use it
+        window._adminCachedBookings = merged;
         try {
           localStorage.setItem('turfify_bookings', JSON.stringify(merged));
         } catch (e) {}
@@ -101,9 +102,19 @@ async function fetchSupabaseBookingsAndTurfs() {
         const sbIds = new Set(sbTurfs.map(t => String(t.id)));
         const localOnly = local.filter(t => !sbIds.has(String(t.id)));
         const merged = [...sbTurfs, ...localOnly];
+        window._adminCachedTurfs = merged;
         try {
           localStorage.setItem('turfify_turfs', JSON.stringify(merged));
-        } catch (e) {}
+        } catch (e) {
+          try {
+            const slim = merged.map(t => ({
+              ...t,
+              registration_cert_file: '',
+              images: Array.isArray(t.images) ? t.images.slice(0, 1) : []
+            }));
+            localStorage.setItem('turfify_turfs', JSON.stringify(slim));
+          } catch (e2) {}
+        }
         renderTurfsList();
         renderApprovalsQueue(currentApprovalsFilter);
         renderKPIs();
@@ -117,10 +128,38 @@ async function fetchSupabaseBookingsAndTurfs() {
 
 // ─── TurfifyStore accessors ──────────────────────────────────────────────────
 function getLiveBookings() {
+  if (Array.isArray(window._adminCachedBookings) && window._adminCachedBookings.length > 0) {
+    return window._adminCachedBookings;
+  }
   return window.TurfifyStore ? window.TurfifyStore.getBookings() : [];
 }
 
 function getLiveTurfs() {
+  if (Array.isArray(window._adminCachedTurfs) && window._adminCachedTurfs.length > 0) {
+    return window._adminCachedTurfs.map(t => {
+      const rawAmenities = Array.isArray(t.amenities) ? t.amenities : [];
+      let parsedCourts = Array.isArray(t.courts_list) && t.courts_list.length > 0 ? t.courts_list : null;
+      const cleanAmenities = [];
+      rawAmenities.forEach(a => {
+        if (typeof a === 'string' && a.startsWith('__COURTS__:')) {
+          if (!parsedCourts) {
+            try {
+              const arr = JSON.parse(a.slice('__COURTS__:'.length));
+              if (Array.isArray(arr) && arr.length > 0) parsedCourts = arr;
+            } catch (e) {}
+          }
+        } else if (!(typeof a === 'string' && a.startsWith('__PEAK_SLOTS__:'))) {
+          cleanAmenities.push(a);
+        }
+      });
+      return {
+        ...t,
+        amenities: cleanAmenities,
+        courts_list: parsedCourts || undefined,
+        courts_count: parsedCourts ? parsedCourts.length : (parseInt(t.courts_count || t.courts, 10) || 1)
+      };
+    });
+  }
   return window.TurfifyStore ? window.TurfifyStore.getTurfs() : [];
 }
 
@@ -2014,6 +2053,13 @@ function getAllApprovalApplications() {
   }
 
   // Also read registered live turfs
+  if (Array.isArray(window._adminCachedTurfs)) {
+    const ct = window._adminCachedTurfs.find(x => String(x.id) === String(facilityId));
+    if (ct) {
+      ct.verification_status = 'Rejected';
+      ct.rejection_reason = reason;
+    }
+  }
   const liveTurfs = getLiveTurfs();
   let verifications = {};
   try {
@@ -2201,8 +2247,22 @@ window.adminApproveFacility = async function(facilityId) {
   }
   if (facility) {
     facility.verification_status = 'Approved';
-    const liveTurfs = getLiveTurfs();
+    if (Array.isArray(window._adminCachedTurfs)) {
+    const ct = window._adminCachedTurfs.find(x => String(x.id) === String(facilityId));
+    if (ct) {
+      ct.verification_status = 'Rejected';
+      ct.rejection_reason = reason;
+    }
+  }
+  const liveTurfs = getLiveTurfs();
     const existingIndex = liveTurfs.findIndex(t => String(t.id) === String(facilityId));
+    if (Array.isArray(window._adminCachedTurfs)) {
+      const ci = window._adminCachedTurfs.findIndex(t => String(t.id) === String(facilityId));
+      if (ci >= 0) {
+        window._adminCachedTurfs[ci].verification_status = 'Approved';
+        window._adminCachedTurfs[ci].status = 'Approved';
+      }
+    }
     if (existingIndex >= 0) {
       liveTurfs[existingIndex].verification_status = 'Approved';
       liveTurfs[existingIndex].status = 'Approved';
@@ -2294,6 +2354,13 @@ window.adminRejectFacility = async function(facilityId) {
   // If in live turfs, mark rejected & sync to Supabase
   if (window.TurfifyStore && typeof window.TurfifyStore.updateTurfVerification === 'function') {
     await window.TurfifyStore.updateTurfVerification(facilityId, 'Rejected', reason);
+  }
+  if (Array.isArray(window._adminCachedTurfs)) {
+    const ct = window._adminCachedTurfs.find(x => String(x.id) === String(facilityId));
+    if (ct) {
+      ct.verification_status = 'Rejected';
+      ct.rejection_reason = reason;
+    }
   }
   const liveTurfs = getLiveTurfs();
   const t = liveTurfs.find(x => String(x.id) === String(facilityId));
