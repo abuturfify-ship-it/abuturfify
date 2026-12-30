@@ -1312,12 +1312,23 @@
       }
     }
 
+    let profileRow = null;
     try {
-      const { data } = await sb.from('profiles').select('role, full_name, email, phone').eq('id', uid).maybeSingle();
-      if (data?.role && explicitGoogleRole !== 'owner') role = data.role;
-      if (data?.full_name && (!userName || userName === 'Player' || userName === 'Turf Owner')) userName = data.full_name;
-      if (data?.email && !userEmail) userEmail = data.email;
-      if (data?.phone && !userPhone) userPhone = data.phone;
+      if (uid) {
+        const { data } = await sb.from('profiles').select('role, full_name, email, phone').eq('id', uid).maybeSingle();
+        if (data) profileRow = data;
+      }
+      if (!profileRow && userEmail) {
+        const { data } = await sb.from('profiles').select('role, full_name, email, phone').ilike('email', userEmail).maybeSingle();
+        if (data) profileRow = data;
+      }
+      if (profileRow) {
+        hasSavedMatch = true;
+        if (profileRow.role) role = profileRow.role;
+        if (profileRow.full_name && (!userName || userName === 'Player' || userName === 'Turf Owner')) userName = profileRow.full_name;
+        if (profileRow.email && !userEmail) userEmail = profileRow.email;
+        if (profileRow.phone && !userPhone) userPhone = profileRow.phone;
+      }
     } catch (e) {
       console.warn('Profile fetch note:', e);
     }
@@ -1326,7 +1337,7 @@
     const isRoleConfirmed = typeof userOrId === 'object' && userOrId !== null && userOrId.user_metadata?.role_confirmed === true;
 
     // For brand-new Google users who haven't selected Player vs Turf Owner yet, ask them before redirecting
-    if (isGoogleProvider && !isRoleConfirmed && !explicitGoogleRole && !hasSavedMatch) {
+    if (isGoogleProvider && !isRoleConfirmed && !explicitGoogleRole && !hasSavedMatch && !profileRow?.role) {
       window._pendingGoogleRoleUser = { uid, userName, userEmail, userPhone };
       const emailEl = document.getElementById('google-role-email');
       if (emailEl) emailEl.textContent = userEmail || userName || 'your Google account';
@@ -1334,7 +1345,8 @@
       return;
     }
 
-    if (explicitGoogleRole === 'owner' || explicitGoogleRole === 'player') {
+    // Only apply explicitGoogleRole if no existing profile role is already saved in DB
+    if (!profileRow?.role && (explicitGoogleRole === 'owner' || explicitGoogleRole === 'player')) {
       role = explicitGoogleRole;
       if (uid) {
         try {
@@ -1813,7 +1825,11 @@
       let userRole = (authUser.user_metadata?.role || 'player').toLowerCase();
       let fullName = authUser.user_metadata?.full_name || email.split('@')[0];
       try {
-        const { data: prof } = await sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
+        let { data: prof } = await sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
+        if (!prof && email) {
+          const byEmail = await sb.from('profiles').select('*').ilike('email', email).maybeSingle();
+          prof = byEmail.data;
+        }
         if (prof) {
           if (prof.role) userRole = prof.role.toLowerCase();
           if (prof.full_name) fullName = prof.full_name;
