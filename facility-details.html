@@ -911,7 +911,12 @@
         const tFmt = t.dimensions || t.capacity || t.format || '11v11';
         const tSurf = t.surface || t.surface_type || 'FIFA Approved Synthetic Grass';
         const tEnv = t.environment || t.env || 'Outdoor';
-        const tCount = Math.max(1, parseInt(t.courts_count || t.courts, 10) || 1);
+        let tCount = parseInt(t.courts_count || t.courts, 10) || 0;
+        if (!tCount && typeof t.dimensions === 'string') {
+          const m = t.dimensions.match(/^(\d+)\s*Courts?/i);
+          if (m) tCount = parseInt(m[1], 10);
+        }
+        tCount = Math.max(1, tCount || 1);
         const list = [];
         if (Array.isArray(t.courts_list) && t.courts_list.length > 0) {
           t.courts_list.forEach((c, i) => {

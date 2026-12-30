@@ -906,7 +906,12 @@ function renderAdminCourtsSummary(t) {
       </div>
     `;
   }
-  const cnt = parseInt(t.courts_count || t.courts, 10) || 1;
+  let cnt = parseInt(t.courts_count || t.courts, 10) || 0;
+  if (!cnt && typeof t.dimensions === 'string') {
+    const m = t.dimensions.match(/^(\d+)\s*Courts?/i);
+    if (m) cnt = parseInt(m[1], 10);
+  }
+  cnt = cnt || 1;
   if (cnt > 1 || t.environment) {
     return `<div style="font-size:0.75rem;color:#475569;margin-top:4px;">🏟️ ${cnt} Court${cnt > 1 ? 's' : ''} • ${t.environment || 'Outdoor'}</div>`;
   }

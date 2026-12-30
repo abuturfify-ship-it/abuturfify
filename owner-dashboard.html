@@ -3568,7 +3568,12 @@
     function getCourtsForTurf(turf) {
       if (!turf) return [];
       if (Array.isArray(turf.courts_list) && turf.courts_list.length > 0) return turf.courts_list;
-      const count = Math.max(1, parseInt(turf.courts_count || turf.courts, 10) || 1);
+      let count = parseInt(turf.courts_count || turf.courts, 10) || 0;
+      if (!count && typeof turf.dimensions === 'string') {
+        const m = turf.dimensions.match(/^(\d+)\s*Courts?/i);
+        if (m) count = parseInt(m[1], 10);
+      }
+      count = Math.max(1, count || 1);
       const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
       const arr = [];
       for (let i = 0; i < count; i++) {

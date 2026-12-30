@@ -310,7 +310,18 @@ window.TurfifyStore = {
                 environment: String(lt.environment || 'outdoor'),
                 image: String(lt.image || ''),
                 images: Array.isArray(lt.images) && lt.images.length > 0 ? lt.images : [lt.image].filter(Boolean),
-                amenities: Array.isArray(lt.amenities) ? lt.amenities : [],
+                amenities: (() => {
+                  const base = Array.isArray(lt.amenities)
+                    ? lt.amenities.filter(a => typeof a === 'string' && !a.startsWith('__COURTS__:') && !a.startsWith('__PEAK_SLOTS__:'))
+                    : [];
+                  if (Array.isArray(lt.courts_list) && lt.courts_list.length > 0) {
+                    base.push('__COURTS__:' + JSON.stringify(lt.courts_list));
+                  }
+                  if (Array.isArray(lt.peak_slots) && lt.peak_slots.length > 0) {
+                    base.push('__PEAK_SLOTS__:' + JSON.stringify(lt.peak_slots));
+                  }
+                  return base;
+                })(),
                 operating_slots: Array.isArray(lt.operating_slots) ? lt.operating_slots : [],
                 peak_price: (lt.peak_price || lt.peak_rate) ? parseInt(lt.peak_price || lt.peak_rate, 10) : null,
                 registration_cert_number: String(lt.registration_cert_number || ''),
