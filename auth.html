@@ -1326,10 +1326,20 @@
       console.warn('Profile fetch note:', e);
     }
 
-    const isGoogleProvider = typeof userOrId === 'object' && userOrId !== null && userOrId.app_metadata?.provider === 'google';
+    const isGoogleProvider = typeof userOrId === 'object' && userOrId !== null && (
+      userOrId.app_metadata?.provider === 'google' ||
+      (Array.isArray(userOrId.app_metadata?.providers) && userOrId.app_metadata.providers.includes('google') && !userOrId.app_metadata.providers.includes('email'))
+    );
+    const hasCompletedFormSignup = typeof userOrId === 'object' && userOrId !== null && (
+      userOrId.user_metadata?.signup_completed === true ||
+      userOrId.user_metadata?.role === 'owner' ||
+      userOrId.user_metadata?.role === 'player' ||
+      (Array.isArray(userOrId.app_metadata?.providers) && userOrId.app_metadata.providers.includes('email')) ||
+      !!(profileRow?.phone && String(profileRow.phone).trim().length > 0)
+    );
 
-    // Google Sign-In is ONLY allowed for users who already completed Sign Up (have a saved profile in DB)
-    if (isGoogleProvider && !profileRow?.role) {
+    // Google Sign-In is ONLY allowed for users who already completed Sign Up (block auto-created Google-only profiles)
+    if (isGoogleProvider && !hasCompletedFormSignup) {
       try { await sb.auth.signOut(); } catch (e) {}
       switchView('signup');
       showErr('signup', 'No account found for ' + (userEmail || 'this Google email') + '. Please fill in your details to Sign Up first.');
@@ -1926,7 +1936,7 @@
     try {
       const { data, error } = await sb.auth.signUp({
         email, password: pass,
-        options: { data: { full_name: name, role, phone } }
+        options: { data: { full_name: name, role, phone, signup_completed: true } }
       });
       if (error) {
         if (error.message.includes('already registered')) {
