@@ -1942,7 +1942,12 @@
         if (error.message.includes('already registered')) {
           const deletedLocally = JSON.parse(localStorage.getItem('turfify_deleted_users') || '[]');
           const wasDeleted = deletedLocally.some(d => d.toLowerCase() === email.toLowerCase());
-          if (!wasDeleted) {
+          let hasActiveProfile = false;
+          try {
+            const { data: ep } = await sb.from('profiles').select('id, phone').ilike('email', email).maybeSingle();
+            if (ep && ep.phone) hasActiveProfile = true;
+          } catch (e) {}
+          if (!wasDeleted && hasActiveProfile) {
             setLoading(btn, false);
             showErr('signup', 'An account with this email already exists. Please sign in.');
             return;
@@ -1952,9 +1957,16 @@
       } else if (data?.user) {
         // Note: When Confirm Email is ON and user already exists, Supabase returns identities: []
         if (Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-          setLoading(btn, false);
-          showErr('signup', 'An account with this email already exists. Please sign in.');
-          return;
+          let hasActiveProfile = false;
+          try {
+            const { data: ep } = await sb.from('profiles').select('id, phone').ilike('email', email).maybeSingle();
+            if (ep && ep.phone) hasActiveProfile = true;
+          } catch (e) {}
+          if (hasActiveProfile) {
+            setLoading(btn, false);
+            showErr('signup', 'An account with this email already exists. Please sign in.');
+            return;
+          }
         }
         supabaseUserId = data.user.id;
       }
