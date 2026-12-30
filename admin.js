@@ -2246,7 +2246,9 @@ window.adminApproveFacility = async function(facilityId) {
     status: 'Approved',
     verified_at: new Date().toISOString()
   };
-  localStorage.setItem('turfify_facility_verifications', JSON.stringify(verifications));
+  try {
+    localStorage.setItem('turfify_facility_verifications', JSON.stringify(verifications));
+  } catch(e) {}
 
   // 2. Find application details
   const all = getAllApprovalApplications();
@@ -2339,7 +2341,9 @@ window.adminApproveFacility = async function(facilityId) {
 };
 
 window.adminRejectFacility = async function(facilityId) {
-  const reason = prompt('Enter rejection reason for this venue application:', 'Missing safety certification or business registration document.') || 'Application criteria not met';
+  const promptVal = prompt('Enter rejection reason for this venue application:', 'Missing safety certification or business registration document.');
+  if (promptVal === null) return;
+  const reason = promptVal.trim() || 'Application criteria not met';
 
   let verifications = {};
   try {
@@ -2350,7 +2354,9 @@ window.adminRejectFacility = async function(facilityId) {
     rejection_reason: reason,
     rejected_at: new Date().toISOString()
   };
-  localStorage.setItem('turfify_facility_verifications', JSON.stringify(verifications));
+  try {
+    localStorage.setItem('turfify_facility_verifications', JSON.stringify(verifications));
+  } catch(e) {}
 
   const all = getAllApprovalApplications();
   const facility = all.find(f => String(f.id) === String(facilityId));
