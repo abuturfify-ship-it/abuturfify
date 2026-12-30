@@ -1371,7 +1371,18 @@
         const hasPeakRate = !!(turf.peak_price || turf.peak_rate);
         if (!hasPeakRate) return false;
         if (Array.isArray(turf.peak_slots) && turf.peak_slots.length > 0) {
-          return turf.peak_slots.includes(slotLabel);
+          const targetMin = parseSlotStartMinutes(slotLabel);
+          return turf.peak_slots.some(ps => {
+            if (ps === slotLabel) return true;
+            // Owner wizard stores "08:00 - 09:00 PM" whereas ALL_HOURS uses "08:00 PM - 09:00 PM"
+            const parts = String(ps).split(' - ');
+            let startStr = parts[0].trim();
+            if (!/(AM|PM)/i.test(startStr) && parts[1]) {
+              const apMatch = parts[1].match(/(AM|PM)/i);
+              if (apMatch) startStr += ' ' + apMatch[1].toUpperCase();
+            }
+            return parseSlotStartMinutes(startStr) === targetMin;
+          });
         }
         // Fallback peak night slots: 7 PM - 11 PM when peak_price is set
         const peakStarts = ['07:00 PM', '08:00 PM', '09:00 PM', '10:00 PM', '7:00 PM', '8:00 PM', '9:00 PM', '10:00 PM'];
