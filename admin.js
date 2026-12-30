@@ -152,11 +152,16 @@ function getLiveTurfs() {
           cleanAmenities.push(a);
         }
       });
+      let fallbackCnt = parseInt(t.courts_count || t.courts, 10) || 0;
+      if (!fallbackCnt && typeof t.dimensions === 'string') {
+        const m = t.dimensions.match(/^(\d+)\s*Courts?/i);
+        if (m) fallbackCnt = parseInt(m[1], 10);
+      }
       return {
         ...t,
         amenities: cleanAmenities,
         courts_list: parsedCourts || undefined,
-        courts_count: parsedCourts ? parsedCourts.length : (parseInt(t.courts_count || t.courts, 10) || 1)
+        courts_count: parsedCourts ? parsedCourts.length : (fallbackCnt || 1)
       };
     });
   }

@@ -600,7 +600,12 @@ window.TurfifyStore = {
 
         const fmt = t.dimensions || t.capacity || t.format || '11v11';
         const env = t.environment || t.env || 'Outdoor';
-        const crts = parsedCourts ? parsedCourts.length : (parseInt(t.courts_count || t.courts, 10) || 1);
+        let fallbackCrts = parseInt(t.courts_count || t.courts, 10) || 0;
+        if (!fallbackCrts && typeof fmt === 'string') {
+          const m = fmt.match(/^(\d+)\s*Courts?/i);
+          if (m) fallbackCrts = parseInt(m[1], 10);
+        }
+        const crts = parsedCourts ? parsedCourts.length : (fallbackCrts || 1);
         const surf = t.surface || t.surface_type || 'Artificial Turf';
         return {
           ...t,
