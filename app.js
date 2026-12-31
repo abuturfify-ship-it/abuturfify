@@ -1578,6 +1578,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const date = document.getElementById('booking-date').value || new Date().toISOString().split('T')[0];
     
     const curUser = (window.TurfifyStore && window.TurfifyStore.getCurrentUser()) || {};
+    if ((curUser.role || '').toLowerCase() === 'owner') {
+      showToast('🏟️ Owner accounts cannot book slots as a player. Use a Player account or Add Walk-In in Owner Dashboard.');
+      return;
+    }
     const inputName = document.getElementById('booking-player-name')?.value.trim();
     const inputPhone = document.getElementById('booking-player-phone')?.value.trim();
     const finalPlayerName = inputName || curUser.name || 'Player Guest';

@@ -1560,6 +1560,10 @@
         }
         const curUser = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null;
         const isAuthenticated = !!(curUser && (curUser.is_authenticated || curUser.role || curUser.id));
+        if (isAuthenticated && (curUser.role || '').toLowerCase() === 'owner') {
+          showToast('🏟️ Owner accounts cannot book slots as a player. Use a Player account or Add Walk-In in Owner Dashboard.');
+          return;
+        }
         const slotPrice = getSlotPrice(selectedSlot.label);
         const turfAddress = turf.location || (turf.city ? `${turf.city}, Tamil Nadu` : 'Tamil Nadu, India');
 
