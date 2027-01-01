@@ -1807,10 +1807,6 @@
         </div>
 
         <a href="javascript:void(0)" id="btn-owner-logout" onclick="window.handleOwnerLogout(event)" class="btn-logout-pill" style="flex-shrink:0;">Logout</a>
-        <button type="button" id="btn-owner-delete-account" onclick="window.handleOwnerDeleteAccount(event)" class="btn-delete-acc-pill" title="Permanently delete your account" style="flex-shrink:0;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-          Delete Account
-        </button>
 
         <!-- Hamburger button for mobile -->
         <button class="btn-mobile-hamburger" id="btn-mobile-menu" aria-label="Open Menu">
@@ -1844,8 +1840,7 @@
       <li><a href="javascript:void(0)" onclick="window.closeDrawer(); document.getElementById('btn-open-add-turf')?.click();" style="color:#059669; font-weight:700;">+ Add New Turf</a></li>
     </ul>
     <div class="mobile-nav-auth" style="padding: 16px 0; border-top: 1px solid #E2E8F0; margin-top: 16px;">
-      <button type="button" class="btn-logout-pill" onclick="window.handleOwnerLogout(event)" style="width:100%; justify-content:center; height:38px; font-size:0.85rem; margin-bottom:8px;">🚪 Logout</button>
-      <button type="button" class="btn-delete-acc-pill" onclick="window.handleOwnerDeleteAccount(event)" style="width:100%; justify-content:center; height:36px; font-size:0.8rem;">🗑️ Delete Account</button>
+      <button type="button" class="btn-logout-pill" onclick="window.handleOwnerLogout(event)" style="width:100%; justify-content:center; height:38px; font-size:0.85rem;">🚪 Logout</button>
     </div>
   </nav>
 
@@ -2826,6 +2821,44 @@
               <input type="number" id="fm-c-rate" class="form-control" min="100" placeholder="1200">
             </div>
           </div>
+
+          <!-- Operating Time Slots for this Court -->
+          <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed #A7F3D0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <label class="form-label" style="font-size: 0.76rem; font-weight: 800; color: #065F46; margin: 0;">Operating Time Slots *</label>
+              <div style="display:flex; gap:6px;">
+                <button type="button" onclick="window.fmSelectAllSlots(true)" style="font-size:0.7rem;padding:4px 10px;background:#ECFDF5;color:#047857;border:1px solid #A7F3D0;font-weight:700;border-radius:6px;cursor:pointer;">✓ Enable All</button>
+                <button type="button" onclick="window.fmSelectAllSlots(false)" style="font-size:0.7rem;padding:4px 10px;background:#FFFFFF;color:#64748B;border:1px solid #CBD5E1;font-weight:600;border-radius:6px;cursor:pointer;">✕ Clear</button>
+              </div>
+            </div>
+            <div id="fm-c-slots-grid" class="amenities-toggle-grid" style="grid-template-columns:repeat(auto-fill,minmax(125px,1fr)); gap:6px;"></div>
+          </div>
+
+          <!-- Separate Peak Hours Pricing for this Court -->
+          <div style="margin-top: 12px; padding: 12px; background: #FFF7ED; border: 1.5px solid #FED7AA; border-radius: 10px;">
+            <label style="display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; margin:0;">
+              <span style="font-size:0.8rem; font-weight:800; color:#9A3412;">⚡ Enable Separate Peak Hours Rate</span>
+              <input type="checkbox" id="fm-c-peak-enable" onchange="document.getElementById('fm-c-peak-body').style.display = this.checked ? 'block' : 'none';" style="width:17px;height:17px;accent-color:#EA580C;cursor:pointer;">
+            </label>
+            <div id="fm-c-peak-body" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #FDBA74;">
+              <div style="margin-bottom:8px;">
+                <label class="form-label" style="font-size:0.74rem; font-weight:700; color:#9A3412;">Peak Hour Rate (₹/hr) *</label>
+                <input type="number" id="fm-c-peak-rate" class="form-control" min="100" placeholder="e.g. 1650" style="max-width:200px; font-weight:700;">
+              </div>
+              <label class="form-label" style="font-size:0.74rem; font-weight:700; color:#9A3412; margin-bottom:5px;">Select Peak Hour Slots</label>
+              <div id="fm-c-peak-slots-grid" class="amenities-toggle-grid" style="grid-template-columns:repeat(auto-fill,minmax(125px,1fr)); gap:6px;"></div>
+            </div>
+          </div>
+
+          <!-- Court Photos (Max 3) -->
+          <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #A7F3D0; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;background:#FFFFFF;border:1px solid #CBD5E1;color:#334155;font-size:0.74rem;font-weight:700;cursor:pointer;">
+              <span>📷 Upload Court Photos (Max 3)</span>
+              <input type="file" id="fm-c-photo-input" accept="image/*" multiple style="display:none;">
+            </label>
+            <div id="fm-c-photos-preview" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"></div>
+          </div>
+
           <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px;">
             <button type="button" onclick="window.cancelCourtInlineForm()" style="padding: 7px 14px; border-radius: 8px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475569; font-weight: 700; font-size: 0.78rem; cursor: pointer;">Cancel</button>
             <button type="button" onclick="window.saveCourtInlineForm()" style="padding: 7px 16px; border-radius: 8px; border: none; background: #059669; color: #FFFFFF; font-weight: 800; font-size: 0.78rem; cursor: pointer;">Save Court ✓</button>
@@ -3658,6 +3691,95 @@
       document.getElementById('modal-owner-facility-manager')?.classList.remove('active');
     };
 
+    const FM_ALL_SLOTS = [
+      '06:00 - 07:00 AM', '07:00 - 08:00 AM', '08:00 - 09:00 AM', '09:00 - 10:00 AM',
+      '10:00 - 11:00 AM', '11:00 AM - 12:00 PM', '12:00 - 01:00 PM', '01:00 - 02:00 PM',
+      '02:00 - 03:00 PM', '03:00 - 04:00 PM', '04:00 - 05:00 PM', '05:00 - 06:00 PM',
+      '06:00 - 07:00 PM', '07:00 - 08:00 PM', '08:00 - 09:00 PM', '09:00 - 10:00 PM',
+      '10:00 - 11:00 PM'
+    ];
+    const FM_PEAK_SLOTS = [
+      '06:00 - 07:00 AM', '07:00 - 08:00 AM', '08:00 - 09:00 AM', '05:00 - 06:00 PM',
+      '06:00 - 07:00 PM', '07:00 - 08:00 PM', '08:00 - 09:00 PM', '09:00 - 10:00 PM',
+      '10:00 - 11:00 PM'
+    ];
+    let fmCourtImages = [];
+
+    function renderFmCourtSlotsAndPhotos(selectedSlots, peakEnabled, peakRate, selectedPeakSlots, images) {
+      const sGrid = document.getElementById('fm-c-slots-grid');
+      if (sGrid) {
+        const activeSet = new Set(Array.isArray(selectedSlots) && selectedSlots.length ? selectedSlots : FM_ALL_SLOTS);
+        sGrid.innerHTML = FM_ALL_SLOTS.map(sl =>
+          `<button type="button" class="amenity-toggle-btn ${activeSet.has(sl) ? 'selected' : ''}" data-fm-slot="${sl}" onclick="this.classList.toggle('selected')" style="font-size:0.72rem;padding:6px 4px;">${sl.replace(' - ', '-')}</button>`
+        ).join('');
+      }
+      const pChk = document.getElementById('fm-c-peak-enable');
+      const pBody = document.getElementById('fm-c-peak-body');
+      const pRateEl = document.getElementById('fm-c-peak-rate');
+      if (pChk) pChk.checked = !!peakEnabled;
+      if (pBody) pBody.style.display = peakEnabled ? 'block' : 'none';
+      if (pRateEl) pRateEl.value = peakRate || '';
+      const pGrid = document.getElementById('fm-c-peak-slots-grid');
+      if (pGrid) {
+        const pSet = new Set(Array.isArray(selectedPeakSlots) && selectedPeakSlots.length ? selectedPeakSlots : ['06:00 - 07:00 PM', '07:00 - 08:00 PM', '08:00 - 09:00 PM', '09:00 - 10:00 PM']);
+        pGrid.innerHTML = FM_PEAK_SLOTS.map(sl =>
+          `<button type="button" class="amenity-toggle-btn ${pSet.has(sl) ? 'selected' : ''}" data-fm-peak-slot="${sl}" onclick="this.classList.toggle('selected')" style="font-size:0.72rem;padding:6px 4px;">${sl.replace(' - ', '-')}</button>`
+        ).join('');
+      }
+      fmCourtImages = Array.isArray(images) ? images.slice(0, 3) : [];
+      window.renderFmCourtPhotosPreview();
+    }
+
+    window.renderFmCourtPhotosPreview = function() {
+      const prev = document.getElementById('fm-c-photos-preview');
+      if (!prev) return;
+      if (!fmCourtImages.length) {
+        prev.innerHTML = '<span style="font-size:0.72rem;color:#94A3B8;">No court-specific photos yet</span>';
+        return;
+      }
+      prev.innerHTML = fmCourtImages.map((src, i) => `
+        <div style="position:relative;width:44px;height:44px;border-radius:7px;overflow:hidden;border:1px solid #CBD5E1;">
+          <img src="${src}" style="width:100%;height:100%;object-fit:cover;">
+          <button type="button" onclick="fmCourtImages.splice(${i},1); window.renderFmCourtPhotosPreview();" style="position:absolute;top:1px;right:1px;width:15px;height:15px;border-radius:50%;background:rgba(15,23,42,0.8);color:#fff;border:none;font-size:9px;line-height:1;cursor:pointer;padding:0;">×</button>
+        </div>
+      `).join('');
+    };
+
+    window.fmSelectAllSlots = function(enable) {
+      document.querySelectorAll('#fm-c-slots-grid .amenity-toggle-btn').forEach(b => b.classList.toggle('selected', !!enable));
+    };
+
+    document.getElementById('fm-c-photo-input')?.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        if (fmCourtImages.length >= 3) break;
+        try {
+          const dataUrl = await new Promise((resolve) => {
+            const r = new FileReader();
+            r.onload = (ev) => {
+              const img = new Image();
+              img.onload = () => {
+                const maxW = 640;
+                let w = img.width, h = img.height;
+                if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+                const c = document.createElement('canvas');
+                c.width = w; c.height = h;
+                c.getContext('2d').drawImage(img, 0, 0, w, h);
+                resolve(c.toDataURL('image/jpeg', 0.65));
+              };
+              img.onerror = () => resolve(ev.target.result);
+              img.src = ev.target.result;
+            };
+            r.onerror = () => resolve('');
+            r.readAsDataURL(file);
+          });
+          if (dataUrl) fmCourtImages.push(dataUrl);
+        } catch (err) {}
+      }
+      window.renderFmCourtPhotosPreview();
+      e.target.value = '';
+    });
+
     window.openAddCourtInlineForm = function() {
       const ed = document.getElementById('fm-court-editor');
       if (!ed) return;
@@ -3669,6 +3791,7 @@
       document.getElementById('fm-c-surface').value = 'Artificial Turf';
       document.getElementById('fm-c-format').value = '7v7';
       document.getElementById('fm-c-rate').value = '1200';
+      renderFmCourtSlotsAndPhotos(FM_ALL_SLOTS, false, '', [], []);
       ed.style.display = 'block';
     };
 
@@ -3687,6 +3810,11 @@
       document.getElementById('fm-c-surface').value = c.surface || 'Artificial Turf';
       document.getElementById('fm-c-format').value = c.format || '7v7';
       document.getElementById('fm-c-rate').value = c.price_per_hour || turf.price_per_hour || 1200;
+      const cSlots = (Array.isArray(c.operating_slots) && c.operating_slots.length) ? c.operating_slots : (Array.isArray(turf.operating_slots) && turf.operating_slots.length ? turf.operating_slots : FM_ALL_SLOTS);
+      const cPeakPrice = c.peak_price || '';
+      const cPeakEnabled = !!(c.peak_price && parseInt(c.peak_price, 10) >= 100);
+      const cPeakSlots = Array.isArray(c.peak_slots) && c.peak_slots.length ? c.peak_slots : (Array.isArray(turf.peak_slots) ? turf.peak_slots : []);
+      renderFmCourtSlotsAndPhotos(cSlots, cPeakEnabled, cPeakPrice, cPeakSlots, c.images || []);
       document.getElementById('fm-court-editor').style.display = 'block';
     };
 
@@ -3723,6 +3851,15 @@
       if (!name) { alert('Please enter a court name.'); return; }
       if (!rate || rate < 100) { alert('Please enter a valid rate (min ₹100).'); return; }
 
+      const selectedSlots = Array.from(document.querySelectorAll('#fm-c-slots-grid .amenity-toggle-btn.selected')).map(b => b.dataset.fmSlot);
+      if (selectedSlots.length === 0) { alert('Please enable at least 1 operating time slot for this court.'); return; }
+      const peakEnabled = !!document.getElementById('fm-c-peak-enable')?.checked;
+      const peakRate = peakEnabled ? parseInt(document.getElementById('fm-c-peak-rate')?.value, 10) : null;
+      if (peakEnabled && (!peakRate || peakRate < 100)) { alert('Please enter a valid Peak Hour Rate (min ₹100).'); return; }
+      const peakSlots = peakEnabled
+        ? Array.from(document.querySelectorAll('#fm-c-peak-slots-grid .amenity-toggle-btn.selected')).map(b => b.dataset.fmPeakSlot)
+        : [];
+
       const courts = getCourtsForTurf(turf).map(c => ({ ...c }));
       const idx = parseInt(document.getElementById('fm-edit-idx').value, 10);
       const courtObj = {
@@ -3733,7 +3870,10 @@
         surface: document.getElementById('fm-c-surface').value,
         format: document.getElementById('fm-c-format').value.trim() || 'Full Court',
         price_per_hour: rate,
-        images: (idx >= 0 && Array.isArray(courts[idx]?.images)) ? courts[idx].images : []
+        operating_slots: selectedSlots,
+        peak_price: peakRate,
+        peak_slots: peakSlots,
+        images: fmCourtImages.slice(0, 3)
       };
       if (idx >= 0 && idx < courts.length) courts[idx] = courtObj;
       else courts.push(courtObj);
@@ -4110,9 +4250,8 @@
             <td>
               ${b.status !== 'Cancelled' ?
                 `<button type="button" class="btn-mini-action" onclick="window.ownerCancelBooking('${b.id}')" style="color:#DC2626; border-color:#FCA5A5; background:#FEF2F2; font-weight:700; cursor:pointer;" title="Cancel this booking">Cancel</button>` :
-                `<span style="font-size:0.75rem; color:var(--slate-400);"></span>`
+                `<span style="font-size:0.75rem; color:var(--slate-400);">—</span>`
               }
-              <button type="button" class="btn-mini-action" onclick="window.ownerDeleteBooking('${b.id}')" style="color:#7C3AED;border-color:#DDD6FE;background:#F5F3FF;margin-top:4px;cursor:pointer;" title="Delete this booking record">&#x1F5D1; 🗑️ Delete</button>
             </td>
           `;
           ledgerBody.appendChild(tr);

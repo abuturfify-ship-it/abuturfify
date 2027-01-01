@@ -1098,15 +1098,30 @@
         year: today.getFullYear()
       };
 
-      // Native date input min value & initial value
+      const maxBookingDate = new Date(today);
+      maxBookingDate.setDate(maxBookingDate.getDate() + 30);
+      maxBookingDate.setHours(0, 0, 0, 0);
+      const maxBookingIso = `${maxBookingDate.getFullYear()}-${String(maxBookingDate.getMonth() + 1).padStart(2, '0')}-${String(maxBookingDate.getDate()).padStart(2, '0')}`;
+
+      // Native date input min/max (30 days) & initial value
       const nativeDateInput = document.getElementById('calendar-native-date-input');
       if (nativeDateInput) {
         nativeDateInput.min = todayIso;
+        nativeDateInput.max = maxBookingIso;
         nativeDateInput.value = todayIso;
         nativeDateInput.addEventListener('change', (e) => {
           if (e.target.value) {
             const parts = e.target.value.split('-');
             const chosen = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+            if (chosen.getTime() > maxBookingDate.getTime()) {
+              showToast('📅 Bookings are only open for the next 30 days.');
+              setSelectedDate(maxBookingDate);
+              return;
+            }
+            if (chosen.getTime() < today.getTime()) {
+              setSelectedDate(today);
+              return;
+            }
             setSelectedDate(chosen);
           }
         });
@@ -1116,8 +1131,10 @@
       let calViewDate = new Date(today);
 
       function setSelectedDate(chosenDate) {
-        const d = new Date(chosenDate);
+        let d = new Date(chosenDate);
         d.setHours(0, 0, 0, 0);
+        if (d.getTime() < today.getTime()) d = new Date(today);
+        if (d.getTime() > maxBookingDate.getTime()) d = new Date(maxBookingDate);
 
         const diffDays = Math.round((d.getTime() - today.getTime()) / (1000 * 3600 * 24));
         const dayName = diffDays === 0 ? 'Today' : (diffDays === 1 ? 'Tmrw' : d.toLocaleDateString('en-US', { weekday: 'short' }));
@@ -1152,6 +1169,7 @@
         for (let i = 0; i < 7; i++) {
           const d = new Date(startDay);
           d.setDate(startDay.getDate() + i);
+          if (d.getTime() > maxBookingDate.getTime()) break;
           const diff = Math.round((d.getTime() - today.getTime()) / (1000 * 3600 * 24));
           const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
           stripDates.push({
@@ -1239,6 +1257,8 @@
           const cellDate = new Date(year, month, day);
           cellDate.setHours(0, 0, 0, 0);
           const isPast = (cellDate.getTime() < today.getTime());
+          const isBeyond30 = (cellDate.getTime() > maxBookingDate.getTime());
+          const isDisabledDay = isPast || isBeyond30;
           const cellIso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
           const isSelected = (cellIso === selectedDate.iso);
           const isToday = (cellIso === todayIso);
@@ -1252,7 +1272,7 @@
             bg = '#164C38';
             color = '#FFFFFF';
             border = '1.5px solid #164C38';
-          } else if (isPast) {
+          } else if (isDisabledDay) {
             bg = '#F8FAFC';
             color = '#CBD5E1';
             cursor = 'not-allowed';
@@ -1263,7 +1283,7 @@
           }
 
           gridHtml += `
-            <button type="button" class="cal-month-day-cell ${isSelected ? 'active' : ''}" data-day="${day}" data-month="${month}" data-year="${year}" style="height:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:10px; background:${bg}; color:${color}; border:${border}; font-size:0.85rem; font-weight:700; cursor:${cursor}; transition:all 0.15s ease;" ${isPast ? 'disabled' : ''}>
+            <button type="button" class="cal-month-day-cell ${isSelected ? 'active' : ''}" data-day="${day}" data-month="${month}" data-year="${year}" style="height:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:10px; background:${bg}; color:${color}; border:${border}; font-size:0.85rem; font-weight:700; cursor:${cursor}; transition:all 0.15s ease;" ${isDisabledDay ? 'disabled' : ''}>
               <span>${day}</span>
               ${isToday && !isSelected ? '<span style="font-size:0.6rem; color:#10B981; line-height:1; margin-top:1px;">Today</span>' : ''}
             </button>

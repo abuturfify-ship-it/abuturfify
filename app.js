@@ -146,11 +146,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const btnLogin = document.getElementById('btn-open-login');
       const btnReg = document.getElementById('btn-open-register');
       if (btnLogin) {
+        const targetProfile = isOwner ? 'owner-dashboard.html#settings' : 'player-dashboard.html#profile';
         btnLogin.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="color:#2563EB;">👤</span> <span>${curUser.name}</span></span> <span style="font-size:0.7rem;margin-left:2px;opacity:0.7;">▾</span>`;
-        btnLogin.title = `Go to Dashboard (${curUser.role})`;
+        btnLogin.title = isOwner ? 'Open Owner Profile & Settings' : 'Open Player Profile';
+        btnLogin.href = targetProfile;
         btnLogin.onclick = (e) => {
           e.preventDefault();
-          window.location.href = targetDashboard;
+          window.location.href = targetProfile;
         };
       }
       const btnMobileLogin = document.getElementById('btn-mobile-login');

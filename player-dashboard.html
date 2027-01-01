@@ -3231,15 +3231,6 @@
                 <label class="form-label" style="font-weight:700;">Operating City / District</label>
                 <input type="text" class="form-control" id="player-profile-city" placeholder="e.g. Chennai">
               </div>
-              <div class="form-group" style="grid-column:1 / -1;">
-                <label class="form-label" style="font-weight:700;">Favorite Primary Sport</label>
-                <select class="form-control" id="player-profile-sport">
-                  <option value="Football">⚽ Football (5v5 / 7v7 / 11v11)</option>
-                  <option value="Cricket">🏏 Box Cricket</option>
-                  <option value="Badminton">🏸 Badminton</option>
-                  <option value="Tennis">🎾 Tennis</option>
-                </select>
-              </div>
             </div>
 
             <div style="margin-top:20px; padding:12px; background:#F8FAFC; border-radius:10px; border:1px solid #E2E8F0; font-size:0.78rem; color:#64748B;">
@@ -3907,23 +3898,28 @@
         }
 
         if (window.TurfifyStore && window.TurfifyStore.deleteUser && (userId || userEmail)) {
-          window.TurfifyStore.deleteUser(userId || userEmail);
+          await window.TurfifyStore.deleteUser(userId || userEmail);
         }
 
         if (window.supabase) {
           const sb = window.supabase.createClient('https://pnfosytckyicbuhxecji.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBuZm9zeXRja3lpY2J1aHhlY2ppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyODk5MDUsImV4cCI6MjExMzg2NTkwNX0.QwxdbEbLJC9kIDH-t2Jtg2sqU5XVtyTK8C7pG-h2AFc');
           await Promise.race([
-            sb.auth.signOut(),
-            new Promise(r => setTimeout(r, 600))
+            sb.auth.signOut({ scope: 'global' }),
+            new Promise(r => setTimeout(r, 1200))
           ]).catch(() => { });
         }
       } catch (err) { }
 
-      localStorage.removeItem('turfify_current_user');
-      sessionStorage.removeItem('turfify_current_user');
+      try {
+        Object.keys(localStorage).forEach(k => {
+          if (k.startsWith('sb-') || k.includes('supabase') || k === 'turfify_current_user' || k === 'turfify_player_profile') {
+            localStorage.removeItem(k);
+          }
+        });
+      } catch (e) {}
       sessionStorage.clear();
       alert('Your account has been permanently deleted.');
-      window.location.href = 'index.html';
+      window.location.replace('index.html');
     };
 
     // Permanently delete a booking from player history
@@ -4503,12 +4499,9 @@
         }
       });
 
-      // Auto-validate on 6 digits
+      // Sanitize OTP input (user clicks Submit button to confirm cancellation)
       document.getElementById('cancel-otp-input')?.addEventListener('input', (e) => {
         e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 6);
-        if (e.target.value.length === 6) {
-          document.getElementById('btn-submit-cancel-otp')?.click();
-        }
       });
 
       // Close / Dismiss Handlers
@@ -4785,7 +4778,11 @@
           cnclBtn.style.display = 'inline-flex';
           cnclBtn.textContent = '🔄 Rebook';
           cnclBtn.className = 'btn-hero-secondary-white';
-          cnclBtn.onclick = () => window.openPlayerBookingModal(upcoming.turf_id || '');
+          cnclBtn.onclick = () => {
+            window.location.href = upcoming.turf_id
+              ? `facility-details.html?id=${encodeURIComponent(upcoming.turf_id)}`
+              : 'explore.html';
+          };
         }
       }
     }
@@ -5190,9 +5187,6 @@
       setVal('player-profile-phone', profile.phone || '');
       setVal('player-profile-email', profile.email || '');
       setVal('player-profile-city',  profile.city  || '');
-      // For select: set value then verify it matched an option
-      const sportEl = document.getElementById('player-profile-sport');
-      if (sportEl) sportEl.value = profile.preferred_sport || profile.sport || 'Football';
       const dispName = document.getElementById('profile-display-name');
       if (dispName) dispName.textContent = profile.name || 'Player Account';
       const coinsProfileEl = document.getElementById('player-profile-coins');
@@ -5215,7 +5209,6 @@
         const phone = getVal('player-profile-phone');
         const email = getVal('player-profile-email');
         const city  = getVal('player-profile-city');
-        const sport = getVal('player-profile-sport');
 
         // Helper: show toast safely regardless of scope
         const _toast = function(msg) {
@@ -5229,7 +5222,7 @@
 
         if (!name) { _toast('⚠️ Please enter your Full Name first.'); return; }
 
-        const profile = { name, phone, email, city, preferred_sport: sport || 'Football', is_authenticated: true, updated_at: new Date().toISOString() };
+        const profile = { name, phone, email, city, is_authenticated: true, updated_at: new Date().toISOString() };
 
         // Save to dedicated profile key
         localStorage.setItem('turfify_player_profile', JSON.stringify(profile));
@@ -5450,7 +5443,7 @@
         const bStatus = String(b.status || '').toLowerCase();
         if (st === 'all') return true;
         if (st === 'cancelled') return bStatus === 'cancelled';
-        if (st === 'confirmed') return bStatus === 'confirmed';
+        if (st === 'confirmed') return bStatus === 'confirmed' && !isBookingPastDate(b);
         if (st === 'upcoming') {
           return (bStatus === 'confirmed' || bStatus === 'upcoming' || bStatus === 'pending' || bStatus === 'walk-in') && !isBookingPastDate(b);
         }
@@ -5538,7 +5531,7 @@
               <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;">
                 ${displayStatus === 'Confirmed' ?
                   `<button class="btn-mini-action" onclick="window.cancelBooking('${b.id}')" style="color:#DC2626;border-color:#FECACA;background:#FEF2F2;cursor:pointer;white-space:nowrap;">Cancel</button>` :
-                  `<button class="btn-mini-action" onclick="window.openPlayerBookingModal('${b.turf_id||''}')" style="cursor:pointer;white-space:nowrap;">Rebook</button>`
+                  `<button class="btn-mini-action" onclick="window.location.href='${b.turf_id ? `facility-details.html?id=${encodeURIComponent(b.turf_id)}` : 'explore.html'}'" style="cursor:pointer;white-space:nowrap;">Rebook</button>`
                 }
                 <button class="btn-mini-action" onclick="window.openReportIssueModal('${b.id}', '${(b.turf_name||'').replace(/'/g, "\\'")}', '${b.date||''}', '${b.time_slot||''}', ${b.amount||0})" style="color:#DC2626;border-color:#FECDD3;background:#FFF1F2;cursor:pointer;white-space:nowrap;" title="Report issue or claim refund">⚠️ Dispute</button>
               </div>

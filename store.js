@@ -533,11 +533,13 @@ window.TurfifyStore = {
     return userRecord;
   },
 
-  deleteUser(userId) {
+  async deleteUser(userId) {
     if (!userId) return;
     let users = this.getUsers();
     const target = users.find(u => (u.id && u.id.toLowerCase() === userId.toLowerCase()) || (u.email && u.email.toLowerCase() === userId.toLowerCase()));
-    const email = target?.email;
+    const cur = this.getCurrentUser();
+    const email = target?.email || (cur && (cur.id === userId || cur.email === userId) ? cur.email : (userId.includes('@') ? userId : ''));
+    const uid = target?.id || (cur && (cur.id === userId || cur.email === userId) ? cur.id : '');
 
     // 1. Blacklist user so sync/synthesis never brings them back
     try {
@@ -554,7 +556,31 @@ window.TurfifyStore = {
     );
     localStorage.setItem(TURFIFY_STORAGE_KEYS.USERS, JSON.stringify(users));
 
-    // 3. Delete from backend server
+    // 3. Remove user's old bookings locally & in Supabase so re-registering with the same email starts clean
+    try {
+      const bks = this.getBookings().filter(b =>
+        !(uid && b.player_id === uid) &&
+        !(email && b.player_email && b.player_email.toLowerCase() === email.toLowerCase())
+      );
+      localStorage.setItem(TURFIFY_STORAGE_KEYS.BOOKINGS, JSON.stringify(bks));
+    } catch (e) {}
+
+    const sbHeaders = {
+      'apikey': TURFIFY_SUPABASE_CONFIG.ANON_KEY,
+      'Authorization': 'Bearer ' + TURFIFY_SUPABASE_CONFIG.ANON_KEY
+    };
+    try {
+      if (uid) {
+        await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/profiles?id=eq.${encodeURIComponent(uid)}`, { method: 'DELETE', headers: sbHeaders }).catch(() => {});
+        await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/bookings?player_id=eq.${encodeURIComponent(uid)}`, { method: 'DELETE', headers: sbHeaders }).catch(() => {});
+      }
+      if (email) {
+        await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/profiles?email=ilike.${encodeURIComponent(email)}`, { method: 'DELETE', headers: sbHeaders }).catch(() => {});
+        await fetch(`${TURFIFY_SUPABASE_CONFIG.URL}/rest/v1/bookings?player_email=ilike.${encodeURIComponent(email)}`, { method: 'DELETE', headers: sbHeaders }).catch(() => {});
+      }
+    } catch (e) {}
+
+    // 4. Delete from backend server
     fetch(`/api/user?id=${encodeURIComponent(userId)}`, { method: 'DELETE' }).catch(() => {});
 
     try {

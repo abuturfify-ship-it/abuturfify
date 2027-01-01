@@ -1944,8 +1944,8 @@
           const wasDeleted = deletedLocally.some(d => d.toLowerCase() === email.toLowerCase());
           let hasActiveProfile = false;
           try {
-            const { data: ep } = await sb.from('profiles').select('id, phone').ilike('email', email).maybeSingle();
-            if (ep && ep.phone) hasActiveProfile = true;
+            const { data: ep } = await sb.from('profiles').select('id').ilike('email', email).maybeSingle();
+            if (ep && ep.id) hasActiveProfile = true;
           } catch (e) {}
           if (!wasDeleted && hasActiveProfile) {
             setLoading(btn, false);
@@ -1959,8 +1959,8 @@
         if (Array.isArray(data.user.identities) && data.user.identities.length === 0) {
           let hasActiveProfile = false;
           try {
-            const { data: ep } = await sb.from('profiles').select('id, phone').ilike('email', email).maybeSingle();
-            if (ep && ep.phone) hasActiveProfile = true;
+            const { data: ep } = await sb.from('profiles').select('id').ilike('email', email).maybeSingle();
+            if (ep && ep.id) hasActiveProfile = true;
           } catch (e) {}
           if (hasActiveProfile) {
             setLoading(btn, false);
