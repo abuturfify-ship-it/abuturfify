@@ -1580,10 +1580,17 @@
       updateBookingSummary();
 
       // 12. Book Now CTA handler (Desktop + Mobile)
+      let _isBookingSubmitting = false;
       function executeBooking() {
+        if (_isBookingSubmitting) return;
         if (!selectedSlot) {
           showToast('📅 Please select a date and time slot first.');
           document.getElementById('time-slots-container')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        if (bookedSlotLabels.has(selectedSlot.label)) {
+          showToast('⚠️ This slot is already booked. Please choose another slot.');
+          renderTimeSlots();
           return;
         }
         const curUser = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null;
@@ -1592,6 +1599,11 @@
           showToast('🏟️ Owner accounts cannot book slots as a player. Use a Player account or Add Walk-In in Owner Dashboard.');
           return;
         }
+        _isBookingSubmitting = true;
+        const btnDesk = document.getElementById('btn-desktop-book-now');
+        const btnMob = document.getElementById('btn-mobile-book-now');
+        if (btnDesk) { btnDesk.disabled = true; btnDesk.textContent = 'Booking...'; }
+        if (btnMob) { btnMob.disabled = true; btnMob.textContent = 'Booking...'; }
         const slotPrice = getSlotPrice(selectedSlot.label);
         const turfAddress = turf.location || (turf.city ? `${turf.city}, Tamil Nadu` : 'Tamil Nadu, India');
 

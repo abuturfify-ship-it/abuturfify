@@ -1040,6 +1040,28 @@ window.TurfifyStore = {
     const bks = this.getBookings();
     const cur = this.getCurrentUser();
 
+    // Prevent duplicate non-cancelled booking for the exact same turf + court + date + time slot
+    const targetTurfId = String(bookingData.turf_id || '');
+    const targetDate = String(bookingData.date || '').slice(0, 10);
+    const targetField = String(bookingData.field_name || '').trim();
+    const newSlots = Array.isArray(bookingData.time_slots) && bookingData.time_slots.length > 0
+      ? bookingData.time_slots.map(s => String(s).trim())
+      : String(bookingData.time_slot || '').split(',').map(s => s.trim()).filter(Boolean);
+
+    const duplicate = bks.find(b => {
+      if (String(b.status || '').toLowerCase() === 'cancelled') return false;
+      if (targetTurfId && String(b.turf_id || '') !== targetTurfId) return false;
+      if (targetDate && String(b.date || '').slice(0, 10) !== targetDate) return false;
+      if (targetField && b.field_name && String(b.field_name).trim() !== targetField) return false;
+      const existingSlots = Array.isArray(b.time_slots) && b.time_slots.length > 0
+        ? b.time_slots.map(s => String(s).trim())
+        : String(b.time_slot || '').split(',').map(s => s.trim()).filter(Boolean);
+      return newSlots.some(ns => existingSlots.includes(ns));
+    });
+    if (duplicate) {
+      return duplicate;
+    }
+
     // Look up turf to attach owner information directly onto the booking
     const turfs = this.getTurfs();
     const turf = turfs.find(t => 
