@@ -969,6 +969,10 @@ window.TurfifyStore = {
     }
 
     return bks.filter(b => {
+      // Never show owner counter walk-ins as a player's own online booking
+      if (String(b.status || '').toLowerCase() === 'walk-in' || String(b.player_id || '').startsWith('walkin-')) {
+        return false;
+      }
       // 1. Direct player_id match (ignore generic placeholder IDs)
       if (!isGenericId && b.player_id && String(b.player_id) === String(targetId)) return true;
       // 2. Email match across devices & sessions

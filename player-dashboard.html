@@ -1229,10 +1229,7 @@
     /* ── Payments Pane ──────────────────────────────────────────────────── */
     function renderPaymentsPane() {
       const user = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null;
-      let bookings = user ? window.TurfifyStore.getPlayerBookings(user.id) : [];
-      if (!bookings || bookings.length === 0) {
-        bookings = (window.TurfifyStore && window.TurfifyStore.getBookings) ? window.TurfifyStore.getBookings() : [];
-      }
+      const bookings = user ? window.TurfifyStore.getPlayerBookings(user.id) : [];
 
       const spentEl = document.getElementById('player-total-spent');
       const txEl = document.getElementById('player-paid-tx-count');
@@ -3721,9 +3718,6 @@
     window.renderPaymentsPane = function() {
       var user = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null;
       var bookings = user ? window.TurfifyStore.getPlayerBookings(user.id) : [];
-      if (!bookings || bookings.length === 0) {
-        bookings = (window.TurfifyStore && window.TurfifyStore.getBookings) ? window.TurfifyStore.getBookings() : [];
-      }
       var spentEl = document.getElementById('player-total-spent');
       var txEl = document.getElementById('player-paid-tx-count');
       var coinsEl = document.getElementById('player-payment-coins');
@@ -4778,11 +4772,7 @@
           cnclBtn.style.display = 'inline-flex';
           cnclBtn.textContent = '🔄 Rebook';
           cnclBtn.className = 'btn-hero-secondary-white';
-          cnclBtn.onclick = () => {
-            window.location.href = upcoming.turf_id
-              ? `facility-details.html?id=${encodeURIComponent(upcoming.turf_id)}`
-              : 'explore.html';
-          };
+          cnclBtn.onclick = () => window.rebookTurf(upcoming.turf_id || '', upcoming.turf_name || '');
         }
       }
     }
@@ -4823,14 +4813,25 @@
       }
     };
 
+    window.rebookTurf = function(turfId, turfName) {
+      const turfs = (window.TurfifyStore && window.TurfifyStore.getTurfs) ? window.TurfifyStore.getTurfs() : [];
+      const found = turfs.find(t =>
+        (turfId && String(t.id) === String(turfId)) ||
+        (turfName && t.name && t.name.toLowerCase().trim() === String(turfName).toLowerCase().trim())
+      );
+      if (!found) {
+        var notify = typeof window.showToast === 'function' ? window.showToast : alert;
+        notify('This turf has been removed and is no longer available.');
+        return;
+      }
+      window.location.href = `facility-details.html?id=${encodeURIComponent(found.id)}`;
+    };
+
     window.changeCalMonth = function(delta) {
       if (!window.calCurrentDate) window.calCurrentDate = new Date();
       window.calCurrentDate.setMonth(window.calCurrentDate.getMonth() + delta);
       const user = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null;
-      let bookings = user ? window.TurfifyStore.getPlayerBookings(user.id) : [];
-      if (!bookings || bookings.length === 0) {
-        bookings = (window.TurfifyStore && window.TurfifyStore.getBookings) ? window.TurfifyStore.getBookings() : [];
-      }
+      const bookings = user ? window.TurfifyStore.getPlayerBookings(user.id) : [];
       _renderCalendar(bookings);
     };
 
@@ -4840,13 +4841,7 @@
         el.classList.toggle('active', el.getAttribute('data-iso') === isoStr);
       });
       const user = window.TurfifyStore ? window.TurfifyStore.getCurrentUser() : null;
-      let bookings = user ? window.TurfifyStore.getPlayerBookings(user.id) : [];
-      if (!bookings || bookings.length === 0) {
-        bookings = (window.TurfifyStore && window.TurfifyStore.getBookings) ? window.TurfifyStore.getBookings() : [];
-      }
-      if (!bookings || bookings.length === 0) {
-        try { bookings = JSON.parse(localStorage.getItem('turfify_bookings') || '[]'); } catch(e) {}
-      }
+      const bookings = user ? window.TurfifyStore.getPlayerBookings(user.id) : [];
       _renderScheduleFeed(bookings, isoStr);
     };
 
@@ -5531,7 +5526,7 @@
               <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;">
                 ${displayStatus === 'Confirmed' ?
                   `<button class="btn-mini-action" onclick="window.cancelBooking('${b.id}')" style="color:#DC2626;border-color:#FECACA;background:#FEF2F2;cursor:pointer;white-space:nowrap;">Cancel</button>` :
-                  `<button class="btn-mini-action" onclick="window.location.href='${b.turf_id ? `facility-details.html?id=${encodeURIComponent(b.turf_id)}` : 'explore.html'}'" style="cursor:pointer;white-space:nowrap;">Rebook</button>`
+                  `<button class="btn-mini-action" onclick="window.rebookTurf('${b.turf_id||''}', '${(b.turf_name||'').replace(/'/g, "\\'")}')" style="cursor:pointer;white-space:nowrap;">Rebook</button>`
                 }
                 <button class="btn-mini-action" onclick="window.openReportIssueModal('${b.id}', '${(b.turf_name||'').replace(/'/g, "\\'")}', '${b.date||''}', '${b.time_slot||''}', ${b.amount||0})" style="color:#DC2626;border-color:#FECDD3;background:#FFF1F2;cursor:pointer;white-space:nowrap;" title="Report issue or claim refund">⚠️ Dispute</button>
               </div>

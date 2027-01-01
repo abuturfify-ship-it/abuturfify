@@ -641,7 +641,15 @@
         : [];
       
       const combinedTurfs = [...storeTurfs, ...PARTNER_CATALOG];
-      let turf = combinedTurfs.find(t => String(t.id) === String(targetTurfId) || t.name === targetTurfId) || PARTNER_CATALOG[0];
+      let turf = combinedTurfs.find(t => String(t.id) === String(targetTurfId) || t.name === targetTurfId);
+      if (!turf) {
+        if (targetTurfId) {
+          alert('This facility has been removed and is no longer available.');
+          window.location.replace('explore.html');
+          return;
+        }
+        turf = storeTurfs[0] || PARTNER_CATALOG[0];
+      }
 
       // Ensure images array is properly populated
       const turfImages = (Array.isArray(turf.images) && turf.images.length > 0)
