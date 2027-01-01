@@ -96,11 +96,14 @@ async function fetchSupabaseBookingsAndTurfs() {
     }
 
     if (tRes.ok) {
-      const sbTurfs = await tRes.json();
-      if (Array.isArray(sbTurfs) && sbTurfs.length > 0) {
+      const sbTurfsRaw = await tRes.json();
+      if (Array.isArray(sbTurfsRaw)) {
+        let deletedTurfs = [];
+        try { deletedTurfs = JSON.parse(localStorage.getItem('turfify_deleted_turfs') || '[]'); } catch (e) {}
+        const sbTurfs = sbTurfsRaw.filter(t => !deletedTurfs.includes(String(t.id)));
         const local = window.TurfifyStore ? window.TurfifyStore.getTurfs() : [];
         const sbIds = new Set(sbTurfs.map(t => String(t.id)));
-        const localOnly = local.filter(t => !sbIds.has(String(t.id)));
+        const localOnly = local.filter(t => !sbIds.has(String(t.id)) && !deletedTurfs.includes(String(t.id)));
         const merged = [...sbTurfs, ...localOnly];
         window._adminCachedTurfs = merged;
         try {
@@ -1133,10 +1136,14 @@ function initFilters() {
 }
 
 // Actions
-window.adminDeleteTurf = function(turfId) {
+window.adminDeleteTurf = async function(turfId) {
   if (confirm('Remove this turf from the marketplace?')) {
-    if (window.TurfifyStore) window.TurfifyStore.deleteTurf(turfId);
+    if (Array.isArray(window._adminCachedTurfs)) {
+      window._adminCachedTurfs = window._adminCachedTurfs.filter(t => String(t.id) !== String(turfId));
+    }
+    if (window.TurfifyStore) await window.TurfifyStore.deleteTurf(turfId);
     renderTurfsList();
+    renderApprovalsQueue(currentApprovalsFilter);
     renderKPIs();
     showToast('Turf removed from marketplace.');
   }
